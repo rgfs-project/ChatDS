@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, X } from 'lucide-react';
 import { cx } from '../../lib/cn';
@@ -13,6 +13,7 @@ export interface MenuItem {
   meta?: string;
   icon?: ReactNode;
   group?: string;
+  groupLabel?: string;
   groupHint?: string;
   checked?: boolean;
   disabled?: boolean;
@@ -30,10 +31,13 @@ export interface MenuProps {
   panelWidth?: number;
   sheetTitle?: string;
   disabled?: boolean;
+  header?: ReactNode;
+  triggerRef?: RefObject<HTMLButtonElement | null>;
 }
 
 interface Coordinates {
-  top: number;
+  top?: number;
+  bottom?: number;
   left: number;
   width: number;
   maxHeight: number;
@@ -64,8 +68,17 @@ export function Menu({
   panelWidth = 380,
   sheetTitle,
   disabled = false,
+  header,
+  triggerRef: externalTriggerRef,
 }: MenuProps) {
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const setTriggerRef = useCallback(
+    (node: HTMLButtonElement | null) => {
+      triggerRef.current = node;
+      if (externalTriggerRef) externalTriggerRef.current = node;
+    },
+    [externalTriggerRef],
+  );
   const panelRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
   const [open, setOpen] = useState(false);
@@ -94,10 +107,9 @@ export function Menu({
     const maxHeight = Math.max(180, Math.min(480, placeBelow ? below : above));
     let left = align === 'end' ? rect.right - width : rect.left;
     left = Math.min(Math.max(8, left), Math.max(8, viewportWidth - width - 8));
-    const top = placeBelow
-      ? Math.min(rect.bottom + 6, viewportHeight - maxHeight - 8)
-      : Math.max(8, rect.top - maxHeight - 6);
-    setCoords({ top, left, width, maxHeight });
+    const top = placeBelow ? Math.min(rect.bottom + 6, viewportHeight - maxHeight - 8) : undefined;
+    const bottom = placeBelow ? undefined : Math.max(8, viewportHeight - rect.top + 6);
+    setCoords({ top, bottom, left, width, maxHeight });
   }, [align, panelWidth]);
 
   useLayoutEffect(() => {
@@ -151,7 +163,7 @@ export function Menu({
       const key = item.group ?? '';
       let group = map.get(key);
       if (!group) {
-        group = { label: item.group ?? '', hint: item.groupHint, items: [] };
+        group = { label: item.groupLabel ?? item.group ?? '', hint: item.groupHint, items: [] };
         map.set(key, group);
         order.push(key);
       }
@@ -198,7 +210,7 @@ export function Menu({
 
   const triggerButton = (
     <button
-      ref={triggerRef}
+      ref={setTriggerRef}
       type="button"
       className={cx('menu-trigger', triggerClassName)}
       aria-label={label}
@@ -241,6 +253,7 @@ export function Menu({
           ? undefined
           : {
               top: coords.top,
+              bottom: coords.bottom,
               left: coords.left,
               width: coords.width,
               maxHeight: coords.maxHeight,
@@ -256,6 +269,7 @@ export function Menu({
           </IconButton>
         </div>
       ) : null}
+      {header ? <div className="menu-panel__header">{header}</div> : null}
       <div className="menu-panel__scroll">
         {groups.length === 0 ? <p className="menu-empty">No options</p> : null}
         {groups.map((group, groupIndex) => {

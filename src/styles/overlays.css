@@ -114,6 +114,14 @@
   padding: 4px;
 }
 
+.menu-panel__header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 10px 10px 8px;
+}
+
 .menu-panel__scroll {
   min-height: 0;
   overflow-y: auto;
@@ -161,6 +169,10 @@
   color: var(--text-primary);
   font-size: var(--text-sm);
   text-align: left;
+}
+
+.menu-item:focus-visible {
+  outline-offset: -2px;
 }
 
 .menu-item:hover:not(:disabled) {
@@ -247,7 +259,7 @@
   width: auto;
   max-height: 72vh;
   max-height: 72dvh;
-  padding-bottom: var(--safe-bottom);
+  padding-bottom: calc(8px + var(--safe-bottom));
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   animation: sheet-in var(--duration-slow) var(--ease-standard);
 }

@@ -14,7 +14,7 @@ same geometry.
 | | |
 |---|---|
 | ![Chat, dark](preview/chat-dark.png) | ![Chat, light](preview/chat-light.png) |
-| Conversation with a code block, docked identity and Settings/Sign out | The same conversation in the light theme |
+| Conversation with a code block and the docked account chip | The same conversation in the light theme |
 | ![Settings](preview/settings-dark.png) | ![Administration](preview/admin-dark.png) |
 | Settings and administration share one dialog and one set of URLs | An admin section rendered in the same dialog |
 | ![Settings on mobile](preview/settings-mobile-dark.png) | |
@@ -140,9 +140,10 @@ Depth and hierarchy are communicated **exclusively** through:
 
 - 248px open, collapses to a 64px icon rail
 - Brand row: filled mark, wordmark, collapse control
-- New chat as the primary row, with its icon in a circular tile, then Administration
+- New chat as the primary row, with a single line icon and no icon container
 - Chats section: bold label + search toggle, then large conversation rows with one overflow menu
-- Divider above a full-width "Settings & More" row
+- Divider above the account chip: avatar, name, and role, opening one popover with Settings and Sign out
+- Administration is a gated group inside Settings, never a second top-level destination
 - Mobile: 320px drawer over a scrim, focus trapped until Escape or close
 
 ### Composer
@@ -330,7 +331,7 @@ geometry on a warm off-white.
 | Element | Implemented choice |
 |---|---|
 | Surfaces | Near-black canvas, graphite sidebar behind a 1px hairline; surfaces lift a few percent of lightness |
-| Sidebar | Brand row with the orange mark, a New chat tile carrying its own icon well, a Chats header with the search toggle, a chat list with one overflow row menu per chat, then the docked identity chip with Settings and Sign out; collapses to a 60px icon rail |
+| Sidebar | Brand row with the orange mark, a New chat row with a bare 18px line icon, a Chats header with the search toggle, a chat list with one overflow row menu per chat, then the docked account chip that opens a popover with Settings and Sign out; collapses to a 60px icon rail |
 | Accent | One orange, only for the brand mark and the focus ring; primary actions are inverted monochrome |
 | Composer | Rounded panel on the raised surface, hairline border, plus / model / circular send that fills the text colour when active |
 | Messages | Right-aligned neutral user bubble, assistant text directly on the canvas across a 68ch measure |

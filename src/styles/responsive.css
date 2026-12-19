@@ -387,7 +387,6 @@
   }
 
   .menu-item,
-  .sidebar__action,
   .sidebar__new,
   .admin-tab {
     min-height: var(--touch-target);

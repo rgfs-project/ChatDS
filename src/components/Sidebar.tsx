@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { ConversationSummaryDto } from '@shared/api';
 import { LIMITS } from '@shared/api';
 import {
   AlertTriangle,
   Check,
+  ChevronUp,
   LogOut,
   MoreHorizontal,
   PanelLeft,
@@ -12,7 +13,6 @@ import {
   Pencil,
   Search,
   Settings,
-  Shield,
   Trash2,
   X,
 } from 'lucide-react';
@@ -24,7 +24,7 @@ import { useNewConversation } from '../state/useNewConversation';
 import { cx } from '../lib/cn';
 import { errorMessage } from '../lib/errors';
 
-import { accountSectionHref, adminTabHref, navigateToChat, useHashRoute } from '../lib/hashRoute';
+import { accountSectionHref, navigateToChat } from '../lib/hashRoute';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Button, IconButton } from './ui/Button';
 import { Menu } from './ui/Menu';
@@ -302,13 +302,15 @@ function ConversationList({
 export function SidebarContent({ collapsed, onNavigate, onToggleSidebar }: SidebarContentProps) {
   const auth = useAuth();
   const conversations = useConversations();
-  const route = useHashRoute();
   const { startNew } = useNewConversation();
   const toast = useToast();
   const isAdmin = auth.user?.role === 'admin';
   const initial = (auth.user?.username ?? '?').slice(0, 1).toUpperCase();
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const accountTriggerRef = useRef<HTMLButtonElement>(null);
+  const username = auth.user?.username ?? 'Signed in';
+  const roleLabel = isAdmin ? 'Administrator' : 'Member';
 
   const closeSearch = () => {
     setSearchOpen(false);
@@ -334,9 +336,9 @@ export function SidebarContent({ collapsed, onNavigate, onToggleSidebar }: Sideb
                 onClick={onToggleSidebar}
               >
                 {collapsed ? (
-                  <PanelLeft size={17} strokeWidth={1.8} aria-hidden="true" />
+                  <PanelLeft size={18} strokeWidth={1.8} aria-hidden="true" />
                 ) : (
-                  <PanelLeftClose size={17} strokeWidth={1.8} aria-hidden="true" />
+                  <PanelLeftClose size={18} strokeWidth={1.8} aria-hidden="true" />
                 )}
               </IconButton>
             ) : null}
@@ -349,11 +351,7 @@ export function SidebarContent({ collapsed, onNavigate, onToggleSidebar }: Sideb
           variant="ghost"
           size="md"
           className="sidebar__new"
-          leadingIcon={
-            <span className="sidebar__new-icon">
-              <Pencil size={15} strokeWidth={1.9} aria-hidden="true" />
-            </span>
-          }
+          leadingIcon={<Pencil size={18} strokeWidth={1.8} aria-hidden="true" />}
           onClick={() => {
             startNew();
             onNavigate?.();
@@ -364,22 +362,6 @@ export function SidebarContent({ collapsed, onNavigate, onToggleSidebar }: Sideb
         >
           {!collapsed ? 'New chat' : null}
         </Button>
-
-        {isAdmin ? (
-          <a
-            href={adminTabHref('users')}
-            className={cx(
-              'sidebar__action',
-              route.name === 'settings' && route.group === 'admin' && 'is-active',
-            )}
-            aria-current={route.name === 'settings' && route.group === 'admin' ? 'page' : undefined}
-            onClick={() => onNavigate?.()}
-            title="Administration"
-          >
-            <Shield size={18} strokeWidth={1.8} aria-hidden="true" />
-            {!collapsed ? <span className="sidebar__label">Administration</span> : null}
-          </a>
-        ) : null}
       </nav>
 
       <div className="sidebar__section">
@@ -431,47 +413,73 @@ export function SidebarContent({ collapsed, onNavigate, onToggleSidebar }: Sideb
       </div>
 
       <div className="sidebar__dock">
-        <div className="sidebar__identity">
-          <span className="avatar" aria-hidden="true">
-            {initial}
-          </span>
-          {!collapsed ? (
-            <span className="sidebar__identity-text">
-              <span className="sidebar__identity-name">{auth.user?.username ?? 'Signed in'}</span>
-              <span className="sidebar__identity-role">{isAdmin ? 'Administrator' : 'Member'}</span>
+        <Menu
+          label="Account menu"
+          align="start"
+          panelWidth={268}
+          sheetTitle="Account"
+          triggerClassName="sidebar__account"
+          triggerRef={accountTriggerRef}
+          header={
+            <span className="account-summary">
+              <span className="avatar avatar--lg" aria-hidden="true">
+                {initial}
+              </span>
+              <span className="account-summary__text">
+                <span className="account-summary__name">{username}</span>
+                <span className="account-summary__role">{roleLabel}</span>
+              </span>
             </span>
-          ) : null}
-        </div>
-
-        <a
-          href={accountSectionHref('profile')}
-          className={cx(
-            'sidebar__action',
-            route.name === 'settings' && route.group === 'account' && 'is-active',
-          )}
-          aria-current={route.name === 'settings' && route.group === 'account' ? 'page' : undefined}
-          onClick={() => onNavigate?.()}
-          title="Settings"
-        >
-          <Settings size={18} strokeWidth={1.8} aria-hidden="true" />
-          {!collapsed ? <span className="sidebar__label">Settings</span> : null}
-        </a>
-
-        <button
-          type="button"
-          className="sidebar__action sidebar__action--signout"
-          title="Sign out"
-          onClick={() => {
-            onNavigate?.();
-            void auth.logout().then(() => {
-              navigateToChat();
-              toast.notify({ message: 'Signed out.' });
-            });
-          }}
-        >
-          <LogOut size={18} strokeWidth={1.8} aria-hidden="true" />
-          {!collapsed ? <span className="sidebar__label">Sign out</span> : null}
-        </button>
+          }
+          items={[
+            {
+              id: 'settings',
+              label: 'Settings',
+              icon: <Settings size={16} strokeWidth={1.8} aria-hidden="true" />,
+              onSelect: () => {
+                accountTriggerRef.current?.focus();
+                onNavigate?.();
+                window.location.hash = accountSectionHref('profile');
+              },
+            },
+            {
+              id: 'signout',
+              label: 'Sign out',
+              group: 'session',
+              groupLabel: '',
+              danger: true,
+              icon: <LogOut size={16} strokeWidth={1.8} aria-hidden="true" />,
+              onSelect: () => {
+                onNavigate?.();
+                void auth.logout().then(() => {
+                  navigateToChat();
+                  toast.notify({ message: 'Signed out.' });
+                });
+              },
+            },
+          ]}
+          trigger={
+            <>
+              <span className="avatar" aria-hidden="true">
+                {initial}
+              </span>
+              {!collapsed ? (
+                <>
+                  <span className="account-summary__text">
+                    <span className="account-summary__name">{username}</span>
+                    <span className="account-summary__role">{roleLabel}</span>
+                  </span>
+                  <ChevronUp
+                    className="sidebar__account-chevron"
+                    size={14}
+                    strokeWidth={1.8}
+                    aria-hidden="true"
+                  />
+                </>
+              ) : null}
+            </>
+          }
+        />
       </div>
     </div>
   );

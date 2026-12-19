@@ -16,6 +16,12 @@ function transcript(page: Page) {
   return page.getByRole('region', { name: 'Conversation transcript' });
 }
 
+async function openSettings(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Account menu' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+}
+
 async function newConversation(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'New chat' }).first().click();
   await expect(page.getByLabel('Message', { exact: true })).toBeEnabled();
@@ -87,23 +93,24 @@ test('attaches a text file, sends it, and shows it after a reload', async ({ pag
   await expect(transcript(page).getByText('e2e-notes.txt')).toBeVisible();
 });
 
-test('opens the admin section for an admin', async ({ page }) => {
+test('reaches administration through settings only', async ({ page }) => {
   await signIn(page);
-  await page.getByRole('link', { name: 'Administration' }).click();
+  const sidebar = page.locator('.sidebar');
+  await expect(sidebar.getByRole('link', { name: 'Administration' })).toHaveCount(0);
+  await openSettings(page);
   const dialog = page.getByRole('dialog');
-  await expect(dialog).toBeVisible();
+  await dialog.getByRole('link', { name: 'Users' }).click();
   await expect(page.getByRole('heading', { name: 'Administration' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Users' })).toBeVisible();
-  await page.getByRole('link', { name: 'Providers' }).click();
+  await expect(page).toHaveURL(/#\/admin\/users$/);
+  await dialog.getByRole('link', { name: 'Providers' }).click();
   await expect(dialog.getByText('Mock provider').first()).toBeVisible();
   await expect(page).toHaveURL(/#\/admin\/providers$/);
 });
 
 test('opens settings from the sidebar and survives a reload deep link', async ({ page }) => {
   await signIn(page);
-  await page.getByRole('link', { name: 'Settings', exact: true }).click();
+  await openSettings(page);
   const dialog = page.getByRole('dialog');
-  await expect(dialog).toBeVisible();
   await expect(page).toHaveURL(/#\/settings\/profile$/);
   await expect(dialog.getByRole('heading', { name: 'Profile' })).toBeVisible();
 
@@ -160,10 +167,9 @@ test('settings dialog returns focus to its trigger and announces filter results'
   page,
 }) => {
   await signIn(page);
-  const trigger = page.getByRole('link', { name: 'Settings', exact: true });
-  await trigger.click();
+  const trigger = page.getByRole('button', { name: 'Account menu' });
+  await openSettings(page);
   const dialog = page.getByRole('dialog');
-  await expect(dialog).toBeVisible();
 
   await dialog.getByLabel('Search settings').fill('sec');
   await expect(dialog.getByRole('status')).toHaveText('1 section matches “sec”.');
