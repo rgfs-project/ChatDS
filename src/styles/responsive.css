@@ -364,6 +364,12 @@
     min-height: var(--touch-target);
   }
 
+  .conversation-more {
+    width: var(--touch-target);
+    height: var(--touch-target);
+    min-height: var(--touch-target);
+  }
+
   .btn--icon,
   .btn--sm.btn--icon {
     width: var(--touch-target);

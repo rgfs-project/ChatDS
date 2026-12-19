@@ -119,15 +119,14 @@ Depth and hierarchy are communicated **exclusively** through:
 
 ## 5. Layout
 
-### Sidebar — Icon Rail (Locked)
+### Sidebar — Expandable Panel
 
-- Ultra-narrow (~48-56px)
-- Icons only, no labels
-- No background difference, no divider line
-- Icons brighten on hover/active
-- Expandable on demand (hover or click to reveal labels)
-- Collapses to nothing when not needed
-- Bottom: user avatar (circle with initial)
+- 248px open, collapses to a 64px icon rail
+- Brand row: filled mark, wordmark, collapse control
+- New chat as the primary row, with its icon in a circular tile, then Administration
+- Chats section: bold label + search toggle, then large conversation rows with one overflow menu
+- Divider above a full-width "Settings & More" row
+- Mobile: 320px drawer over a scrim, focus trapped until Escape or close
 
 ### Composer
 - Floating at bottom, centered, max-width constrained
@@ -300,12 +299,14 @@ geometry on a warm off-white.
 | Element | Implemented choice |
 |---|---|
 | Surfaces | Near-black canvas, graphite sidebar behind a 1px hairline; surfaces lift a few percent of lightness |
-| Sidebar | Brand row with the orange mark, icon rows (New chat, Search, Administration) at 40px, a chat list at 38px, then the docked identity chip with Settings and Sign out; collapses to a 60px icon rail |
+| Sidebar | Brand row with the orange mark, a New chat tile carrying its own icon well, a Chats header with the search toggle, a chat list with one overflow row menu per chat, then the docked identity chip with Settings and Sign out; collapses to a 60px icon rail |
 | Accent | One orange, only for the brand mark and the focus ring; primary actions are inverted monochrome |
 | Composer | Rounded panel on the raised surface, hairline border, plus / model / circular send that fills the text colour when active |
 | Messages | Right-aligned neutral user bubble, assistant text directly on the canvas across a 68ch measure |
 | Welcome | Centered heading, subtitle, composer and two starter chips, with the self-hosted footnote below |
+| Suggestions | Two starter chips under the welcome composer that fill the input |
 | Mobile | Slim header that trades the brand for the current conversation title; the composer and chips are shared with desktop |
+| Login | Floating card on the canvas with the monochrome primary action |
 | Settings | One dialog, not a page: a rail of account sections (Profile, Preferences, Security) and administration tabs, with the content in hairline cards. `#/settings/<section>` and `#/admin/<tab>` are both first-class links, so a reload reopens the same pane |
 | Elevation | Layout is flat; only true overlays (menus, modals, toasts) carry shadow |
 | Accessibility | Every surface/text pair meets WCAG AA (4.5:1); focus ring, 44px touch targets and reduced-motion fallbacks preserved |
