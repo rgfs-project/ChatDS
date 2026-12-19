@@ -332,22 +332,25 @@ export function SidebarContent({ collapsed, onToggleSidebar }: SidebarContentPro
         >
           {!collapsed ? 'New chat' : null}
         </Button>
+        <Button
+          variant="ghost"
+          size="md"
+          className="sidebar__search"
+          leadingIcon={<Search size={18} strokeWidth={1.8} aria-hidden="true" />}
+          onClick={() => setSearchOpen(true)}
+          aria-label="Search chats"
+          aria-haspopup="dialog"
+          aria-expanded={searchOpen}
+          title="Search chats"
+        >
+          {!collapsed ? 'Search' : null}
+        </Button>
       </nav>
 
       <div className="sidebar__section">
         {!collapsed && conversations.items.length > 0 ? (
           <div className="sidebar__section-heading">
             <span>Chats</span>
-            <IconButton
-              label="Search chats"
-              size="sm"
-              className="sidebar__section-search"
-              aria-haspopup="dialog"
-              aria-expanded={searchOpen}
-              onClick={() => setSearchOpen(true)}
-            >
-              <Search size={16} strokeWidth={1.8} aria-hidden="true" />
-            </IconButton>
           </div>
         ) : null}
 

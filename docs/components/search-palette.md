@@ -2,11 +2,11 @@
 
 `src/components/SearchPalette.tsx`
 
-Chat search: `Cmd`/`Ctrl` + `K` anywhere in the app, or the `Chats` search
-button in the sidebar. It is one overlay that finds a conversation; it is not a
-search field embedded in the rail, and it carries no group headings, no action
-list and no keyboard legend — the field and the matching chats are the whole
-surface.
+Chat search: `Cmd`/`Ctrl` + `K` anywhere in the app, or the `Search` row under
+`New chat` in the sidebar. It is one overlay that finds a conversation; it is
+not a search field embedded in the rail, and it carries no group headings, no
+action list and no keyboard legend — the field and the matching chats are the
+whole surface.
 
 ## API
 

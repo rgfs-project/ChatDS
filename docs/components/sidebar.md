@@ -29,10 +29,12 @@ there is no drawer and no phone layout.
   wordmark is the brand.
 - `New chat` row: bare 18px pencil at stroke 1.8, no icon container, 48px
   min-height, label at `--text-md`.
-- `Chats` heading with the search button, then conversation rows. The heading
-  and search render only when the list has at least one conversation.
-- The search button opens the search palette (see `SearchPalette`); `Cmd`/`Ctrl`
-  + `K` opens it from anywhere in the app.
+- `Search` row: same geometry as `New chat`, directly under it, because search is
+  a primary action and not a decoration on the `Chats` header. It opens the
+  search palette (see `SearchPalette`); `Cmd`/`Ctrl` + `K` opens it from
+  anywhere in the app, and it stays available with no conversations at all.
+- `Chats` heading, then conversation rows. The heading renders only when the
+  list has at least one conversation.
 - Conversation rows are 38px minimum, title in `--text-md`, relative time in
   `--text-2xs`.
 
@@ -40,12 +42,13 @@ there is no drawer and no phone layout.
 
 One gutter, one column. The inner padding is 10px, row fills span that gutter,
 and everything with a leading glyph puts it on a 20px left column: the wordmark,
-the `New chat` pencil, the `Chats` heading, every conversation title, and the
-account avatar. Labels follow their own glyph, so `New chat` text sits at 50px
-(18px icon + 12px gap) and the account name at 60px (30px avatar + 10px gap).
+the `New chat` pencil, the `Search` magnifier, the `Chats` heading, every
+conversation title, and the account avatar. Labels follow their own glyph, so
+the `New chat` and `Search` text sit at 50px (18px icon + 12px gap) and the
+account name at 60px (30px avatar + 10px gap).
 
-On the trailing edge the collapse and search buttons are both 36px in the same
-column, inset 15px from the sidebar's inner edge.
+On the trailing edge the collapse control is the only button in the brand row,
+inset 15px from the sidebar's inner edge.
 
 Row fills stay inside the gutter, and the dock's divider is the only element
 that bleeds edge to edge.
@@ -55,9 +58,9 @@ that bleeds edge to edge.
 - 60px wide (`--sidebar-w-collapsed`).
 - The wordmark link is not rendered; the brand row keeps only the collapse
   control, so there is no empty focusable link.
-- Collapse control, `New chat` and the account chip are all 36×36 at the same
-  offset, so their 18px glyphs sit on one vertical axis. The avatar is centred
-  on the rail.
+- Collapse control, `New chat`, `Search` and the account chip are all 36×36 at
+  the same offset, so their 18px glyphs sit on one vertical axis. The avatar is
+  centred on the rail.
 - Every icon action keeps an accessible name and `title`.
 - Width transitions with `--duration-slow`; reduced motion removes the
   transition.
