@@ -981,6 +981,11 @@ h3:focus,
   flex: none;
 }
 
+.conversation-list--empty .btn {
+  align-self: flex-start;
+  margin-top: 2px;
+}
+
 .conversation-row {
   position: relative;
   display: flex;
@@ -1237,28 +1242,17 @@ h3:focus,
   font-size: var(--text-2xl);
   font-weight: 600;
   letter-spacing: var(--tracking-tight);
+  animation: boot-pulse 1.8s var(--ease-standard) infinite;
 }
 
-.boot-screen__spinner {
-  width: 18px;
-  height: 18px;
-  color: var(--text-secondary);
-}
-
-.boot-screen__skeleton {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: min(260px, 60vw);
-  margin-top: 8px;
-}
-
-.boot-screen__line {
-  height: 10px;
-}
-
-.boot-screen__line--short {
-  width: 62%;
+@keyframes boot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
 }
 
 /* ---------------------------------- auth ---------------------------------- */
