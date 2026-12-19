@@ -10,6 +10,10 @@ ChatDS is built on one principle: **the workspace belongs to the user**. Convers
 - **Multi-user** — per-user directories, server-side sessions, strict authorization
 - **Provider-agnostic** — llama.cpp and any OpenAI-compatible endpoint
 
+> **Scope:** this build covers the 14 core phases in `.Phases/`. The five
+> proposed extensions in `PLAN.md` (media viewer, tool-use framework,
+> ZIM/Kiwix, web browsing/search, auto compaction) are **not implemented**.
+
 ## Requirements
 
 - Node.js 22 (`engines` and `.nvmrc`)

@@ -112,6 +112,24 @@ icons dominate the bundle. It is a known trade-off, not a hidden failure.
    reaction and the reduced-motion CSS that neutralizes animation), plus spacer-height and
    reasoning-label maths.
 
+## Not implemented (proposed extensions)
+
+`PLAN.md` lists five **proposed** extension phases (15-19). None had contracts or
+phase prompts in `.Phases/`, and none are part of this build:
+
+- **Media viewer** — images render inline; there is no lightbox/gallery viewer.
+- **Tool-use framework** — no model-invoked tools; the provider client does not send
+  or parse `tools` / `tool_calls`, and the canonical Markdown format has no tool blocks.
+- **ZIM/Kiwix** — no offline library integration, no Kiwix API client, no `.zim` handling.
+- **Web browsing/search** — only `docs/research/unsloth-web-search-findings.md` exists;
+  there is no search backend, page fetcher, citation model or search UI.
+- **Auto compaction** — prompt assembly truncates to the context budget; it does not
+  summarise older turns.
+
+The GUI sketch in `PLAN.md` also mentions conversation search and a regenerate action.
+They were not repeated in the phase prompts and are not implemented; generation errors
+show the error but offer no retry.
+
 ## Not verified
 
 - A live llama.cpp (or other real provider) endpoint: streaming, `reasoning_content`, model list
