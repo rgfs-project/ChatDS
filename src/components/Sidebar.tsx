@@ -6,12 +6,14 @@ import {
   AlertTriangle,
   Check,
   ChevronRight,
+  KeyRound,
   LogOut,
   Monitor,
   Moon,
   PanelLeft,
   PanelLeftClose,
   Pencil,
+  Plus,
   Search,
   Settings,
   Shield,
@@ -84,6 +86,7 @@ function UserMenu({
       id: 'change-password',
       label: 'Change password',
       group: 'Account',
+      icon: <KeyRound size={15} strokeWidth={1.8} />,
       onSelect: () => {
         onChangePassword();
       },
@@ -105,6 +108,7 @@ function UserMenu({
       label={`Settings and account for ${auth.user.username}`}
       sheetTitle="Settings"
       align="end"
+      panelWidth={260}
       triggerClassName="sidebar__action sidebar__settings"
       items={items}
       trigger={
@@ -353,7 +357,7 @@ function ConversationList({
         title="Delete conversation?"
         description={
           deleteTarget
-            ? `“${deleteTarget.title || 'New conversation'}” and all of its messages and attachments will be permanently deleted.`
+            ? `“${deleteTarget.title || 'New conversation'}” and all of its messages and attachments will be permanently deleted. This cannot be undone.`
             : undefined
         }
         size="sm"
@@ -372,9 +376,7 @@ function ConversationList({
           <p className="form-error" role="alert">
             {deleteError}
           </p>
-        ) : (
-          <p className="modal__hint">This cannot be undone.</p>
-        )}
+        ) : null}
       </Modal>
     </>
   );
@@ -433,7 +435,7 @@ export function SidebarContent({
           variant="ghost"
           size="md"
           className="sidebar__new"
-          leadingIcon={<Pencil size={16} strokeWidth={1.9} aria-hidden="true" />}
+          leadingIcon={<Plus size={17} strokeWidth={2} aria-hidden="true" />}
           loading={creating}
           onClick={() => {
             void startNew().then(() => onNavigate?.());

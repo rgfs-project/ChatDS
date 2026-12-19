@@ -84,8 +84,6 @@ export interface ComposerProps {
   variant?: 'dock' | 'welcome';
 }
 
-const STARTERS = ['What can you do?', 'How is my data stored?'];
-
 export function Composer({ variant = 'dock' }: ComposerProps) {
   const chat = useChat();
   const conversations = useConversations();
@@ -460,49 +458,45 @@ export function Composer({ variant = 'dock' }: ComposerProps) {
             </ul>
           ) : null}
 
-          <textarea
-            ref={textareaRef}
-            className="composer__input"
-            value={text}
-            rows={1}
-            maxLength={LIMITS.messageMax}
-            placeholder={generationActive ? 'Waiting for the response to finish…' : 'Ask ChatDS…'}
-            aria-label="Message"
-            aria-describedby={noteId}
-            disabled={controlsDisabled}
-            onChange={(event) => onTextChange(event.target.value)}
-            onKeyDown={onKeyDown}
-            onPaste={onPaste}
-          />
+          <div className="composer__row">
+            <input
+              ref={fileInputRef}
+              type="file"
+              className="sr-only"
+              accept={ACCEPT}
+              multiple
+              tabIndex={-1}
+              onChange={onFileInput}
+              aria-hidden="true"
+            />
+            <IconButton
+              label="Attach files"
+              size="sm"
+              className="composer__attach"
+              disabled={controlsDisabled}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Plus size={18} strokeWidth={1.8} aria-hidden="true" />
+            </IconButton>
 
-          <div className="composer__toolbar">
-            <div className="composer__tools">
-              <input
-                ref={fileInputRef}
-                type="file"
-                className="sr-only"
-                accept={ACCEPT}
-                multiple
-                tabIndex={-1}
-                onChange={onFileInput}
-                aria-hidden="true"
-              />
-              <IconButton
-                label="Attach files"
-                size="sm"
-                disabled={controlsDisabled}
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <Plus size={18} strokeWidth={1.8} aria-hidden="true" />
-              </IconButton>
-              <ModelSelector
-                conversationId={conversationId}
-                disabled={controlsDisabled}
-                hasImageAttachments={hasImages}
-              />
-            </div>
+            <textarea
+              ref={textareaRef}
+              className="composer__input"
+              value={text}
+              rows={1}
+              maxLength={LIMITS.messageMax}
+              placeholder={
+                generationActive ? 'Waiting for the response to finish…' : 'Ask anything'
+              }
+              aria-label="Message"
+              aria-describedby={noteId}
+              disabled={controlsDisabled}
+              onChange={(event) => onTextChange(event.target.value)}
+              onKeyDown={onKeyDown}
+              onPaste={onPaste}
+            />
 
-            <div className="composer__submit">
+            <div className="composer__actions">
               {text.length > 0 ? (
                 <span
                   className={cx(
@@ -520,6 +514,11 @@ export function Composer({ variant = 'dock' }: ComposerProps) {
                   Uploading {uploadingCount} {uploadingCount === 1 ? 'file' : 'files'}…
                 </span>
               ) : null}
+              <ModelSelector
+                conversationId={conversationId}
+                disabled={controlsDisabled}
+                hasImageAttachments={hasImages}
+              />
               <Button
                 type={generationActive ? 'button' : 'submit'}
                 variant={generationActive ? 'subtle' : 'primary'}
@@ -551,27 +550,8 @@ export function Composer({ variant = 'dock' }: ComposerProps) {
           </div>
         </form>
 
-        {variant === 'welcome' ? (
-          <div className="composer__starters">
-            {STARTERS.map((prompt) => (
-              <button
-                key={prompt}
-                type="button"
-                className="starter-chip"
-                disabled={controlsDisabled}
-                onClick={() => {
-                  onTextChange(prompt);
-                  textareaRef.current?.focus();
-                }}
-              >
-                {prompt}
-              </button>
-            ))}
-          </div>
-        ) : null}
-
-        <p className="composer__hint" id={noteId}>
-          Enter to send · Shift+Enter for a new line
+        <p className={cx('composer__hint', !models.error && 'sr-only')} id={noteId}>
+          Enter sends, Shift+Enter adds a line.
           {models.error ? (
             <>
               {' '}

@@ -38,15 +38,9 @@ function WelcomeView() {
       <div className="chat-welcome">
         <div className="chat-welcome__intro">
           <h2 className="chat-welcome__title">Where should we begin?</h2>
-          <p className="chat-welcome__subtitle">
-            Ask anything. Your conversations stay on this server.
-          </p>
         </div>
         <Composer key="welcome" variant="welcome" />
       </div>
-      <p className="chat-welcome__disclaimer">
-        ChatDS is self-hosted. Conversations are stored as Markdown on this server.
-      </p>
     </div>
   );
 }
@@ -257,9 +251,7 @@ function DeleteConversationDialog({
         <p className="form-error" role="alert">
           {error}
         </p>
-      ) : (
-        <p className="modal__hint">The conversation is removed from this server.</p>
-      )}
+      ) : null}
     </Modal>
   );
 }

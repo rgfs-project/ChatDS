@@ -1,5 +1,13 @@
 /* Responsive layout, touch targets, and reduced motion. */
 
+/* The brand and the collapse control live in the sidebar, so the desktop
+   canvas carries no top chrome at all; the header returns on small screens. */
+@media (min-width: 768px) {
+  .app-header {
+    display: none;
+  }
+}
+
 @media (max-width: 1023.98px) {
   .admin-page {
     padding-inline: var(--space-5);
@@ -12,24 +20,56 @@
 
 @media (max-width: 767.98px) {
   .app-header {
-    padding-inline: 8px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: calc(var(--header-h) + var(--safe-top));
+    padding: var(--safe-top) 8px 0;
+  }
+
+  .app-header__left {
+    flex: 0 1 auto;
+    gap: 2px;
+  }
+
+  /* The title replaces the brand on small screens, as a session header. */
+  .app-header__brand {
+    display: none;
   }
 
   .app-header__title {
-    max-width: 38vw;
-    font-size: var(--text-xs);
+    flex: 1;
+    max-width: none;
+    padding-right: 8px;
+    color: var(--text-primary);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-align: left;
+  }
+
+  .app-header__right {
+    display: none;
+  }
+
+  .chat-welcome {
+    gap: 22px;
+    padding: 24px 16px 16px;
+  }
+
+  .chat-welcome__title {
+    font-size: var(--text-2xl);
   }
 
   .transcript {
-    padding: var(--space-4) 12px 0;
+    padding: var(--space-4) 14px 0;
   }
 
   .transcript__content {
-    gap: var(--space-5);
+    gap: 18px;
   }
 
   .message--user {
-    max-width: 92%;
+    max-width: 88%;
   }
 
   .message__actions {
@@ -37,12 +77,18 @@
   }
 
   .conversation-actions {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .conversation-row.is-active .conversation-actions,
+  .conversation-row:focus-within .conversation-actions {
     opacity: 1;
     pointer-events: auto;
   }
 
   .composer-dock {
-    padding: 8px 8px max(8px, var(--safe-bottom));
+    padding: 8px 12px max(8px, var(--safe-bottom));
   }
 
   .composer__input,
@@ -82,7 +128,8 @@
     max-width: 100%;
     max-height: 92vh;
     max-height: 92dvh;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    border-bottom: 0;
     padding-bottom: var(--safe-bottom);
   }
 
@@ -102,6 +149,10 @@
     left: 8px;
     right: 8px;
     bottom: max(8px, var(--safe-bottom));
+    align-items: stretch;
+  }
+
+  .toast {
     width: auto;
   }
 
@@ -112,6 +163,9 @@
 
   .auth__panel {
     max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
   }
 
   .auth__heading {
@@ -180,16 +234,12 @@
     padding-inline: 4px;
   }
 
-  .app-header__title {
-    max-width: 30vw;
-  }
-
   .transcript {
-    padding-inline: 10px;
+    padding-inline: 12px;
   }
 
   .message--user {
-    max-width: 96%;
+    max-width: 92%;
   }
 
   .message__bubble {
@@ -274,12 +324,13 @@
 
   .menu-item,
   .sidebar__action,
+  .sidebar__new,
   .admin-tab {
     min-height: var(--touch-target);
   }
 
   .conversation-open {
-    min-height: 52px;
+    min-height: 48px;
   }
 
   .message__action,

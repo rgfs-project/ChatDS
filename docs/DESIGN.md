@@ -275,28 +275,42 @@ These decisions are finalized. **AI company references (Le Chat, ChatGPT) win ev
 
 ---
 
-## 13. Reference-Aligned Visual Layer (Implemented)
+## 13. Graphite Interface (Implemented)
 
-The shipped interface follows the reference screenshots supplied with the project
-(ChatGPT, Gemini and Duck.ai) more closely than the original flat-only notes above.
-The structural and accessibility decisions still stand; this section records the
-visual choices that supersede the "zero shadow / zero border" rule.
+The shipped interface resolves the earlier tension between the flat-only notes and
+the reference-aligned layer in favour of a single, layered system. There is no
+override stylesheet: every rule lives where it belongs, and each layer is imported
+once, in order, by `src/styles/app.css`.
+
+| Layer | File | Owns |
+|---|---|---|
+| Tokens | `tokens.css` | Palette, type scale, spacing, radii, motion, elevation |
+| Primitives + shell | `base.css` | Reset, buttons, inputs, badges, skeletons, frame, sidebar, auth |
+| Chat | `chat.css` | Welcome, transcript, messages, markdown, composer |
+| Overlays | `overlays.css` | Drawer, menus, modal dialogs, toasts |
+| Admin | `admin.css` | Administration surfaces |
+| Responsive | `responsive.css` | Breakpoints, touch targets, reduced motion |
+
+**Palette.** A graphite interface: near-neutral greys carry all hierarchy, hairline
+rules replace shadows on layout surfaces, and a single warm orange is reserved for
+the brand mark and the focus ring. Nothing else is coloured, so the conversation
+stays the loudest thing on screen. Dark is the primary theme; light mirrors the same
+geometry on a warm off-white.
 
 | Element | Implemented choice |
 |---|---|
-| Surfaces | White main canvas, soft neutral sidebar, 1px hairline separators |
-| Welcome | Large centered heading, subtitle, pill composer in the middle of the canvas |
-| Composer | Fully rounded, white, hairline border, soft shadow, plus / model / circular send |
-| Accent | One soft blue for the send action, user bubble, selection and focus |
-| Messages | Right-aligned pale-blue user bubble; assistant text on the bare canvas |
-| Sidebar | Bold brand, icon rows (New chat, Search, Administration), chat list, Settings & more at the bottom |
-| Suggestions | Two starter chips under the welcome composer that fill the input |
-| Mobile | Slim top bar with navigation; the same centered composer and chips |
-| Login | Floating white card with a blue primary action |
+| Surfaces | Near-black canvas, graphite sidebar behind a 1px hairline; surfaces lift a few percent of lightness |
+| Sidebar | Brand row with the orange mark, icon rows (New chat, Search, Administration), chat list, Settings & more docked at the bottom; collapses to a 60px icon rail |
+| Accent | One orange, only for the brand mark and the focus ring; primary actions are inverted monochrome |
+| Composer | Rounded panel on the raised surface, hairline border, plus / model / circular send that fills the text colour when active |
+| Messages | Right-aligned neutral user bubble, assistant text directly on the canvas across a 68ch measure |
+| Welcome | Centered heading, subtitle, composer and two starter chips, with the self-hosted footnote below |
+| Mobile | Slim header that trades the brand for the current conversation title; the composer and chips are shared with desktop |
+| Elevation | Layout is flat; only true overlays (menus, modals, toasts) carry shadow |
+| Accessibility | Every surface/text pair meets WCAG AA (4.5:1); focus ring, 44px touch targets and reduced-motion fallbacks preserved |
 
-Implementation lives in `src/styles/reference.css`, imported after the base layers,
-plus the sidebar brand row and the welcome composer variant. The dark theme reuses
-the same geometry with a neutral charcoal palette.
+Backdrops, `background-clip`, and `color-mix` are the only modern CSS features relied
+on; both degrade to a flat surface rather than broken layout.
 
 ## References
 

@@ -27,6 +27,7 @@ export interface MenuProps {
   align?: 'start' | 'end';
   triggerClassName?: string;
   panelClassName?: string;
+  panelWidth?: number;
   sheetTitle?: string;
   disabled?: boolean;
 }
@@ -60,6 +61,7 @@ export function Menu({
   align = 'start',
   triggerClassName,
   panelClassName,
+  panelWidth = 380,
   sheetTitle,
   disabled = false,
 }: MenuProps) {
@@ -85,7 +87,7 @@ export function Menu({
     const rect = trigger.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;
-    const width = Math.min(380, viewportWidth - 16);
+    const width = Math.min(panelWidth, viewportWidth - 16);
     const below = viewportHeight - rect.bottom - 12;
     const above = rect.top - 12;
     const placeBelow = below >= 240 || below >= above;
@@ -96,7 +98,7 @@ export function Menu({
       ? Math.min(rect.bottom + 6, viewportHeight - maxHeight - 8)
       : Math.max(8, rect.top - maxHeight - 6);
     setCoords({ top, left, width, maxHeight });
-  }, [align]);
+  }, [align, panelWidth]);
 
   useLayoutEffect(() => {
     if (!open || isMobile) return;

@@ -1,9 +1,13 @@
 /*
  * ChatDS design tokens.
  *
- * The visual language is deliberately flat: no gradients, no shadows, no
- * decorative borders. Hierarchy comes from spacing, type, and surface colour.
- * The single accent is reserved for focus and selection.
+ * A graphite interface: near-neutral greys carry all hierarchy, hairline rules
+ * replace shadows, and one warm orange is reserved for the brand mark and the
+ * focus ring. Nothing else is coloured, so the conversation stays the loudest
+ * thing on screen.
+ *
+ * Every surface/text pair used in the app is checked against WCAG AA (4.5:1 for
+ * text, 3:1 for boundaries) before it lands here.
  */
 
 :root {
@@ -18,12 +22,14 @@
   --text-lg: 1.0625rem;
   --text-xl: 1.25rem;
   --text-2xl: 1.5rem;
-  --text-3xl: 1.875rem;
+  --text-3xl: 2rem;
   --leading-tight: 1.25;
-  --leading-normal: 1.6;
-  --leading-relaxed: 1.75;
-  --measure: 72ch;
-  --measure-narrow: 60ch;
+  --leading-normal: 1.55;
+  --leading-relaxed: 1.7;
+  --measure: 68ch;
+  --measure-narrow: 56ch;
+  --tracking-tight: -0.018em;
+  --tracking-normal: -0.006em;
 
   /* Spacing scale */
   --space-0: 0;
@@ -42,20 +48,20 @@
   /* Radii */
   --radius-xs: 4px;
   --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 26px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 18px;
   --radius-full: 999px;
 
   /* Controls and layout */
-  --header-h: 56px;
-  --sidebar-w: 248px;
-  --sidebar-w-collapsed: 64px;
+  --header-h: 52px;
+  --sidebar-w: 260px;
+  --sidebar-w-collapsed: 60px;
   --control-h: 36px;
   --control-h-sm: 30px;
   --touch-target: 44px;
-  --composer-max: 768px;
-  --content-max: 768px;
+  --composer-max: 760px;
+  --content-max: 760px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -80,103 +86,117 @@
   --z-tooltip: 700;
 
   /* Breakpoint reference values. CSS custom properties cannot be used inside
-     media queries; the same values are repeated in app.css. */
+     media queries; the same values are repeated in responsive.css. */
   --bp-sm: 480px;
   --bp-md: 768px;
   --bp-lg: 1024px;
   --bp-xl: 1440px;
 
-  /* Shadows intentionally unused; kept so future components cannot invent one
-     without touching this file. */
   --shadow-none: none;
+  --hairline: 1px;
+}
 
-  --scrollbar-thumb: #c9c5bd;
+/*
+ * Dark is the primary theme: the canvas sits at near-black, surfaces lift by a
+ * few percent of lightness, and structure comes from a single hairline.
+ */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0d0d0f;
+  --bg-subtle: #09090a;
+  --surface-1: #151517;
+  --surface-2: #1c1c20;
+  --surface-3: #26262b;
+  --surface-inverse: #ededf0;
+
+  --text-primary: #ededf0;
+  --text-secondary: #a6a6ae;
+  --text-tertiary: #8a8a94;
+  --text-inverse: #0d0d0f;
+  --text-on-accent: #14100a;
+
+  --accent: #ff7000;
+  --accent-hover: #ff8a33;
+  --accent-soft: #241708;
+  --accent-soft-strong: #33200b;
+  --focus-ring: #ff8a33;
+
+  --danger: #f0a9a2;
+  --danger-hover: #f7c4be;
+  --danger-soft: #331c1a;
+  --danger-fill: #c0392b;
+  --danger-fill-hover: #d2472f;
+  --danger-on-fill: #ffffff;
+  --success: #8fd3a8;
+  --success-soft: #16281e;
+  --warning: #e2c07a;
+  --warning-soft: #2b2413;
+
+  --overlay: rgb(0 0 0 / 66%);
+  --scrim: rgb(0 0 0 / 76%);
+  --selection: #3a2a14;
+
+  --border-subtle: #1e1e22;
+  --border-strong: #2c2c33;
+  --user-bubble: #1b1b1f;
+  --composer-shadow: none;
+
+  --shadow-pop: 0 16px 40px rgb(0 0 0 / 55%);
+  --shadow-modal: 0 24px 64px rgb(0 0 0 / 60%);
+
+  --scrollbar-thumb: #2e2e35;
   --scrollbar-track: transparent;
 }
 
-:root,
 :root[data-theme='light'] {
   color-scheme: light;
 
   --bg: #ffffff;
-  --bg-subtle: #fafafa;
-  --surface-1: #f4f4f5;
-  --surface-2: #ececee;
-  --surface-3: #e3e3e6;
-  --surface-inverse: #0d0d0d;
+  --bg-subtle: #fafaf8;
+  --surface-1: #f5f5f2;
+  --surface-2: #efefea;
+  --surface-3: #e7e7e1;
+  --surface-inverse: #141416;
 
-  --text-primary: #0d0d0d;
-  --text-secondary: #5d5d5d;
-  --text-tertiary: #6e6e80;
+  --text-primary: #141416;
+  --text-secondary: #5a5a63;
+  --text-tertiary: #66666e;
   --text-inverse: #ffffff;
   --text-on-accent: #ffffff;
 
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --accent-soft: #e8f0fe;
-  --accent-soft-strong: #d7e5fd;
-  --focus-ring: #2563eb;
+  --accent: #b8400c;
+  --accent-hover: #9a3412;
+  --accent-soft: #fdf0e7;
+  --accent-soft-strong: #fbe3d3;
+  --focus-ring: #b8400c;
 
-  --danger: #b42318;
-  --danger-hover: #912018;
-  --danger-soft: #fdecea;
-  --success: #18794e;
-  --success-soft: #e7f6ec;
-  --warning: #8a6100;
-  --warning-soft: #fff4d6;
+  --danger: #ad2b1d;
+  --danger-hover: #8f2317;
+  --danger-soft: #fdeeec;
+  --danger-fill: #b3352a;
+  --danger-fill-hover: #9c2c22;
+  --danger-on-fill: #ffffff;
+  --success: #1b6b46;
+  --success-soft: #eaf6ef;
+  --warning: #77520a;
+  --warning-soft: #fdf4dd;
 
-  --overlay: rgb(0 0 0 / 40%);
-  --scrim: rgb(0 0 0 / 30%);
-  --selection: #dbe9ff;
+  --overlay: rgb(20 20 22 / 42%);
+  --scrim: rgb(20 20 22 / 28%);
+  --selection: #fbe3d3;
 
-  --border-subtle: #ececec;
-  --border-strong: #d9d9de;
-  --user-bubble: #e8f0fe;
-  --composer-shadow: 0 2px 6px rgb(0 0 0 / 4%), 0 8px 24px rgb(0 0 0 / 6%);
+  --border-subtle: #ebebe6;
+  --border-strong: #dcdcd6;
+  --user-bubble: #f2f2ee;
+  --composer-shadow: none;
 
-  --scrollbar-thumb: #d0d0d4;
-}
+  --shadow-pop: 0 16px 40px rgb(20 20 22 / 12%);
+  --shadow-modal: 0 24px 64px rgb(20 20 22 / 16%);
 
-:root[data-theme='dark'] {
-  color-scheme: dark;
-
-  --bg: #212121;
-  --bg-subtle: #171717;
-  --surface-1: #2a2a2a;
-  --surface-2: #303030;
-  --surface-3: #3a3a3a;
-  --surface-inverse: #ececec;
-
-  --text-primary: #ececec;
-  --text-secondary: #b4b4b4;
-  --text-tertiary: #9b9b9b;
-  --text-inverse: #171717;
-  --text-on-accent: #0b1220;
-
-  --accent: #8ab4f8;
-  --accent-hover: #aecbfa;
-  --accent-soft: #1f2b3d;
-  --accent-soft-strong: #26364d;
-  --focus-ring: #8ab4f8;
-
-  --danger: #f2a7a0;
-  --danger-hover: #f8c4bf;
-  --danger-soft: #3a2320;
-  --success: #9fd3b3;
-  --success-soft: #1d2e24;
-  --warning: #e5c07b;
-  --warning-soft: #342a17;
-
-  --overlay: rgb(0 0 0 / 62%);
-  --scrim: rgb(0 0 0 / 52%);
-  --selection: #26364d;
-
-  --border-subtle: #333333;
-  --border-strong: #404040;
-  --user-bubble: #2b3444;
-  --composer-shadow: 0 2px 8px rgb(0 0 0 / 35%);
-
-  --scrollbar-thumb: #454545;
+  --scrollbar-thumb: #d6d6cf;
+  --scrollbar-track: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

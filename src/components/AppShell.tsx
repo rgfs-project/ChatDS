@@ -129,6 +129,7 @@ export function AppShell() {
         collapsed={collapsed}
         isMobile={isMobile}
         drawerOpen={drawerOpen}
+        title={title}
         onToggleSidebar={toggleSidebar}
       />
       <div className="app-body">

@@ -509,7 +509,7 @@ export function AdminProviders() {
         open={deleteTarget !== null}
         onClose={() => setDeleteTarget(null)}
         title={deleteTarget ? `Remove ${deleteTarget.name}?` : 'Remove provider'}
-        description="Models from this provider disappear from the selector. Existing conversations are unaffected."
+        description="Models from this provider disappear from the selector. Existing conversations are unaffected. This cannot be undone."
         size="sm"
         footer={
           <div className="modal__actions">
@@ -526,9 +526,7 @@ export function AdminProviders() {
           <p className="form-error" role="alert">
             {deleteError}
           </p>
-        ) : (
-          <p className="modal__hint">This cannot be undone.</p>
-        )}
+        ) : null}
       </Modal>
     </AdminSection>
   );
