@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import type { MessageStatus } from '@shared/api';
 import type { ChatMessage } from '../state/chat';
@@ -31,7 +31,7 @@ function statusBadge(message: ChatMessage) {
   return null;
 }
 
-export function MessageBubble({ message }: { message: ChatMessage }) {
+export const MessageBubble = memo(function MessageBubble({ message }: { message: ChatMessage }) {
   const toast = useToast();
   const [copied, setCopied] = useState(false);
 
@@ -137,4 +137,4 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
       </div>
     </article>
   );
-}
+});

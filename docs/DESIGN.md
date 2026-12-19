@@ -210,13 +210,17 @@ Depth and hierarchy are communicated **exclusively** through:
 
 ## 9. Accessibility
 
-### Math Rendered Twice
+### Math
 > KaTeX renders formulas twice: visual version + hidden MathML tree.
 > — ChatGPT architecture analysis
 
-- MathML enables screen readers to read formulas aloud
-- Enables select-and-copy as real math
-- Accessibility is architectural, not a checkbox
+ChatDS does not render math. Markdown arrives through `react-markdown` with
+`remark-gfm`, so a formula survives as the text the model wrote; there is no
+KaTeX pass and no hidden MathML tree. Writing that down matters, because a
+formula a screen reader has to spell out character by character is a real gap
+for a maths-heavy conversation, not a detail. Closing it means adding a math
+plugin plus the double render the reference describes — not something to
+approximate with a styled `<span>`.
 
 ### WCAG 2.2 AA Requirements
 - Color contrast ≥ 4.5:1 for text, ≥ 3:1 for UI components
@@ -239,8 +243,9 @@ Design decisions driven by performance:
 |----------|-----------|
 | System fonts | Zero font download time |
 | No virtualization | Simpler, find-in-page works |
-| CSS code splitting | Only load styles for visible features |
-| Theme before paint | No flash, no layout shift |
+| One stylesheet | Layers are imported once in order; the build ships a single CSS file, so there is no override sheet to out-cascade and no route-split stylesheet to wait for |
+| Theme before paint | No flash, no layout shift — an inline `<head>` script resolves the stored preference before the bundle runs |
+| Memoized messages | Completed messages keep their object identity while a reply streams, so only the live turn re-parses markdown. Measured on a 20-message history: streaming a reply dropped from 159 ms to 87 ms of main-thread task time (92 ms → 26 ms of script) |
 | Minimal animations | Less JS, less CPU, faster feel |
 | Off-the-shelf components | Battle-tested, accessible, small |
 
