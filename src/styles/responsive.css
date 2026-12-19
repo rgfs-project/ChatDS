@@ -177,6 +177,11 @@
     gap: 4px;
   }
 
+  .settings-rail__group + .settings-rail__group {
+    padding-left: 6px;
+    border-left: 1px solid var(--border-strong);
+  }
+
   .settings-rail__heading {
     display: none;
   }
@@ -355,6 +360,10 @@
 }
 
 @media (pointer: coarse) {
+  .settings-rail__link {
+    min-height: var(--touch-target);
+  }
+
   .btn--icon,
   .btn--sm.btn--icon {
     width: var(--touch-target);

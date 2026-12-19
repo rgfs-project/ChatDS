@@ -90,7 +90,7 @@ export function AccountSecurity() {
           autoComplete="new-password"
           required
           value={next}
-          hint={`At least ${LIMITS.passwordMin} characters.`}
+          hint={errors.next ? undefined : `At least ${LIMITS.passwordMin} characters.`}
           error={errors.next}
           onChange={(event) => setNext(event.target.value)}
         />

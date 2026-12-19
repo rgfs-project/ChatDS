@@ -51,8 +51,14 @@ right column. `SettingsDialog` is the only caller; it uses `size="xl"` with
 - The first focus target is the active rail link, marked `data-autofocus`, so the
   dialog opens on the section the URL names.
 - Below 768px the rail flattens into a horizontally scrolling strip above the
-  body, the search field is dropped, and the active link is scrolled into view
-  when a deep link lands outside the visible strip.
+  body, the search field is dropped, the account and administration groups are
+  separated by a rule, and the active link is scrolled into view when a deep link
+  lands outside the visible strip.
+- The rail search repaints the field's own border and ring on `:focus-within`
+  (the input itself suppresses its outline) and keeps a `role="status"` line in
+  the DOM so the filtered count is announced rather than only shown.
+- On coarse pointers the rail rows grow to `--touch-target` (44px); below that
+  they sit at 40px to keep the desktop list dense.
 
 ## States
 

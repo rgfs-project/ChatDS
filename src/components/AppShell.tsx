@@ -32,6 +32,7 @@ export function AppShell() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const restoredConversation = useRef(false);
   const hadConversation = useRef(false);
+  const previousRoute = useRef(route.name);
 
   const routeKey = route.name === 'settings' ? `settings:${route.group}:${route.section}` : 'chat';
   const summary = chat.conversationId ? conversations.get(chat.conversationId) : null;
@@ -57,9 +58,19 @@ export function AppShell() {
   }, [routeKey]);
 
   useEffect(() => {
+    const cameFromSettings = previousRoute.current === 'settings';
+    previousRoute.current = route.name;
     if (route.name !== 'chat') return;
-    const heading = document.getElementById('main-heading');
-    heading?.focus();
+    const frame = window.requestAnimationFrame(() => {
+      const heading = document.getElementById('main-heading');
+      if (!cameFromSettings) {
+        heading?.focus();
+        return;
+      }
+      const active = document.activeElement;
+      if (!active || active === document.body) heading?.focus();
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [routeKey, route.name]);
 
   useEffect(() => {

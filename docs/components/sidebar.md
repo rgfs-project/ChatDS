@@ -94,6 +94,8 @@ one vertical line.
 - The rail is an `<aside aria-label="Conversations and account">`.
 - Settings, Administration, and Sign out are reachable by keyboard; the dock
   exposes Settings as a link, so it answers to Enter, not Space.
+- Closing the settings dialog returns focus to the Settings link that opened it,
+  and only falls back to the main heading when the dialog was reached by URL.
 - The admin destination is inside `<nav aria-label="Primary">`.
 - The New conversation button is the initial focus target when the mobile
   drawer opens.

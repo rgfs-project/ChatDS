@@ -5,6 +5,7 @@ import { cx } from '../../lib/cn';
 import { accountSectionHref, adminTabHref } from '../../lib/hashRoute';
 import type { AccountSection, AdminTab, SettingsRoute } from '../../lib/hashRoute';
 import { ErrorBoundary } from '../ErrorBoundary';
+import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
 import { AdminAudit } from '../admin/AdminAudit';
 import { AdminMaintenance } from '../admin/AdminMaintenance';
@@ -29,6 +30,13 @@ export function SettingsDialog({ route, onClose }: { route: SettingsRoute; onClo
   const matches = (label: string) => label.toLowerCase().includes(needle);
   const accountItems = ACCOUNT_ITEMS.filter((item) => matches(item.label));
   const adminItems = isAdmin ? ADMIN_ITEMS.filter((item) => matches(item.label)) : [];
+  const matchCount = accountItems.length + adminItems.length;
+  const filtered = needle.length > 0;
+  const status = !filtered
+    ? ''
+    : matchCount === 0
+      ? `No sections match “${query.trim()}”.`
+      : `${matchCount} ${matchCount === 1 ? 'section matches' : 'sections match'} “${query.trim()}”.`;
   const restricted = route.group === 'admin' && !isAdmin;
 
   useEffect(() => {
@@ -71,6 +79,9 @@ export function SettingsDialog({ route, onClose }: { route: SettingsRoute; onClo
           onChange={(event) => setQuery(event.target.value)}
         />
       </div>
+      <p className="sr-only" role="status">
+        {status}
+      </p>
       <nav className="settings-rail__nav" aria-label="Settings sections">
         {accountItems.length > 0 ? (
           <div className="settings-rail__group">
@@ -84,7 +95,7 @@ export function SettingsDialog({ route, onClose }: { route: SettingsRoute; onClo
             {adminItems.map((item) => railLink(item, 'admin'))}
           </div>
         ) : null}
-        {accountItems.length === 0 && adminItems.length === 0 ? (
+        {filtered && matchCount === 0 ? (
           <p className="settings-rail__empty">No sections match “{query.trim()}”.</p>
         ) : null}
       </nav>
@@ -94,9 +105,10 @@ export function SettingsDialog({ route, onClose }: { route: SettingsRoute; onClo
   const body = () => {
     if (restricted) {
       return (
-        <p className="settings-note" role="alert">
-          Your account does not have permission to view this section.
-        </p>
+        <div className="settings-note" role="alert">
+          <p>Your account does not have permission to view this section.</p>
+          <Button onClick={onClose}>Back to chat</Button>
+        </div>
       );
     }
     if (route.group === 'admin') {
