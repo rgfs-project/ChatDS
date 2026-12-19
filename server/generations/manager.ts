@@ -19,6 +19,7 @@ import type { AttachmentStore } from '../storage/attachments.js';
 import type { ConversationStore } from '../storage/conversations.js';
 import type { ChatIndex } from '../storage/chatIndex.js';
 import { atomicWriteFile, listDirEntries, readFileOrNull } from '../storage/fsAtomic.js';
+import { KeyedLock } from '../storage/locks.js';
 import { autoTitle, type ConversationBlock } from '../storage/markdown.js';
 import type { Paths } from '../storage/paths.js';
 import { newUuid } from '../storage/paths.js';
@@ -149,6 +150,7 @@ export interface StartGenerationInput {
 export class GenerationManager {
   private records = new Map<string, GenerationRecord>();
   private activeByConversation = new Map<string, string>();
+  private startLocks = new KeyedLock();
   private sseByUser = new Map<string, number>();
   private sseTotal = 0;
   private now: () => Date;
@@ -193,7 +195,17 @@ export class GenerationManager {
     return record;
   }
 
+  /**
+   * Starting a generation is a read-check-write cycle on one conversation: the
+   * active-generation guard, the user block, and the record registration must
+   * not interleave with another start on the same conversation, or two replies
+   * would be admitted at once (INV-13).
+   */
   async start(input: StartGenerationInput): Promise<StartGenerationDto> {
+    return this.startLocks.run(input.conversationId, () => this.startLocked(input));
+  }
+
+  private async startLocked(input: StartGenerationInput): Promise<StartGenerationDto> {
     const { userId, conversationId } = input;
     if (input.content.length === 0 || input.content.length > LIMITS.messageMax) {
       throw new AppError('VALIDATION', 'Message must be between 1 and 200000 characters');

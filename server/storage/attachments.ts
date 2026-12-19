@@ -398,7 +398,13 @@ export class AttachmentStore {
   async get(userId: string, attachmentId: string): Promise<AttachmentMeta> {
     const raw = await readFileOrNull(this.paths.attachmentMeta(userId, attachmentId));
     if (raw === null) throw notFound('Attachment');
-    const meta = JSON.parse(raw) as AttachmentMeta;
+    let meta: AttachmentMeta;
+    try {
+      meta = JSON.parse(raw) as AttachmentMeta;
+    } catch {
+      this.logger.warn('unreadable attachment metadata', { userId, attachmentId });
+      throw notFound('Attachment');
+    }
     if (meta.ownerId !== userId) throw notFound('Attachment');
     return meta;
   }

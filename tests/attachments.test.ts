@@ -171,6 +171,19 @@ describe('attachments', () => {
     expect((await other.delete(`/api/attachments/${uploaded.body.id}`)).status).toBe(404);
   });
 
+  it('treats unreadable attachment metadata as missing', async () => {
+    const uploaded = await upload(client, PNG_1X1, 'pixel.png', 'image/png');
+    const user = await harness.runtime.ctx.users.findByUsername('alice');
+    expect(user).not.toBeNull();
+    const metaFile = harness.runtime.ctx.paths.attachmentMeta(
+      user?.id ?? '',
+      uploaded.body.id as string,
+    );
+    await fs.writeFile(metaFile, '{ not json');
+    expect((await client.get(`/api/attachments/${uploaded.body.id}`)).status).toBe(404);
+    expect((await client.get(`/api/attachments/${uploaded.body.id}/content`)).status).toBe(404);
+  });
+
   it('deletes only pending attachments', async () => {
     const uploaded = await upload(client, PNG_1X1, 'pixel.png', 'image/png');
     expect((await client.delete(`/api/attachments/${uploaded.body.id}`)).status).toBe(204);

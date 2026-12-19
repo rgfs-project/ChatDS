@@ -42,7 +42,7 @@ export function errorHandler(logger: Logger): ErrorRequestHandler {
       } satisfies ApiErrorBody);
       return;
     }
-    if (error instanceof SyntaxError) {
+    if (error instanceof SyntaxError && candidate?.type === 'entity.parse.failed') {
       res.status(400).json({
         error: { code: 'VALIDATION', message: 'Malformed JSON body' },
       } satisfies ApiErrorBody);

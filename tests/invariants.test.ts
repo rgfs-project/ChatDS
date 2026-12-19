@@ -5,6 +5,7 @@ import { createHarness, createConversation, type Harness } from './support/harne
 import { createRuntime } from '../server/runtime.js';
 import { newConversationDocument, serializeConversation } from '../server/storage/markdown.js';
 import { createLogger } from '../server/logger.js';
+import { RateLimiter } from '../server/http/rateLimit.js';
 
 const STATE_CHANGING_ROUTES: Array<{
   method: 'post' | 'patch' | 'delete';
@@ -236,6 +237,44 @@ describe('invariant audits', () => {
     expect(
       (await harness.runtime.ctx.conversations.read(userId, conversation.id)).messages,
     ).toEqual([]);
+  });
+
+  it('INV-10: a hand-edited escape keeps the conversation listed as malformed', async () => {
+    const conversation = await harness.runtime.ctx.conversations.create(userId, 'Edited');
+    const file = harness.runtime.ctx.paths.conversationFile(userId, conversation.id);
+    const raw = await fs.readFile(file, 'utf8');
+    await fs.writeFile(
+      file,
+      `${raw}<!-- cc:assistant id=cccccccc-cccc-4ccc-8ccc-cccccccccccc status=complete provider="\\q" -->\nanswer\n`,
+    );
+
+    const rebuilt = await harness.runtime.ctx.index.rebuild(userId);
+    expect(rebuilt).toHaveLength(1);
+    expect(rebuilt[0]).toMatchObject({ id: conversation.id, malformed: true });
+
+    await expect(
+      harness.runtime.ctx.conversations.read(userId, conversation.id),
+    ).rejects.toMatchObject({ code: 'CONVERSATION_MALFORMED' });
+  });
+
+  it('INV-29: a flood of new rate-limit keys cannot reset an enforced limit', async () => {
+    const limiter = new RateLimiter(true);
+    for (let attempt = 0; attempt < 5; attempt += 1) limiter.enforce('victim', 5, 900_000);
+    expect(() => limiter.enforce('victim', 5, 900_000)).toThrowError(
+      expect.objectContaining({ code: 'RATE_LIMITED' }),
+    );
+
+    for (let index = 0; index < 60_000; index += 1) {
+      try {
+        limiter.enforce(`flood:${index}`, 5, 900_000);
+      } catch {
+        // A saturated limiter refuses fresh keys; that is the point.
+      }
+    }
+
+    expect(() => limiter.enforce('victim', 5, 900_000)).toThrowError(
+      expect.objectContaining({ code: 'RATE_LIMITED' }),
+    );
   });
 
   it('keeps every canonical file inside DATA_DIR with the expected shape', async () => {

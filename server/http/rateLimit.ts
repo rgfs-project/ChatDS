@@ -6,6 +6,13 @@ interface Bucket {
 }
 
 /**
+ * A hard ceiling on tracked keys. When it is reached the limiter rejects new
+ * keys instead of forgetting existing counters, so a flood of fresh keys can
+ * never reset a limit that is already in force.
+ */
+const MAX_BUCKETS = 20_000;
+
+/**
  * Fixed-window in-memory rate limiter.
  *
  * Limits are per process, which matches the single-process deployment model.
@@ -28,6 +35,12 @@ export class RateLimiter {
 
     const bucket = this.buckets.get(key);
     if (!bucket || bucket.resetAt <= now) {
+      if (!bucket && this.buckets.size >= MAX_BUCKETS) {
+        this.prune(now);
+        if (this.buckets.size >= MAX_BUCKETS) {
+          throw new AppError('RATE_LIMITED', 'Too many requests', { retryAfterSeconds: 1 });
+        }
+      }
       this.buckets.set(key, { count: 1, resetAt: now + windowMs });
       return;
     }
@@ -44,16 +57,9 @@ export class RateLimiter {
   }
 
   private prune(now: number): void {
-    if (this.buckets.size < 5000) {
-      for (const [key, bucket] of this.buckets) {
-        if (bucket.resetAt <= now) this.buckets.delete(key);
-      }
-      return;
-    }
     for (const [key, bucket] of this.buckets) {
       if (bucket.resetAt <= now) this.buckets.delete(key);
     }
-    if (this.buckets.size > 50_000) this.buckets.clear();
   }
 }
 

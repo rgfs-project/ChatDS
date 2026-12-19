@@ -337,6 +337,11 @@ updatedAt: "2026-01-01T00:00:00.000Z"
     ['text before the first delimiter', 'stray text\n'],
     ['malformed delimiter-like line', `<!-- cc:user id=${id('1')}\n`],
     ['attribute with invalid characters', `<!-- cc:user id=${id('1')} extra=va lue -->\n`],
+    ['invalid escape in a quoted list', `<!-- cc:user id=${id('1')} attachments="\\q" -->\n`],
+    [
+      'invalid escape in a quoted provider',
+      `<!-- cc:assistant id=${id('1')} status=complete provider="\\q" -->\n`,
+    ],
   ];
 
   it.each(malformed)('rejects %s', (_name, body) => {

@@ -435,6 +435,30 @@ describe('conversations and generations', () => {
     ).toHaveLength(0);
   });
 
+  it('INV-13: a concurrent start is refused while one reply is being admitted', async () => {
+    harness.mock.setOptions({ content: 'slow answer', chunkDelayMs: 50 });
+    const conversation = await createConversation(client);
+    const body = {
+      conversationId: conversation.id,
+      providerId: 'mock',
+      modelId: 'mock-model',
+      content: 'at the same time',
+    };
+    const started = await Promise.all([
+      client.post('/api/generations', body),
+      client.post('/api/generations', body),
+    ]);
+    expect(started.map((response) => response.status).sort()).toEqual([202, 409]);
+    const refused = started.find((response) => response.status === 409);
+    expect(refused?.body.error.code).toBe('GENERATION_IN_PROGRESS');
+    const dto = await client.get(`/api/conversations/${conversation.id}`);
+    expect(
+      dto.body.messages.filter(
+        (message: { content: string }) => message.content === 'at the same time',
+      ),
+    ).toHaveLength(1);
+  });
+
   it('cancel writes exactly one cancelled assistant message', async () => {
     harness.mock.setOptions({ content: 'word '.repeat(200), chunkDelayMs: 20 });
     const conversation = await createConversation(client);

@@ -130,7 +130,12 @@ function parseDelimiterLine(line: string): ParsedAttrs | string {
       if (!ALLOWED_ATTRS[type].includes(key))
         return `attribute "${key}" is not allowed on "${type}"`;
       if (rawValue.startsWith('"')) {
-        const decoded: unknown = JSON.parse(rawValue);
+        let decoded: unknown;
+        try {
+          decoded = JSON.parse(rawValue);
+        } catch {
+          return `attribute "${key}" is not a valid quoted string`;
+        }
         if (typeof decoded !== 'string') return `attribute "${key}" must be a string`;
         attrs.set(key, { value: decoded, quoted: true });
       } else {
