@@ -592,6 +592,8 @@ h3:focus,
   align-items: center;
   gap: 9px;
   min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
   padding: 2px;
   border-radius: var(--radius-md);
   color: var(--text-primary);
@@ -599,6 +601,11 @@ h3:focus,
   font-weight: 600;
   letter-spacing: var(--tracking-tight);
   text-decoration: none;
+  transition:
+    max-width var(--duration-slow) var(--ease-standard),
+    padding var(--duration-slow) var(--ease-standard),
+    opacity var(--duration-base) var(--ease-standard),
+    visibility 0s linear 0s;
 }
 
 .sidebar__brand-link:hover {
@@ -670,6 +677,12 @@ h3:focus,
 .sidebar__search .btn__label {
   display: block;
   min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  transition:
+    max-width var(--duration-slow) var(--ease-standard),
+    opacity var(--duration-base) var(--ease-standard);
 }
 
 .sidebar__meta {
@@ -687,6 +700,7 @@ h3:focus,
   flex-direction: column;
   overflow: hidden;
   padding-top: 4px;
+  transition: opacity var(--duration-base) var(--ease-standard);
 }
 
 .sidebar__section-heading {
@@ -755,6 +769,11 @@ h3:focus,
   flex-direction: column;
   gap: 1px;
   min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  transition:
+    max-width var(--duration-slow) var(--ease-standard),
+    opacity var(--duration-base) var(--ease-standard);
 }
 
 .account-summary__name {
@@ -782,57 +801,47 @@ h3:focus,
 
 /* Collapsed rail ----------------------------------------------------------- */
 
-.sidebar--collapsed .sidebar__inner {
-  padding-inline: 8px;
-}
-
-.sidebar--collapsed .sidebar__dock {
-  margin-inline: -8px;
-  padding-inline: 8px;
-}
+/* The rail keeps the expanded geometry - inner padding, the 36px brand row with
+   its 18px tail, the 48px nav rows, the dock - so every glyph holds its exact
+   row while the column narrows. Only the wordmark, the labels and the
+   conversation list leave, and they leave by collapsing their width and
+   opacity, which is what makes the transition a slide instead of a reflow. */
 
 .sidebar--collapsed .sidebar__brand {
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 0 0 14px;
-}
-
-.sidebar--collapsed .sidebar--collapsed .sidebar__brand-actions {
-  flex-direction: column;
-  gap: 4px;
-}
-
-.sidebar--collapsed .sidebar__nav,
-.sidebar--collapsed .sidebar__footer,
-.sidebar--collapsed .sidebar__dock {
-  align-items: center;
-}
-
-.sidebar--collapsed .sidebar__new,
-.sidebar--collapsed .sidebar__search {
-  width: 36px;
-  min-height: 36px;
-  margin-inline: auto;
-  padding: 0;
   justify-content: center;
+  gap: 0;
+  padding-inline: 0;
+}
+
+.sidebar--collapsed .sidebar__brand-link {
+  max-width: 0;
+  padding-inline: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    max-width var(--duration-slow) var(--ease-standard),
+    padding var(--duration-slow) var(--ease-standard),
+    opacity var(--duration-base) var(--ease-standard),
+    visibility 0s linear var(--duration-base);
 }
 
 .sidebar--collapsed .sidebar__new .btn__label,
-.sidebar--collapsed .sidebar__search .btn__label {
-  display: none;
-}
-
-.sidebar--collapsed .sidebar__dock .sidebar__account {
-  width: 36px;
-  min-height: 36px;
-  margin-inline: auto;
-  padding: 0;
-  justify-content: center;
+.sidebar--collapsed .sidebar__search .btn__label,
+.sidebar--collapsed .account-summary__text {
+  max-width: 0;
+  opacity: 0;
 }
 
 .sidebar--collapsed .sidebar__section {
-  display: none;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* The account chip stays 40px wide inside the 60px rail, so its avatar lands on
+   the same axis as the nav glyphs. */
+.sidebar--collapsed .sidebar__dock .sidebar__account {
+  padding-inline: 4px;
 }
 
 /* ------------------------------ conversations ----------------------------- */

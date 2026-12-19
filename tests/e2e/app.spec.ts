@@ -29,6 +29,49 @@ async function newConversation(page: Page): Promise<void> {
 
 test.describe.configure({ mode: 'serial' });
 
+async function glyphGeometry(page: Page) {
+  const read = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        return { x: box.x + box.width / 2, y: box.y + box.height / 2, size: box.width };
+      });
+  return {
+    toggle: await read('.sidebar .sidebar__collapse svg'),
+    newChat: await read('.sidebar__new svg'),
+    search: await read('.sidebar__search svg'),
+    avatar: await read('.sidebar .avatar'),
+    newChatRow: await page
+      .locator('.sidebar__new')
+      .evaluate((element) => element.getBoundingClientRect().height),
+  };
+}
+
+test('the rail holds every glyph on the row it occupies when expanded', async ({ page }) => {
+  await signIn(page);
+  const expanded = await glyphGeometry(page);
+
+  await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+  await expect(page.getByRole('button', { name: 'Expand sidebar' })).toBeVisible();
+  await page.waitForTimeout(500);
+  const collapsed = await glyphGeometry(page);
+
+  for (const key of ['toggle', 'newChat', 'search', 'avatar'] as const) {
+    expect(collapsed[key].y, `${key} moved vertically`).toBeCloseTo(expanded[key].y, 0);
+    expect(collapsed[key].size, `${key} changed size`).toBe(expanded[key].size);
+  }
+  expect(collapsed.newChatRow, 'nav rows must not shrink').toBe(expanded.newChatRow);
+
+  await page.getByRole('button', { name: 'Expand sidebar' }).click();
+  await page.waitForTimeout(500);
+  const restored = await glyphGeometry(page);
+  for (const key of ['toggle', 'newChat', 'search', 'avatar'] as const) {
+    expect(restored[key].y, `${key} did not return`).toBeCloseTo(expanded[key].y, 0);
+  }
+});
+
 test('signs in and shows the empty state', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Sign in to ChatDS' })).toBeVisible();

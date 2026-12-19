@@ -14,7 +14,7 @@ there is no drawer and no phone layout.
 
 | Prop | Type | Notes |
 | --- | --- | --- |
-| `collapsed` | `boolean` | Rail mode. Hides labels, the search button and the conversation list. |
+| `collapsed` | `boolean` | Rail mode. Narrows the column to 60px; the wordmark, the labels and the conversation list leave, the rows keep their expanded geometry. |
 | `onToggleSidebar` | `() => void` | Renders the brand row with the collapse control; also passed down so the toggle works in both states. |
 
 `SidebarContent` is the same content without the `<aside>` wrapper.
@@ -61,14 +61,24 @@ that bleeds edge to edge.
 ### Collapsed
 
 - 60px wide (`--sidebar-w-collapsed`).
-- The wordmark link is not rendered; the brand row keeps only the collapse
-  control, so there is no empty focusable link.
-- Collapse control, `New chat`, `Search` and the account chip are all 36×36 at
-  the same offset, so their glyphs sit on one vertical axis. The avatar keeps its
-  30px size here, so it does not shrink when the rail collapses.
+- The rail keeps the expanded geometry: the same 10px inner padding, the same
+  36px brand row with its 18px tail, the same 48px nav rows and the same dock.
+  Every glyph therefore holds the exact row it occupies when expanded (the
+  pencil at y=92, the magnifier at y=143, the avatar on the dock line), so the
+  toggle reads as a slide instead of a reflow.
+- Everything that leaves collapses instead of unmounting: the wordmark, both
+  labels and the account name go to zero width and fade, and the conversation
+  list keeps its box and fades. That is what keeps the dock and the nav rows
+  from moving while the column narrows.
+- The wordmark link is `visibility: hidden` while collapsed, so it is not an
+  empty focusable target even though it stays mounted for the transition.
+- Collapse control, `New chat`, `Search` and the account chip share one vertical
+  axis at the rail's centre, 29px from the left edge - the same 20px glyph
+  column the expanded rows use. The avatar keeps its 30px size here, so it does
+  not shrink when the rail collapses.
 - Every icon action keeps an accessible name and `title`.
-- Width transitions with `--duration-slow`; reduced motion removes the
-  transition.
+- Width and label geometry transition with `--duration-slow`, opacity with
+  `--duration-base`; reduced motion removes the transitions.
 
 ## Conversation row states
 

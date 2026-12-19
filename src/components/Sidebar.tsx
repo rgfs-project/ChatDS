@@ -35,7 +35,7 @@ export interface SidebarContentProps {
   onToggleSidebar?: () => void;
 }
 
-function ConversationList({ collapsed }: { collapsed: boolean }) {
+function ConversationList() {
   const conversations = useConversations();
   const chat = useChat();
   const toast = useToast();
@@ -46,8 +46,6 @@ function ConversationList({ collapsed }: { collapsed: boolean }) {
   const [deleteTarget, setDeleteTarget] = useState<ConversationSummaryDto | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-
-  if (collapsed) return null;
 
   if (conversations.items.length === 0) {
     if (conversations.status === 'loading') {
@@ -297,11 +295,9 @@ export function SidebarContent({ collapsed, onToggleSidebar }: SidebarContentPro
     <div className={cx('sidebar__inner', collapsed && 'sidebar__inner--collapsed')}>
       {onToggleSidebar ? (
         <div className="sidebar__brand">
-          {!collapsed ? (
-            <a className="sidebar__brand-link" href="#/" aria-label="ChatDS home">
-              <span className="sidebar__brand-name">ChatDS</span>
-            </a>
-          ) : null}
+          <a className="sidebar__brand-link" href="#/" aria-label="ChatDS home">
+            <span className="sidebar__brand-name">ChatDS</span>
+          </a>
           <div className="sidebar__brand-actions">
             {onToggleSidebar ? (
               <IconButton
@@ -334,7 +330,7 @@ export function SidebarContent({ collapsed, onToggleSidebar }: SidebarContentPro
           title="New chat"
           data-autofocus
         >
-          {!collapsed ? 'New chat' : null}
+          New chat
         </Button>
         <Button
           variant="ghost"
@@ -351,19 +347,19 @@ export function SidebarContent({ collapsed, onToggleSidebar }: SidebarContentPro
           aria-expanded={searchOpen}
           title="Search chats"
         >
-          {!collapsed ? 'Search' : null}
+          Search
         </Button>
       </nav>
 
       <div className="sidebar__section">
-        {!collapsed && conversations.items.length > 0 ? (
+        {conversations.items.length > 0 ? (
           <div className="sidebar__section-heading">
             <span>Chats</span>
           </div>
         ) : null}
 
         <ErrorBoundary level="sidebar" onRetry={() => void conversations.load()}>
-          <ConversationList collapsed={collapsed} />
+          <ConversationList />
         </ErrorBoundary>
       </div>
 
@@ -406,11 +402,9 @@ export function SidebarContent({ collapsed, onToggleSidebar }: SidebarContentPro
               <span className="avatar" aria-hidden="true">
                 {initial}
               </span>
-              {!collapsed ? (
-                <span className="account-summary__text">
-                  <span className="account-summary__name">{username}</span>
-                </span>
-              ) : null}
+              <span className="account-summary__text">
+                <span className="account-summary__name">{username}</span>
+              </span>
             </>
           }
         />
