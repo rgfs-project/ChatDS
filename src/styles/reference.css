@@ -94,9 +94,32 @@ body,
   white-space: nowrap;
 }
 
+.sidebar__brand-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
 .sidebar__collapse {
   flex: none;
   color: var(--text-secondary);
+}
+
+.sidebar__account {
+  display: grid;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.sidebar__account .avatar {
+  width: 26px;
+  height: 26px;
+  font-size: 10px;
 }
 
 .sidebar__new {
@@ -168,6 +191,11 @@ body,
 
 .sidebar--collapsed .sidebar__brand-link {
   padding: 2px;
+}
+
+.sidebar--collapsed .sidebar__brand-actions {
+  flex-direction: column;
+  gap: 4px;
 }
 
 /* --------------------------------- welcome -------------------------------- */

@@ -289,7 +289,7 @@ visual choices that supersede the "zero shadow / zero border" rule.
 | Composer | Fully rounded, white, hairline border, soft shadow, plus / model / circular send |
 | Accent | One soft blue for the send action, user bubble, selection and focus |
 | Messages | Right-aligned pale-blue user bubble; assistant text on the bare canvas |
-| Sidebar | Brand row with collapse control, "New chat", "Chats" list, account footer |
+| Sidebar | Brand row with collapse control and avatar account menu, "New chat", "Chats" list |
 | Suggestions | Two starter chips under the welcome composer that fill the input |
 | Mobile | Slim top bar with navigation; the same centered composer and chips |
 | Login | Floating white card with a blue primary action |

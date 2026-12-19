@@ -26,7 +26,7 @@ import { useNow } from '../lib/useNow';
 import { cx } from '../lib/cn';
 import { errorMessage } from '../lib/errors';
 import { formatRelativeTime, initials } from '../lib/format';
-import { navigateToAdmin, navigateToChat, useHashRoute } from '../lib/hashRoute';
+import { navigateToChat, useHashRoute } from '../lib/hashRoute';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Button, IconButton } from './ui/Button';
 import { Menu } from './ui/Menu';
@@ -41,124 +41,68 @@ export interface SidebarContentProps {
   onToggleSidebar?: () => void;
 }
 
-function ThemeMenu({ collapsed }: { collapsed: boolean }) {
+function UserMenu({ onChangePassword }: { onChangePassword: () => void }) {
+  const auth = useAuth();
+  const toast = useToast();
   const theme = useTheme();
+  if (!auth.user) return null;
+
   const items: MenuItem[] = [
     {
       id: 'theme-light',
       label: 'Light',
-      icon: <Sun size={16} strokeWidth={1.8} />,
+      group: 'Theme',
+      icon: <Sun size={15} strokeWidth={1.8} />,
       checked: theme.preference === 'light',
       onSelect: () => theme.setPreference('light'),
     },
     {
       id: 'theme-dark',
       label: 'Dark',
-      icon: <Moon size={16} strokeWidth={1.8} />,
+      group: 'Theme',
+      icon: <Moon size={15} strokeWidth={1.8} />,
       checked: theme.preference === 'dark',
       onSelect: () => theme.setPreference('dark'),
     },
     {
       id: 'theme-system',
       label: 'System',
-      icon: <Monitor size={16} strokeWidth={1.8} />,
+      group: 'Theme',
+      icon: <Monitor size={15} strokeWidth={1.8} />,
       checked: theme.preference === 'system',
       onSelect: () => theme.setPreference('system'),
     },
-  ];
-  const current = theme.preference;
-  const icon =
-    current === 'light' ? (
-      <Sun size={17} strokeWidth={1.8} aria-hidden="true" />
-    ) : current === 'dark' ? (
-      <Moon size={17} strokeWidth={1.8} aria-hidden="true" />
-    ) : (
-      <Monitor size={17} strokeWidth={1.8} aria-hidden="true" />
-    );
-
-  return (
-    <Menu
-      label="Theme"
-      sheetTitle="Theme"
-      align="start"
-      triggerClassName="sidebar__action"
-      items={items}
-      trigger={
-        <>
-          {icon}
-          {!collapsed ? (
-            <span className="sidebar__label">
-              Theme
-              <span className="sidebar__meta">
-                {current === 'system' ? 'System' : current === 'dark' ? 'Dark' : 'Light'}
-              </span>
-            </span>
-          ) : null}
-        </>
-      }
-    />
-  );
-}
-
-function UserMenu({
-  onChangePassword,
-  collapsed,
-}: {
-  onChangePassword: () => void;
-  collapsed: boolean;
-}) {
-  const auth = useAuth();
-  const toast = useToast();
-  if (!auth.user) return null;
-
-  const items: MenuItem[] = [
     {
       id: 'change-password',
       label: 'Change password',
+      group: 'Account',
       onSelect: () => {
         onChangePassword();
       },
     },
-  ];
-  if (auth.user.role === 'admin') {
-    items.push({
-      id: 'admin',
-      label: 'Administration',
-      icon: <Shield size={15} strokeWidth={1.8} />,
-      onSelect: () => navigateToAdmin('users'),
-    });
-  }
-  items.push({
-    id: 'logout',
-    label: 'Log out',
-    icon: <LogOut size={15} strokeWidth={1.8} />,
-    danger: true,
-    onSelect: () => {
-      void auth.logout().then(() => toast.notify({ message: 'Signed out.' }));
+    {
+      id: 'logout',
+      label: 'Log out',
+      group: 'Account',
+      icon: <LogOut size={15} strokeWidth={1.8} />,
+      danger: true,
+      onSelect: () => {
+        void auth.logout().then(() => toast.notify({ message: 'Signed out.' }));
+      },
     },
-  });
+  ];
 
   return (
     <Menu
       label={`Account menu for ${auth.user.username}`}
       sheetTitle="Account"
-      align="start"
-      triggerClassName="sidebar__action sidebar__action--user"
+      align="end"
+      triggerClassName="sidebar__account"
       items={items}
       trigger={
-        <>
-          <span className="avatar" aria-hidden="true">
-            {initials(auth.user.username)}
-          </span>
-          {!collapsed ? (
-            <span className="sidebar__label">
-              {auth.user.username}
-              <span className="sidebar__meta">
-                {auth.user.role === 'admin' ? 'Administrator' : 'Member'}
-              </span>
-            </span>
-          ) : null}
-        </>
+        <span className="avatar" aria-hidden="true">
+          {initials(auth.user.username)}
+        </span>
       }
     />
   );
@@ -429,20 +373,23 @@ export function SidebarContent({
           </span>
           {!collapsed ? <span className="sidebar__brand-name">ChatDS</span> : null}
         </a>
-        {onToggleSidebar ? (
-          <IconButton
-            label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            size="sm"
-            className="sidebar__collapse"
-            onClick={onToggleSidebar}
-          >
-            {collapsed ? (
-              <PanelLeft size={17} strokeWidth={1.8} aria-hidden="true" />
-            ) : (
-              <PanelLeftClose size={17} strokeWidth={1.8} aria-hidden="true" />
-            )}
-          </IconButton>
-        ) : null}
+        <div className="sidebar__brand-actions">
+          {onToggleSidebar ? (
+            <IconButton
+              label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              size="sm"
+              className="sidebar__collapse"
+              onClick={onToggleSidebar}
+            >
+              {collapsed ? (
+                <PanelLeft size={17} strokeWidth={1.8} aria-hidden="true" />
+              ) : (
+                <PanelLeftClose size={17} strokeWidth={1.8} aria-hidden="true" />
+              )}
+            </IconButton>
+          ) : null}
+          <UserMenu onChangePassword={onChangePassword} />
+        </div>
       </div>
 
       <div className="sidebar__top">
@@ -487,11 +434,6 @@ export function SidebarContent({
         <ErrorBoundary level="sidebar" onRetry={() => void conversations.load()}>
           <ConversationList collapsed={collapsed} onNavigate={onNavigate} />
         </ErrorBoundary>
-      </div>
-
-      <div className="sidebar__footer">
-        <ThemeMenu collapsed={collapsed} />
-        <UserMenu collapsed={collapsed} onChangePassword={onChangePassword} />
       </div>
     </div>
   );
