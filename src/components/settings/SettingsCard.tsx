@@ -12,12 +12,14 @@ export function SettingsCard({
 }) {
   const titleId = useId();
   return (
-    <section className="settings-card" aria-labelledby={titleId}>
-      <h3 id={titleId} className="settings-card__title">
-        {title}
-      </h3>
-      {description ? <p className="settings-card__description">{description}</p> : null}
-      {children ? <div className="settings-card__body">{children}</div> : null}
+    <section className="settings-group" aria-labelledby={titleId}>
+      <div className="settings-group__head">
+        <h3 id={titleId} className="settings-group__title">
+          {title}
+        </h3>
+        {description ? <p className="settings-group__description">{description}</p> : null}
+      </div>
+      {children ? <div className="settings-group__card">{children}</div> : null}
     </section>
   );
 }

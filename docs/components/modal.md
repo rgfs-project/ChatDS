@@ -50,15 +50,13 @@ right column. `SettingsDialog` is the only caller; it uses `size="xl"` with
   table never moves the section list.
 - The first focus target is the active rail link, marked `data-autofocus`, so the
   dialog opens on the section the URL names.
-- Below 768px the rail flattens into a horizontally scrolling strip above the
-  body, the search field is dropped, the account and administration groups are
-  separated by a rule, and the active link is scrolled into view when a deep link
-  lands outside the visible strip.
+- The account and administration groups are separated by a rule, and the active
+  link is scrolled into view when a deep link lands outside the visible rail.
 - The rail search repaints the field's own border and ring on `:focus-within`
   (the input itself suppresses its outline) and keeps a `role="status"` line in
   the DOM so the filtered count is announced rather than only shown.
-- On coarse pointers the rail rows grow to `--touch-target` (44px); below that
-  they sit at 40px to keep the desktop list dense.
+- Rail rows are 36px tall, or 40px where a label needs the extra line, to keep
+  the desktop list dense.
 
 ## States
 
@@ -68,6 +66,8 @@ right column. `SettingsDialog` is the only caller; it uses `size="xl"` with
   marked `data-autofocus`, then the first focusable control.
 - **Open / visible** – backdrop covers the viewport with `--overlay`; the panel
   sits at `--z-modal`. Background scrolling is locked by the focus-trap owner.
+- **Focused body** – a scrolling `.modal__body` that holds focus paints a 1px
+  inset hairline instead of a 2px frame around the whole pane.
 - **Closing** – `open` becomes false but the panel remains mounted with
   `is-closing` for the short exit animation. It is `aria-hidden` and `inert`,
   then unmounts. Focus returns to the element that opened it.

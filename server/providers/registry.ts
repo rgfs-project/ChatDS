@@ -276,7 +276,13 @@ export class ProviderRegistry {
           lastSuccessAt: previous?.lastSuccessAt ?? null,
           error: code,
         });
-        this.logger.warn('provider model refresh failed', { providerId, code });
+        this.logger.warn('provider model refresh failed', {
+          providerId,
+          name: record.name,
+          baseUrl: record.baseUrl,
+          code,
+          detail: error instanceof AppError ? error.message : 'Unexpected provider error',
+        });
       }
     })().finally(() => this.refreshing.delete(providerId));
     this.refreshing.set(providerId, task);

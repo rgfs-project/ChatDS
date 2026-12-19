@@ -108,7 +108,7 @@ export function AccountSecurity() {
             {formError}
           </p>
         ) : null}
-        <div className="settings-card__actions">
+        <div className="settings-group__actions">
           <Button type="submit" variant="primary" loading={submitting}>
             Change password
           </Button>

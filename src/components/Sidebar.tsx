@@ -5,7 +5,6 @@ import { LIMITS } from '@shared/api';
 import {
   AlertTriangle,
   Check,
-  ChevronUp,
   LogOut,
   MoreHorizontal,
   PanelLeft,
@@ -443,18 +442,10 @@ export function SidebarContent({ collapsed, onToggleSidebar }: SidebarContentPro
                 {initial}
               </span>
               {!collapsed ? (
-                <>
-                  <span className="account-summary__text">
-                    <span className="account-summary__name">{username}</span>
-                    <span className="account-summary__role">{roleLabel}</span>
-                  </span>
-                  <ChevronUp
-                    className="sidebar__account-chevron"
-                    size={14}
-                    strokeWidth={1.8}
-                    aria-hidden="true"
-                  />
-                </>
+                <span className="account-summary__text">
+                  <span className="account-summary__name">{username}</span>
+                  <span className="account-summary__role">{roleLabel}</span>
+                </span>
               ) : null}
             </>
           }

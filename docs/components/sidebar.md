@@ -2,60 +2,57 @@
 
 `src/components/Sidebar.tsx`
 
-The conversation and account navigation rail. It is fixed within the app shell
-and never participates in document scrolling.
+The conversation and account rail. It is a fixed-width column inside the app
+shell and never participates in document scrolling. The shell is desktop-only:
+there is no drawer and no phone layout.
 
 ## API
 
 ```tsx
-<Sidebar collapsed={sidebarCollapsed} onNavigate={closeMobileDrawer} />
+<Sidebar collapsed={sidebarCollapsed} onToggleSidebar={toggleSidebar} />
 ```
 
 | Prop | Type | Notes |
 | --- | --- | --- |
-| `collapsed` | `boolean` | Desktop rail mode. Hides labels and the conversation list. |
-| `onNavigate` | `() => void` | Called after a conversation link or settings link is activated; used to close the mobile drawer. |
-| `onToggleSidebar` | `() => void` | Desktop only; renders the brand row with the collapse control. |
+| `collapsed` | `boolean` | Rail mode. Hides labels, the search toggle and the conversation list. |
+| `onToggleSidebar` | `() => void` | Renders the brand row with the collapse control; also passed down so the toggle works in both states. |
 
-`SidebarContent` is the same content without the `<aside>` wrapper; the mobile
-shell reuses it inside a focus-trapped drawer.
+`SidebarContent` is the same content without the `<aside>` wrapper.
 
 ## Layout states
 
-### Expanded (desktop, ≥768px)
+### Expanded
 
-- 288px wide (`--sidebar-w`), `--bg-subtle`.
-- “New chat” action, Search, optional Administration link for admins, then a
-  scrollable conversation list.
-- Rows are 40px high with 15px labels; conversation rows are 38px.
-- Conversation title truncates with an ellipsis but keeps the full title in its
-  `title` attribute.
+- 288px wide (`--sidebar-w`), `--bg-subtle`, 1px `--border-subtle` trailing edge.
+- Brand row: the `ChatDS` wordmark links to `#/` (`aria-label="ChatDS home"`) and
+  the collapse control sits on the trailing edge. There is no brand mark: the
+  wordmark is the brand.
+- `New chat` row: bare 18px pencil at stroke 1.8, no icon container, 48px
+  min-height, label at `--text-md`.
+- `Chats` heading with the search toggle, then conversation rows. The heading
+  and search render only when the list has at least one conversation.
+- Conversation rows are 38px minimum, title in `--text-md`, relative time in
+  `--text-2xs`.
 
-### Collapsed (desktop)
+### Collapsed
 
 - 60px wide (`--sidebar-w-collapsed`).
-- Shows the New chat icon, Search, the admin shield (admins), and the docked
-  avatar with Settings and Sign out. All labels and the conversation list are
-  hidden.
-- Every icon action retains an accessible name and title.
+- The wordmark link is not rendered; the brand row keeps only the collapse
+  control, so there is no empty focusable link.
+- Collapse control, `New chat` and the account chip are all 36×36 at the same
+  offset, so their 18px glyphs sit on one vertical axis. The avatar is centred
+  on the rail.
+- Every icon action keeps an accessible name and `title`.
 - Width transitions with `--duration-slow`; reduced motion removes the
   transition.
 
-### Mobile drawer (<768px)
-
-- The shell renders the same content in a modal drawer with a scrim.
-- Opening traps focus and makes the background inert; Escape, the backdrop, or
-  activating a destination closes it.
-- Focus returns to the sidebar toggle. The body remains locked while open.
-- Touch targets are at least 44×44px and the drawer respects safe-area insets.
-
 ## Conversation row states
 
-- **Rest** – transparent, title in `--text-secondary`, relative update time.
+- **Rest** – transparent, title in `--text-secondary`.
 - **Hover** – `--surface-2` row fill, rename/delete actions fade in.
 - **Focus-within** – actions remain visible; the row shows the global focus
   ring on the focused control.
-- **Active** – `--accent-soft` fill, primary title, `aria-current="page"` on the
+- **Active** – `--surface-2` fill, primary title, `aria-current="page"` on the
   open button.
 - **Malformed** – warning icon plus “Needs attention”; rename is unavailable
   because the stored conversation cannot be edited safely. Delete remains.
@@ -76,31 +73,35 @@ shell reuses it inside a focus-trapped drawer.
 
 ## Dock
 
-The bottom of the rail holds three things and no popover menu:
+Below a divider that spans the full sidebar width sits one control: the account
+chip. It is a `Menu` trigger, not a set of rows.
 
-- **Identity** – avatar with the username initial, the username, and the role
-  caption. Not interactive; it names the account the dock acts on.
-- **Settings** – a link to `#/settings/profile` that opens the shared settings
-  and administration dialog. Marked `aria-current="page"` while an account
-  section is open.
-- **Sign out** – ends the session, notifies “Signed out.”, and flips the auth
-  state. It is the only dock row that changes colour on hover.
-
-The avatar and the icon rows share a 30px gutter so every dock label starts on
-one vertical line.
+- **Chip** – 30px avatar with the username initial, the username, and the role
+  caption, and nothing else: no chevron, no border, no container. `aria-haspopup="menu"`,
+  `aria-expanded` and `aria-controls` carry the affordance for assistive tech.
+  Hover and open states use `--surface-2`.
+- **Popover** – anchored above the chip, 268px wide, pinned by its bottom edge
+  so it never drifts from the chip. It opens with a header (34px avatar, name,
+  role) followed by two groups: **Settings**, then a separated **Sign out** in
+  the danger colour.
+- **Settings** opens `#/settings/profile`. Administration is not a sidebar
+  destination: it is a rail group inside that dialog, rendered only for users
+  whose role is `admin`.
+- **Sign out** ends the session, notifies “Signed out.”, and flips the auth
+  state.
 
 ## Accessibility
 
-- The rail is an `<aside aria-label="Conversations and account">`.
-- Settings, Administration, and Sign out are reachable by keyboard; the dock
-  exposes Settings as a link, so it answers to Enter, not Space.
-- Closing the settings dialog returns focus to the Settings link that opened it,
-  and only falls back to the main heading when the dialog was reached by URL.
-- The admin destination is inside `<nav aria-label="Primary">`.
-- The New conversation button is the initial focus target when the mobile
-  drawer opens.
-- Relative times are visual metadata; the full ISO timestamp is available in
-  the row's `title` where present, and times never replace the conversation
-  title as the accessible name.
+- The rail is an `<aside aria-label="Conversations and account">`; `New chat`
+  is the initial focus target.
+- The chip is a native button, so it answers to Enter and Space. Settings and
+  Sign out are `menuitem`s inside the popover.
+- Opening the popover moves focus to its first item; Arrow keys, Home and End
+  move, Tab cycles inside, and Escape closes and returns focus to the chip.
+  Closing the settings dialog also returns focus to the chip.
+- Closing a dialog opened directly by URL falls back to the main heading.
+- Relative times are visual metadata; the full ISO timestamp is available in the
+  row's `title` where present, and times never replace the conversation title as
+  the accessible name.
 - No hover-only action is keyboard-inaccessible: `:focus-within` reveals the
   rename/delete controls, and each is a labelled button.

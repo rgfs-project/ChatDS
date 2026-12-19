@@ -320,7 +320,7 @@ once, in order, by `src/styles/app.css`.
 | Responsive | `responsive.css` | Narrow-window layout, reduced motion |
 
 **Palette.** A graphite interface: near-neutral greys carry all hierarchy, hairline
-rules replace shadows on layout surfaces, and a single warm orange is reserved for
+rules replace shadows on layout surfaces, and a single system blue is reserved for
 the brand mark and the focus ring. Nothing else is coloured, so the conversation
 stays the loudest thing on screen. Dark is the primary theme; light mirrors the same
 geometry on a warm off-white.
@@ -329,7 +329,7 @@ geometry on a warm off-white.
 |---|---|
 | Surfaces | Near-black canvas, graphite sidebar behind a 1px hairline; surfaces lift a few percent of lightness |
 | Sidebar | Brand row with the wordmark, a New chat row with a bare 18px line icon, a Chats header with the search toggle, a chat list with one overflow row menu per chat, then the docked account chip that opens a popover with Settings and Sign out; collapses to a 60px icon rail |
-| Accent | One orange, only for the brand mark and the focus ring; primary actions are inverted monochrome |
+| Accent | One system blue, only for selected rows, links and text selection; primary actions are inverted monochrome and nothing paints a focus ring |
 | Composer | Rounded panel on the raised surface, hairline border, plus / model / circular send that fills the text colour when active |
 | Messages | Right-aligned neutral user bubble, assistant text directly on the canvas across a 68ch measure |
 | Welcome | Centered heading, subtitle, composer and two starter chips, with the self-hosted footnote below |

@@ -141,11 +141,11 @@ The client is a thin observer of server state.
 ## 12. Rendering, focus, motion
 
 - Markdown is rendered with `react-markdown` + `remark-gfm`, raw HTML disabled, URLs filtered (`javascript:`/`data:` stripped), links `rel="noopener noreferrer"` (INV-22). Code blocks scroll inside themselves and offer copy.
-- The visual layer is reference-aligned: white canvas, hairline separators, centered welcome composer, pale-blue user bubble, one blue accent. `src/styles/reference.css` is imported last and the dark theme mirrors the geometry.
+- The visual layer is graphite-first: near-black canvas, hairline separators, a docked composer pill, a raised user bubble, and one system-blue accent (`--accent`, `#0a84ff` dark / `#0071e3` light); focus and selection reuse it and no component paints a focus ring. Styles are split across `tokens.css`, `app.css`, `base.css`, `chat.css`, `overlays.css`, `admin.css` and `responsive.css`, imported through `app.css`; the light theme reuses the same geometry.
 - Reasoning is collapsed by default. While reasoning streams the summary reads “Thinking” with a CSS-only shimmer; on the first answer token it becomes “Thought for Ns” and collapses. The shimmer is disabled under `prefers-reduced-motion` (INV-31).
 - Scroll intent is explicit: only user scrolling unpins the transcript; programmatic scrolling and content growth never do. Sending scrolls the user message to the top and adds a shrinking bottom spacer so nothing moves while the reply grows. A “jump to latest” control appears when unpinned.
 - Focus is managed on route changes, modal open/close, sidebar toggle, and conversation switch; generation completion never steals focus (INV-30).
-- The transcript never becomes the page scroll container; a phone-width drawer replaces the sidebar with a focus trap and `inert` background.
+- The transcript never becomes the page scroll container; it is an independently scrolling region with `tabIndex={0}` so keyboard users can scroll it. The shell is desktop-only: the sidebar is a fixed-width column that collapses to a rail rather than turning into a drawer.
 
 ## 13. Invariant register
 

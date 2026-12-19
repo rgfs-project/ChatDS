@@ -73,7 +73,9 @@ export function SettingsDialog({
         aria-current={active ? 'page' : undefined}
         data-autofocus={active ? true : undefined}
       >
-        <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
+        <span className="settings-rail__tile" aria-hidden="true">
+          <Icon size={15} strokeWidth={1.9} />
+        </span>
         <span>{item.label}</span>
       </a>
     );

@@ -28,13 +28,13 @@ per conversation.
   budget, exactly-one terminal state, persistence before terminal events are exposed, SSE ring
   buffer with `Last-Event-ID` replay and resync, checkpoints, cancellation, startup recovery to
   `interrupted`, retention/eviction.
-- **Client** (`src/`) — React 19 + Vite, accessible shell, auth screen, conversation sidebar,
-  streaming transcript, conversation search, composer with drafts/attachments/cancel, reference-aligned visual
-  layer (white canvas, pill composer, pale-blue user bubble, centered welcome with starter
-  chips), Markdown rendering with raw
-  HTML disabled, reasoning disclosure ("Thinking" shimmer → "Thought for Ns"), model selector,
-  admin screens (users, providers, settings, audit), theme, mobile drawer, focus management,
-  reduced-motion support.
+- **Client** (`src/`) — React 19 + Vite, accessible shell, auth screen, conversation sidebar
+  with a collapsible rail and an account popover, streaming transcript, conversation search,
+  composer with drafts/attachments/cancel, graphite visual layer (near-black canvas, pill
+  composer, raised user bubble, one system-blue accent), Markdown rendering with raw HTML disabled,
+  reasoning disclosure ("Thinking" shimmer → "Thought for Ns"), model selector, one settings
+  dialog that hosts the admin sections behind a role check, theme, focus management,
+  reduced-motion support. Desktop-only: there is no mobile layout.
 - **Operations** — `npm run verify` (real server over HTTP, CLI admin, mock generation, index
   deletion + rebuild, malformed isolation, clean shutdown), Playwright E2E, backup script,
   provider probe, load probe, CI (quality + E2E + audit) and CodeQL workflows, Dependabot.
@@ -56,7 +56,7 @@ All commands were run from the repository root with Node 22.24.0 available on `P
 | Unit/integration | `npm test` | Pass — 12 files, **173 tests** |
 | Build | `npm run build` | Pass — Vite client + `tsc` server emit |
 | End-to-end | `VERIFY_SKIP_BUILD=1 npm run verify` | Pass — **16/16** checks |
-| Browser E2E | `npx playwright test` | Pass — **8/8** tests (Chromium) |
+| Browser E2E | `npx playwright test` | Pass — **14/14** tests (Chromium) |
 | Dependencies | `npm audit --omit=dev --audit-level=high` | Pass — 0 vulnerabilities |
 
 Test breakdown: `tests/markdown.test.ts` 43, `tests/api.test.ts` 28, `tests/storage.test.ts` 17,
@@ -139,7 +139,7 @@ Conversation search **is** implemented (sidebar search filters the chat list cli
 - Visual regression baselines. Screenshots were used during development but `screenshots/` is
   ignored and no baseline is committed.
 - Automated accessibility scans (axe). Accessibility was checked manually and through the
-  Playwright focus/drawer/no-horizontal-scroll tests, not a full WCAG audit.
+  Playwright focus, popover and no-horizontal-scroll tests, not a full WCAG audit.
 - `npm run test:load`: the load probe exists but was not executed in this build.
 - The GitHub Actions workflows have not run on GitHub yet; they were validated by running the
   same commands locally. `npm run test:e2e` was executed locally on Windows/Chromium only.

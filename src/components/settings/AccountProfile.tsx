@@ -2,7 +2,6 @@ import { LogOut } from 'lucide-react';
 import { navigateToChat } from '../../lib/hashRoute';
 import { useAuth } from '../../state/auth';
 import { useToast } from '../../state/toast';
-import { Button } from '../ui/Button';
 import { SettingsCard } from './SettingsCard';
 
 export function AccountProfile() {
@@ -31,19 +30,19 @@ export function AccountProfile() {
         title="Session"
         description="This browser stays signed in until you sign out or the session expires."
       >
-        <div className="settings-card__actions">
-          <Button
-            leadingIcon={<LogOut size={15} strokeWidth={1.8} aria-hidden="true" />}
-            onClick={() => {
-              void auth.logout().then(() => {
-                navigateToChat();
-                toast.notify({ message: 'Signed out.' });
-              });
-            }}
-          >
-            Sign out
-          </Button>
-        </div>
+        <button
+          type="button"
+          className="settings-group__row settings-group__row--danger"
+          onClick={() => {
+            void auth.logout().then(() => {
+              navigateToChat();
+              toast.notify({ message: 'Signed out.' });
+            });
+          }}
+        >
+          <LogOut size={16} strokeWidth={1.8} aria-hidden="true" />
+          <span>Sign out</span>
+        </button>
       </SettingsCard>
     </>
   );

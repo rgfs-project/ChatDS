@@ -98,9 +98,9 @@ img {
   transform: translateY(0);
 }
 
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+:where(a, button, input, select, textarea, summary, [tabindex], [contenteditable]):focus,
+:where(a, button, input, select, textarea, summary, [tabindex], [contenteditable]):focus-visible {
+  outline: none;
 }
 
 h1:focus,
@@ -336,10 +336,9 @@ h3:focus,
 }
 
 .input:focus-visible {
-  border-color: var(--focus-ring);
+  border-color: var(--text-tertiary);
   background: var(--surface-1);
   outline: none;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 22%, transparent);
 }
 
 .input:disabled {
@@ -754,6 +753,7 @@ h3:focus,
   width: 100%;
   min-height: 44px;
   padding: 6px 8px;
+  text-align: left;
   border-radius: var(--radius-md);
   color: var(--text-secondary);
   transition:
@@ -761,24 +761,10 @@ h3:focus,
     color var(--duration-fast) var(--ease-standard);
 }
 
-.sidebar__dock .sidebar__account:focus-visible {
-  outline-offset: -2px;
-}
-
 .sidebar__dock .sidebar__account:hover:not(:disabled),
 .sidebar__dock .sidebar__account[aria-expanded='true'] {
   background: var(--surface-2);
   color: var(--text-primary);
-}
-
-.sidebar__account-chevron {
-  flex: none;
-  margin-left: auto;
-  color: var(--text-tertiary);
-}
-
-.sidebar__dock .sidebar__account[aria-expanded='true'] .sidebar__account-chevron {
-  color: var(--text-secondary);
 }
 
 .account-summary {
