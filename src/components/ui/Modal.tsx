@@ -1,0 +1,80 @@
+import { useId, useRef } from 'react';
+import type { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { X } from 'lucide-react';
+import { cx } from '../../lib/cn';
+import { useFocusTrap } from '../../lib/useFocusTrap';
+import { usePresence } from '../../lib/usePresence';
+import { IconButton } from './Button';
+
+export interface ModalProps {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  description?: ReactNode;
+  children: ReactNode;
+  footer?: ReactNode;
+  size?: 'sm' | 'md' | 'lg';
+  className?: string;
+  closeLabel?: string;
+}
+
+export function Modal({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  footer,
+  size = 'md',
+  className,
+  closeLabel = 'Close dialog',
+}: ModalProps) {
+  const titleId = useId();
+  const descriptionId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const { mounted, closing } = usePresence(open);
+  useFocusTrap(panelRef, open && mounted, onClose);
+
+  if (!mounted || typeof document === 'undefined') return null;
+
+  return createPortal(
+    <div
+      className={cx('modal-backdrop', closing && 'is-closing')}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div
+        ref={panelRef}
+        className={cx('modal', `modal--${size}`, closing && 'is-closing', className)}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={description ? descriptionId : undefined}
+        aria-hidden={open ? undefined : true}
+        inert={!open ? true : undefined}
+        tabIndex={-1}
+      >
+        <div className="modal__header">
+          <div>
+            <h2 className="modal__title" id={titleId}>
+              {title}
+            </h2>
+            {description ? (
+              <p className="modal__description" id={descriptionId}>
+                {description}
+              </p>
+            ) : null}
+          </div>
+          <IconButton label={closeLabel} size="sm" className="modal__close" onClick={onClose}>
+            <X size={18} strokeWidth={1.8} aria-hidden="true" />
+          </IconButton>
+        </div>
+        <div className="modal__body">{children}</div>
+        {footer ? <div className="modal__footer">{footer}</div> : null}
+      </div>
+    </div>,
+    document.body,
+  );
+}

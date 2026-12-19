@@ -1,0 +1,260 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { ArrowDown, MessagesSquare } from 'lucide-react';
+import { useChat } from '../state/chat';
+import type { ChatMessage } from '../state/chat';
+import { computeSpacerHeight, isNearBottom } from '../lib/scroll';
+import { usePrefersReducedMotion } from '../lib/useMediaQuery';
+import { MessageBubble } from './MessageBubble';
+import { EmptyState } from './ui/EmptyState';
+
+function findByClientKey(root: HTMLElement, key: string): HTMLElement | null {
+  const nodes = root.querySelectorAll<HTMLElement>('[data-client-key]');
+  for (const node of nodes) {
+    if (node.dataset.clientKey === key) return node;
+  }
+  return null;
+}
+
+function replyAfter(root: HTMLElement, user: HTMLElement): HTMLElement | null {
+  const nodes = root.querySelectorAll<HTMLElement>('[data-role="assistant"]');
+  let found: HTMLElement | null = null;
+  for (const node of nodes) {
+    if (user.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) found = node;
+  }
+  return found;
+}
+
+function messageSignal(messages: ChatMessage[]): number {
+  return messages.reduce(
+    (total, message) => total + message.content.length + (message.reasoning?.length ?? 0),
+    0,
+  );
+}
+
+export function Transcript() {
+  const { messages, generation, turn, conversationId, loadStatus } = useChat();
+  const reduceMotion = usePrefersReducedMotion();
+
+  const scrollRef = useRef<HTMLElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const focusedConversation = useRef<string | null>(null);
+  const pinned = useRef(true);
+  const origin = useRef<'user' | 'programmatic'>('programmatic');
+  const [showJump, setShowJump] = useState(false);
+  const [spacer, setSpacer] = useState(0);
+
+  const signal = useMemo(() => messageSignal(messages), [messages]);
+  const turnIndex = turn
+    ? messages.findIndex((message) => message.clientKey === turn.clientKey)
+    : -1;
+  const replyHasContent = useMemo(() => {
+    if (turnIndex < 0) return false;
+    return messages
+      .slice(turnIndex + 1)
+      .some(
+        (message) =>
+          message.role === 'assistant' &&
+          (message.content.length > 0 || Boolean(message.reasoning)),
+      );
+  }, [messages, turnIndex]);
+  const replyKey = generation?.assistantMessageId ?? null;
+
+  /* Reset to the bottom when a conversation finishes loading. */
+  useLayoutEffect(() => {
+    setShowJump(false);
+    setSpacer(0);
+    pinned.current = true;
+    origin.current = 'programmatic';
+    if (!conversationId || loadStatus !== 'success') return;
+    const element = scrollRef.current;
+    if (!element) return;
+    element.scrollTop = element.scrollHeight;
+  }, [conversationId, loadStatus]);
+
+  /* Push the new user message to the top of the transcript and reserve space
+     below the last turn so the view stays put while the reply streams. */
+  useLayoutEffect(() => {
+    if (!turn) {
+      setSpacer(0);
+      return;
+    }
+    pinned.current = false;
+    setShowJump(false);
+    const element = scrollRef.current;
+    if (!element) return;
+
+    const userElement = findByClientKey(element, turn.clientKey);
+    const replyElement = userElement ? replyAfter(element, userElement) : null;
+    setSpacer(
+      computeSpacerHeight(
+        element.clientHeight,
+        userElement?.getBoundingClientRect().height ?? 0,
+        replyElement?.getBoundingClientRect().height ?? 0,
+      ),
+    );
+
+    origin.current = 'programmatic';
+    const frame = window.requestAnimationFrame(() => {
+      const user = findByClientKey(element, turn.clientKey);
+      if (!user) return;
+      const top =
+        user.getBoundingClientRect().top -
+        element.getBoundingClientRect().top +
+        element.scrollTop -
+        12;
+      origin.current = 'programmatic';
+      element.scrollTo({
+        top: Math.max(0, top),
+        behavior: reduceMotion ? 'auto' : 'smooth',
+      });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [turn, reduceMotion]);
+
+  /* Keep the spacer maths current as the reply (and an open reasoning block)
+     changes height. Recomputing the spacer never moves the scroll position. */
+  useLayoutEffect(() => {
+    if (!turn) {
+      setSpacer(0);
+      return;
+    }
+    const element = scrollRef.current;
+    if (!element) return;
+
+    const recompute = () => {
+      const userElement = findByClientKey(element, turn.clientKey);
+      const replyElement = userElement ? replyAfter(element, userElement) : null;
+      setSpacer(
+        computeSpacerHeight(
+          element.clientHeight,
+          userElement?.getBoundingClientRect().height ?? 0,
+          replyElement?.getBoundingClientRect().height ?? 0,
+        ),
+      );
+    };
+    recompute();
+
+    const observer = new ResizeObserver(recompute);
+    const userElement = findByClientKey(element, turn.clientKey);
+    const replyElement = userElement ? replyAfter(element, userElement) : null;
+    if (userElement) observer.observe(userElement);
+    if (replyElement) observer.observe(replyElement);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [turn, replyKey, conversationId]);
+
+  /* New content: follow only while pinned. Otherwise reveal "jump to latest". */
+  useLayoutEffect(() => {
+    if (!conversationId) return;
+    const element = scrollRef.current;
+    if (!element) return;
+    if (pinned.current) {
+      origin.current = 'programmatic';
+      element.scrollTop = element.scrollHeight;
+    } else if (replyHasContent) {
+      setShowJump(true);
+    }
+  }, [signal, conversationId, replyHasContent]);
+
+  /* Viewport changes must never count as the user scrolling away. */
+  useEffect(() => {
+    const onResize = () => {
+      origin.current = 'programmatic';
+    };
+    window.addEventListener('resize', onResize);
+    window.visualViewport?.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.visualViewport?.removeEventListener('resize', onResize);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!conversationId || loadStatus !== 'success') return;
+    if (focusedConversation.current === conversationId) return;
+    focusedConversation.current = conversationId;
+    scrollRef.current?.focus({ preventScroll: true });
+  }, [conversationId, loadStatus]);
+
+  const markUserIntent = () => {
+    origin.current = 'user';
+  };
+
+  const onScroll = () => {
+    if (origin.current === 'programmatic') return;
+    const element = scrollRef.current;
+    if (!element) return;
+    if (isNearBottom(element)) {
+      pinned.current = true;
+      setShowJump(false);
+    } else {
+      pinned.current = false;
+    }
+  };
+
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLElement>) => {
+    if (
+      event.key === 'ArrowUp' ||
+      event.key === 'ArrowDown' ||
+      event.key === 'PageUp' ||
+      event.key === 'PageDown' ||
+      event.key === 'Home' ||
+      event.key === 'End' ||
+      event.key === ' '
+    ) {
+      markUserIntent();
+    }
+  };
+
+  const jumpToLatest = () => {
+    const element = scrollRef.current;
+    if (!element) return;
+    pinned.current = true;
+    setShowJump(false);
+    origin.current = 'programmatic';
+    element.scrollTo({
+      top: element.scrollHeight,
+      behavior: reduceMotion ? 'auto' : 'smooth',
+    });
+  };
+
+  return (
+    <div className="transcript-shell">
+      <section
+        ref={scrollRef}
+        className="transcript"
+        tabIndex={0}
+        aria-label="Conversation transcript"
+        aria-busy={loadStatus === 'loading' || Boolean(generation)}
+        onScroll={onScroll}
+        onWheel={markUserIntent}
+        onTouchStart={markUserIntent}
+        onPointerDown={markUserIntent}
+        onKeyDown={onKeyDown}
+      >
+        <div className="transcript__content" ref={contentRef}>
+          {messages.length === 0 ? (
+            <EmptyState
+              compact
+              icon={<MessagesSquare size={22} strokeWidth={1.6} aria-hidden="true" />}
+              title="Start the conversation"
+              description="Send a message below. Markdown, tables, and code blocks are supported."
+            />
+          ) : (
+            messages.map((message) => <MessageBubble key={message.clientKey} message={message} />)
+          )}
+          {turn ? (
+            <div className="turn-spacer" style={{ height: `${spacer}px` }} aria-hidden="true" />
+          ) : null}
+        </div>
+      </section>
+      {showJump ? (
+        <button type="button" className="jump-latest" onClick={jumpToLatest}>
+          <ArrowDown size={16} strokeWidth={1.8} aria-hidden="true" />
+          Jump to latest
+        </button>
+      ) : null}
+    </div>
+  );
+}

@@ -1,0 +1,178 @@
+/*
+ * ChatDS design tokens.
+ *
+ * The visual language is deliberately flat: no gradients, no shadows, no
+ * decorative borders. Hierarchy comes from spacing, type, and surface colour.
+ * The single accent is reserved for focus and selection.
+ */
+
+:root {
+  /* Typography */
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', Menlo, Consolas, monospace;
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.9375rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --leading-tight: 1.25;
+  --leading-normal: 1.6;
+  --leading-relaxed: 1.75;
+  --measure: 72ch;
+  --measure-narrow: 60ch;
+
+  /* Spacing scale */
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 1.75rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-full: 999px;
+
+  /* Controls and layout */
+  --header-h: 56px;
+  --sidebar-w: 280px;
+  --sidebar-w-collapsed: 64px;
+  --control-h: 36px;
+  --control-h-sm: 30px;
+  --touch-target: 44px;
+  --composer-max: 780px;
+  --content-max: 860px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  /* Motion */
+  --duration-instant: 0ms;
+  --duration-fast: 100ms;
+  --duration-base: 160ms;
+  --duration-slow: 220ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-linear: linear;
+
+  /* Z-index scale (Phase 14) */
+  --z-base: 0;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-overlay: 300;
+  --z-modal: 400;
+  --z-popover: 500;
+  --z-toast: 600;
+  --z-tooltip: 700;
+
+  /* Breakpoint reference values. CSS custom properties cannot be used inside
+     media queries; the same values are repeated in app.css. */
+  --bp-sm: 480px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+  --bp-xl: 1440px;
+
+  /* Shadows intentionally unused; kept so future components cannot invent one
+     without touching this file. */
+  --shadow-none: none;
+
+  --scrollbar-thumb: #c9c5bd;
+  --scrollbar-track: transparent;
+}
+
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #faf9f6;
+  --bg-subtle: #f4f2ee;
+  --surface-1: #f1efea;
+  --surface-2: #eae7e1;
+  --surface-3: #e1ddd5;
+  --surface-inverse: #1d1c19;
+
+  --text-primary: #1c1b18;
+  --text-secondary: #5f5c55;
+  --text-tertiary: #6d6a63;
+  --text-inverse: #faf9f6;
+  --text-on-accent: #ffffff;
+
+  --accent: #44507a;
+  --accent-hover: #384366;
+  --accent-soft: #e4e7f1;
+  --accent-soft-strong: #d5daea;
+  --focus-ring: #44507a;
+
+  --danger: #9c352d;
+  --danger-hover: #822a23;
+  --danger-soft: #f4e4e1;
+  --success: #376348;
+  --success-soft: #e3ede6;
+  --warning: #7a5516;
+  --warning-soft: #f3ebd9;
+
+  --overlay: rgb(28 27 24 / 42%);
+  --scrim: rgb(28 27 24 / 32%);
+  --selection: #dfe3f0;
+
+  --scrollbar-thumb: #c9c5bd;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #121211;
+  --bg-subtle: #171715;
+  --surface-1: #1d1c19;
+  --surface-2: #242320;
+  --surface-3: #2d2b27;
+  --surface-inverse: #ecebe7;
+
+  --text-primary: #ecebe7;
+  --text-secondary: #aaa69d;
+  --text-tertiary: #918d84;
+  --text-inverse: #171715;
+  --text-on-accent: #11131a;
+
+  --accent: #aebbe0;
+  --accent-hover: #c4cdec;
+  --accent-soft: #242a3a;
+  --accent-soft-strong: #2d3549;
+  --focus-ring: #aebbe0;
+
+  --danger: #efa49d;
+  --danger-hover: #f6bbb5;
+  --danger-soft: #35211f;
+  --success: #a2c9ae;
+  --success-soft: #1d2a22;
+  --warning: #e0c286;
+  --warning-soft: #2d2618;
+
+  --overlay: rgb(0 0 0 / 62%);
+  --scrim: rgb(0 0 0 / 52%);
+  --selection: #30384e;
+
+  --scrollbar-thumb: #45423c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}
