@@ -119,15 +119,14 @@ Depth and hierarchy are communicated **exclusively** through:
 
 ## 5. Layout
 
-### Sidebar — Icon Rail (Locked)
+### Sidebar — Expandable Panel
 
-- Ultra-narrow (~48-56px)
-- Icons only, no labels
-- No background difference, no divider line
-- Icons brighten on hover/active
-- Expandable on demand (hover or click to reveal labels)
-- Collapses to nothing when not needed
-- Bottom: user avatar (circle with initial)
+- 248px open, collapses to a 64px icon rail
+- Brand row: filled mark, wordmark, collapse control
+- New chat as the primary row, with its icon in a circular tile, then Administration
+- Chats section: bold label + search toggle, then large conversation rows with one overflow menu
+- Divider above a full-width "Settings & More" row
+- Mobile: 320px drawer over a scrim, focus trapped until Escape or close
 
 ### Composer
 - Floating at bottom, centered, max-width constrained
@@ -289,7 +288,7 @@ visual choices that supersede the "zero shadow / zero border" rule.
 | Composer | Fully rounded, white, hairline border, soft shadow, plus / model / circular send |
 | Accent | One soft blue for the send action, user bubble, selection and focus |
 | Messages | Right-aligned pale-blue user bubble; assistant text on the bare canvas |
-| Sidebar | Bold brand, icon rows (New chat, Search, Administration), chat list, Settings & more at the bottom |
+| Sidebar | Bold brand, New chat + Administration rows, Chats section with search, one row menu per chat, Settings & More at the bottom |
 | Suggestions | Two starter chips under the welcome composer that fill the input |
 | Mobile | Slim top bar with navigation; the same centered composer and chips |
 | Login | Floating white card with a blue primary action |

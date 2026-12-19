@@ -9,6 +9,7 @@ import {
   LogOut,
   Monitor,
   Moon,
+  MoreHorizontal,
   PanelLeft,
   PanelLeftClose,
   Pencil,
@@ -110,7 +111,7 @@ function UserMenu({
       trigger={
         <>
           <Settings size={18} strokeWidth={1.8} aria-hidden="true" />
-          {!collapsed ? <span className="sidebar__label">Settings &amp; more</span> : null}
+          {!collapsed ? <span className="sidebar__label">Settings &amp; More</span> : null}
           {!collapsed ? (
             <ChevronRight
               className="sidebar__settings-chevron"
@@ -321,24 +322,33 @@ function ConversationList({
                     ) : null}
                   </button>
                   <div className="conversation-actions">
-                    {!conversation.malformed ? (
-                      <IconButton
-                        label={`Rename ${label}`}
-                        size="sm"
-                        tooltip={false}
-                        onClick={() => startRename(conversation)}
-                      >
-                        <Pencil size={14} strokeWidth={1.8} aria-hidden="true" />
-                      </IconButton>
-                    ) : null}
-                    <IconButton
-                      label={`Delete ${label}`}
-                      size="sm"
-                      tooltip={false}
-                      onClick={() => openDelete(conversation)}
-                    >
-                      <Trash2 size={14} strokeWidth={1.8} aria-hidden="true" />
-                    </IconButton>
+                    <Menu
+                      label={`Actions for ${label}`}
+                      sheetTitle={label}
+                      align="end"
+                      panelWidth={210}
+                      triggerClassName="conversation-more"
+                      items={[
+                        ...(conversation.malformed
+                          ? []
+                          : [
+                              {
+                                id: 'rename',
+                                label: 'Rename',
+                                icon: <Pencil size={15} strokeWidth={1.8} />,
+                                onSelect: () => startRename(conversation),
+                              },
+                            ]),
+                        {
+                          id: 'delete',
+                          label: 'Delete',
+                          icon: <Trash2 size={15} strokeWidth={1.8} />,
+                          danger: true,
+                          onSelect: () => openDelete(conversation),
+                        },
+                      ]}
+                      trigger={<MoreHorizontal size={16} strokeWidth={1.8} aria-hidden="true" />}
+                    />
                   </div>
                 </>
               )}
@@ -433,7 +443,11 @@ export function SidebarContent({
           variant="ghost"
           size="md"
           className="sidebar__new"
-          leadingIcon={<Pencil size={16} strokeWidth={1.9} aria-hidden="true" />}
+          leadingIcon={
+            <span className="sidebar__new-icon">
+              <Pencil size={15} strokeWidth={1.9} aria-hidden="true" />
+            </span>
+          }
           loading={creating}
           onClick={() => {
             void startNew().then(() => onNavigate?.());
@@ -444,25 +458,6 @@ export function SidebarContent({
         >
           {!collapsed ? 'New chat' : null}
         </Button>
-
-        <button
-          type="button"
-          className={cx('sidebar__action', searchOpen && 'is-active')}
-          aria-label="Search chats"
-          aria-expanded={searchOpen}
-          aria-controls="sidebar-search"
-          title="Search chats"
-          onClick={() => {
-            if (searchOpen) {
-              closeSearch();
-            } else {
-              setSearchOpen(true);
-            }
-          }}
-        >
-          <Search size={18} strokeWidth={1.8} aria-hidden="true" />
-          {!collapsed ? <span className="sidebar__label">Search</span> : null}
-        </button>
 
         {isAdmin ? (
           <a
@@ -478,32 +473,49 @@ export function SidebarContent({
         ) : null}
       </nav>
 
-      {searchOpen && !collapsed ? (
-        <div className="sidebar__search" id="sidebar-search">
-          <Search size={15} strokeWidth={1.8} aria-hidden="true" />
-          <input
-            autoFocus
-            className="sidebar__search-input"
-            value={query}
-            placeholder="Search chats"
-            aria-label="Search conversations"
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') closeSearch();
-            }}
-          />
-          <IconButton label="Close search" size="sm" onClick={closeSearch}>
-            <X size={14} strokeWidth={2} aria-hidden="true" />
-          </IconButton>
-        </div>
-      ) : null}
-
       <div className="sidebar__section">
         {!collapsed && conversations.items.length > 0 ? (
           <div className="sidebar__section-heading">
             <span>Chats</span>
+            <IconButton
+              label="Search chats"
+              size="sm"
+              className="sidebar__section-search"
+              aria-expanded={searchOpen}
+              aria-controls="sidebar-search"
+              onClick={() => {
+                if (searchOpen) {
+                  closeSearch();
+                } else {
+                  setSearchOpen(true);
+                }
+              }}
+            >
+              <Search size={16} strokeWidth={1.8} aria-hidden="true" />
+            </IconButton>
           </div>
         ) : null}
+
+        {searchOpen && !collapsed ? (
+          <div className="sidebar__search" id="sidebar-search">
+            <Search size={15} strokeWidth={1.8} aria-hidden="true" />
+            <input
+              autoFocus
+              className="sidebar__search-input"
+              value={query}
+              placeholder="Search chats"
+              aria-label="Search conversations"
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') closeSearch();
+              }}
+            />
+            <IconButton label="Close search" size="sm" onClick={closeSearch}>
+              <X size={14} strokeWidth={2} aria-hidden="true" />
+            </IconButton>
+          </div>
+        ) : null}
+
         <ErrorBoundary level="sidebar" onRetry={() => void conversations.load()}>
           <ConversationList collapsed={collapsed} onNavigate={onNavigate} query={query} />
         </ErrorBoundary>

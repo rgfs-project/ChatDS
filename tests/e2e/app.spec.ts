@@ -130,3 +130,19 @@ test('filters chats from the sidebar search', async ({ page }) => {
   await search.fill('no-such-chat-xyz');
   await expect(page.getByText('No chats match')).toBeVisible();
 });
+
+test('renames a chat from its row menu', async ({ page }) => {
+  await signIn(page);
+  const list = page.getByRole('list', { name: 'Conversations' });
+  const item = list
+    .getByRole('listitem')
+    .filter({ hasText: 'Hello from the browser test.' })
+    .first();
+  await item.hover();
+  await item.getByRole('button', { name: /^Actions for/ }).click();
+  await page.getByRole('menuitem', { name: 'Rename' }).click();
+  const input = page.getByLabel(/^Rename /);
+  await input.fill('Renamed from the row menu');
+  await page.getByRole('button', { name: 'Save title' }).click();
+  await expect(list).toContainText('Renamed from the row menu');
+});
