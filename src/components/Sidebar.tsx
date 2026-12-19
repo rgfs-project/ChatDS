@@ -22,10 +22,9 @@ import { useConversations } from '../state/conversations';
 import { useToast } from '../state/toast';
 import { useNewConversation } from '../state/useNewConversation';
 import { useTheme } from '../state/theme';
-import { useNow } from '../lib/useNow';
 import { cx } from '../lib/cn';
 import { errorMessage } from '../lib/errors';
-import { formatRelativeTime, initials } from '../lib/format';
+import { initials } from '../lib/format';
 import { navigateToChat, useHashRoute } from '../lib/hashRoute';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Button, IconButton } from './ui/Button';
@@ -118,7 +117,6 @@ function ConversationList({
   const conversations = useConversations();
   const chat = useChat();
   const toast = useToast();
-  const now = useNow();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftTitle, setDraftTitle] = useState('');
   const [renameError, setRenameError] = useState<string | null>(null);
@@ -282,15 +280,14 @@ function ConversationList({
                     <span className="conversation-open__title" title={label}>
                       {label}
                     </span>
-                    <span className="conversation-open__meta">
-                      {formatRelativeTime(conversation.updatedAt, now)}
-                      {conversation.malformed ? (
+                    {conversation.malformed ? (
+                      <span className="conversation-open__meta">
                         <span className="conversation-open__flag">
                           <AlertTriangle size={12} strokeWidth={2} aria-hidden="true" />
                           Needs attention
                         </span>
-                      ) : null}
-                    </span>
+                      </span>
+                    ) : null}
                   </button>
                   <div className="conversation-actions">
                     {!conversation.malformed ? (
