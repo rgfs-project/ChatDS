@@ -141,7 +141,7 @@ test('has no horizontal page scroll with a wide code block', async ({ page }) =>
   expect(overflow).toBeLessThanOrEqual(1);
 });
 
-test('searches chats from the command palette', async ({ page }) => {
+test('searches chats from the palette', async ({ page }) => {
   await signIn(page);
   await newConversation(page);
   await page.getByLabel('Message', { exact: true }).fill('Palette probe.');

@@ -31,10 +31,24 @@ there is no drawer and no phone layout.
   min-height, label at `--text-md`.
 - `Chats` heading with the search button, then conversation rows. The heading
   and search render only when the list has at least one conversation.
-- The search button opens the command palette (see `SearchPalette`); `Cmd`/`Ctrl`
+- The search button opens the search palette (see `SearchPalette`); `Cmd`/`Ctrl`
   + `K` opens it from anywhere in the app.
 - Conversation rows are 38px minimum, title in `--text-md`, relative time in
   `--text-2xs`.
+
+### Geometry
+
+One gutter, one column. The inner padding is 10px, row fills span that gutter,
+and everything with a leading glyph puts it on a 20px left column: the wordmark,
+the `New chat` pencil, the `Chats` heading, every conversation title, and the
+account avatar. Labels follow their own glyph, so `New chat` text sits at 50px
+(18px icon + 12px gap) and the account name at 60px (30px avatar + 10px gap).
+
+On the trailing edge the collapse and search buttons are both 36px in the same
+column, inset 15px from the sidebar's inner edge.
+
+Row fills stay inside the gutter, and the dock's divider is the only element
+that bleeds edge to edge.
 
 ### Collapsed
 

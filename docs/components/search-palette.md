@@ -2,9 +2,11 @@
 
 `src/components/SearchPalette.tsx`
 
-The command palette: `Cmd`/`Ctrl` + `K` anywhere in the app, or the `Chats`
-search button in the sidebar. It is one overlay for finding a conversation or
-running an action, not a search field embedded in the rail.
+Chat search: `Cmd`/`Ctrl` + `K` anywhere in the app, or the `Chats` search
+button in the sidebar. It is one overlay that finds a conversation; it is not a
+search field embedded in the rail, and it carries no group headings, no action
+list and no keyboard legend — the field and the matching chats are the whole
+surface.
 
 ## API
 
@@ -15,17 +17,17 @@ running an action, not a search field embedded in the rail.
 | Prop | Type | Notes |
 | --- | --- | --- |
 | `open` | `boolean` | Renders in a portal while true; `usePresence` keeps the exit animation. |
-| `onClose` | `() => void` | Escape, the backdrop, or activating a result. Focus returns to whatever opened it. |
+| `onClose` | `() => void` | Escape, the backdrop, or opening a result. Focus returns to whatever opened it. |
 
 ## Behaviour
 
-- Empty query lists the recent chats and the `New chat` action; typing filters
-  both groups by title or label. At most eight chats are listed.
-- `↑`/`↓` move the active option, `Enter` activates it, `Escape` closes. The
-  listbox is driven by `aria-activedescendant` while the input keeps focus, so
-  typing never leaves the field.
-- The active option is scrolled into view and marked with the accent fill.
-- A `role="status"` line announces the match count to screen readers; visible
-  copy stays limited to the result labels.
+- Every chat matches by title; an empty query lists the most recent eight.
+- `↑`/`↓` move the active option, `Enter` opens it, `Escape` closes. The listbox
+  is driven by `aria-activedescendant` while the input keeps focus, so typing
+  never leaves the field.
+- The active option is marked with the row fill, and the pointer moving over a
+  row moves the active option with it.
+- A `role="status"` line announces the match count or the empty state to screen
+  readers; visible copy stays limited to the result labels.
 - Focus is trapped, the backdrop is inert to clicks outside, and the exit
   transition is removed under `prefers-reduced-motion` with the rest of the app.
