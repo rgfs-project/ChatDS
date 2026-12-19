@@ -869,10 +869,11 @@
   gap: 2px;
 }
 
-.composer__attach {
+.composer .composer__attach {
   flex: none;
   width: 32px;
   height: 32px;
+  min-width: 32px;
   min-height: 32px;
   border-radius: 50%;
   color: var(--text-secondary);
@@ -894,7 +895,7 @@
   width: 100%;
   min-height: 32px;
   max-height: 220px;
-  padding: 6px 2px;
+  padding: 4px 2px;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;

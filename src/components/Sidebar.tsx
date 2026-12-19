@@ -9,7 +9,6 @@ import {
   LogOut,
   MoreHorizontal,
   PanelLeft,
-  PanelLeftClose,
   Pencil,
   Search,
   Settings,
@@ -33,19 +32,10 @@ import { Skeleton } from './ui/Skeleton';
 
 export interface SidebarContentProps {
   collapsed: boolean;
-  onNavigate?: () => void;
   onToggleSidebar?: () => void;
 }
 
-function ConversationList({
-  collapsed,
-  onNavigate,
-  query,
-}: {
-  collapsed: boolean;
-  onNavigate?: () => void;
-  query: string;
-}) {
+function ConversationList({ collapsed, query }: { collapsed: boolean; query: string }) {
   const conversations = useConversations();
   const chat = useChat();
   const toast = useToast();
@@ -217,7 +207,6 @@ function ConversationList({
                     onClick={() => {
                       navigateToChat();
                       chat.openConversation(conversation.id);
-                      onNavigate?.();
                     }}
                   >
                     <span className="conversation-open__title" title={label}>
@@ -235,7 +224,6 @@ function ConversationList({
                   <div className="conversation-actions">
                     <Menu
                       label={`Actions for ${label}`}
-                      sheetTitle={label}
                       align="end"
                       panelWidth={210}
                       triggerClassName="conversation-more"
@@ -299,7 +287,7 @@ function ConversationList({
   );
 }
 
-export function SidebarContent({ collapsed, onNavigate, onToggleSidebar }: SidebarContentProps) {
+export function SidebarContent({ collapsed, onToggleSidebar }: SidebarContentProps) {
   const auth = useAuth();
   const conversations = useConversations();
   const { startNew } = useNewConversation();
@@ -321,12 +309,11 @@ export function SidebarContent({ collapsed, onNavigate, onToggleSidebar }: Sideb
     <div className={cx('sidebar__inner', collapsed && 'sidebar__inner--collapsed')}>
       {onToggleSidebar ? (
         <div className="sidebar__brand">
-          <a className="sidebar__brand-link" href="#/" aria-label="ChatDS home">
-            <span className="brand-mark" aria-hidden="true">
-              C
-            </span>
-            {!collapsed ? <span className="sidebar__brand-name">ChatDS</span> : null}
-          </a>
+          {!collapsed ? (
+            <a className="sidebar__brand-link" href="#/" aria-label="ChatDS home">
+              <span className="sidebar__brand-name">ChatDS</span>
+            </a>
+          ) : null}
           <div className="sidebar__brand-actions">
             {onToggleSidebar ? (
               <IconButton
@@ -335,11 +322,7 @@ export function SidebarContent({ collapsed, onNavigate, onToggleSidebar }: Sideb
                 className="sidebar__collapse"
                 onClick={onToggleSidebar}
               >
-                {collapsed ? (
-                  <PanelLeft size={18} strokeWidth={1.8} aria-hidden="true" />
-                ) : (
-                  <PanelLeftClose size={18} strokeWidth={1.8} aria-hidden="true" />
-                )}
+                <PanelLeft size={18} strokeWidth={1.8} aria-hidden="true" />
               </IconButton>
             ) : null}
           </div>
@@ -354,7 +337,6 @@ export function SidebarContent({ collapsed, onNavigate, onToggleSidebar }: Sideb
           leadingIcon={<Pencil size={18} strokeWidth={1.8} aria-hidden="true" />}
           onClick={() => {
             startNew();
-            onNavigate?.();
           }}
           aria-label="New chat"
           title="New chat"
@@ -408,7 +390,7 @@ export function SidebarContent({ collapsed, onNavigate, onToggleSidebar }: Sideb
         ) : null}
 
         <ErrorBoundary level="sidebar" onRetry={() => void conversations.load()}>
-          <ConversationList collapsed={collapsed} onNavigate={onNavigate} query={query} />
+          <ConversationList collapsed={collapsed} query={query} />
         </ErrorBoundary>
       </div>
 
@@ -417,7 +399,6 @@ export function SidebarContent({ collapsed, onNavigate, onToggleSidebar }: Sideb
           label="Account menu"
           align="start"
           panelWidth={268}
-          sheetTitle="Account"
           triggerClassName="sidebar__account"
           triggerRef={accountTriggerRef}
           header={
@@ -438,7 +419,6 @@ export function SidebarContent({ collapsed, onNavigate, onToggleSidebar }: Sideb
               icon: <Settings size={16} strokeWidth={1.8} aria-hidden="true" />,
               onSelect: () => {
                 accountTriggerRef.current?.focus();
-                onNavigate?.();
                 window.location.hash = accountSectionHref('profile');
               },
             },
@@ -450,7 +430,6 @@ export function SidebarContent({ collapsed, onNavigate, onToggleSidebar }: Sideb
               danger: true,
               icon: <LogOut size={16} strokeWidth={1.8} aria-hidden="true" />,
               onSelect: () => {
-                onNavigate?.();
                 void auth.logout().then(() => {
                   navigateToChat();
                   toast.notify({ message: 'Signed out.' });
@@ -485,18 +464,14 @@ export function SidebarContent({ collapsed, onNavigate, onToggleSidebar }: Sideb
   );
 }
 
-export function Sidebar({ collapsed, onNavigate, onToggleSidebar }: SidebarContentProps) {
+export function Sidebar({ collapsed, onToggleSidebar }: SidebarContentProps) {
   return (
     <aside
       id="app-sidebar"
       className={cx('sidebar', collapsed && 'sidebar--collapsed')}
       aria-label="Conversations and account"
     >
-      <SidebarContent
-        collapsed={collapsed}
-        onNavigate={onNavigate}
-        onToggleSidebar={onToggleSidebar}
-      />
+      <SidebarContent collapsed={collapsed} onToggleSidebar={onToggleSidebar} />
     </aside>
   );
 }

@@ -128,17 +128,6 @@ test('opens settings from the sidebar and survives a reload deep link', async ({
   await expect(page.getByText('Where should we begin?')).toBeVisible();
 });
 
-test('mobile drawer opens, traps focus, and closes with Escape', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await signIn(page);
-  await page.getByRole('button', { name: /navigation/i }).click();
-  const drawer = page.getByRole('dialog');
-  await expect(drawer).toBeVisible();
-  await expect(drawer.getByRole('button', { name: 'Close navigation' })).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog')).toBeHidden();
-});
-
 test('has no horizontal page scroll with a wide code block', async ({ page }) => {
   await signIn(page);
   await newConversation(page);
@@ -178,26 +167,6 @@ test('settings dialog returns focus to its trigger and announces filter results'
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(trigger).toBeFocused();
   await expect(page).toHaveURL(/#\/$/);
-});
-
-test.describe('touch targets', () => {
-  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
-
-  test('settings rail rows stay at least 44px tall', async ({ page }) => {
-    await signIn(page);
-    await page.evaluate(() => {
-      window.location.hash = '#/settings/profile';
-    });
-    const dialog = page.getByRole('dialog');
-    await expect(dialog).toBeVisible();
-
-    const heights = await dialog
-      .locator('.settings-rail__link')
-      .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height));
-
-    expect(heights.length).toBeGreaterThan(0);
-    expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
-  });
 });
 
 test('renames a chat from its row menu', async ({ page }) => {

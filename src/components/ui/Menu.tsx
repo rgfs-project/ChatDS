@@ -1,11 +1,8 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, X } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { cx } from '../../lib/cn';
-import { useFocusTrap } from '../../lib/useFocusTrap';
-import { useMediaQuery } from '../../lib/useMediaQuery';
-import { IconButton } from './Button';
 
 export interface MenuItem {
   id: string;
@@ -29,7 +26,6 @@ export interface MenuProps {
   triggerClassName?: string;
   panelClassName?: string;
   panelWidth?: number;
-  sheetTitle?: string;
   disabled?: boolean;
   header?: ReactNode;
   triggerRef?: RefObject<HTMLButtonElement | null>;
@@ -53,8 +49,7 @@ function focusableItems(panel: HTMLElement | null): HTMLButtonElement[] {
 /**
  * Accessible popover menu.
  *
- * Desktop: fixed, portal-rendered panel anchored to the trigger.
- * Below 768px: bottom sheet with a scrim and focus trap.
+ * Fixed, portal-rendered panel anchored to the trigger.
  * Keyboard: Arrow keys / Home / End move, Enter/Space select, Escape closes and
  * returns focus to the trigger, Tab cycles inside the menu.
  */
@@ -66,7 +61,6 @@ export function Menu({
   triggerClassName,
   panelClassName,
   panelWidth = 380,
-  sheetTitle,
   disabled = false,
   header,
   triggerRef: externalTriggerRef,
@@ -83,7 +77,6 @@ export function Menu({
   const panelId = useId();
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState<Coordinates | null>(null);
-  const isMobile = useMediaQuery('(max-width: 767px)');
 
   const close = useCallback((restoreFocus = true) => {
     setOpen(false);
@@ -91,8 +84,6 @@ export function Menu({
       window.requestAnimationFrame(() => triggerRef.current?.focus());
     }
   }, []);
-
-  useFocusTrap(panelRef, open && isMobile, () => close());
 
   const updatePosition = useCallback(() => {
     const trigger = triggerRef.current;
@@ -113,15 +104,13 @@ export function Menu({
   }, [align, panelWidth]);
 
   useLayoutEffect(() => {
-    if (!open || isMobile) return;
+    if (!open) return;
     updatePosition();
-  }, [open, isMobile, updatePosition]);
+  }, [open, updatePosition]);
 
   useEffect(() => {
     if (!open) return;
-    const onWindowChange = () => {
-      if (!isMobile) updatePosition();
-    };
+    const onWindowChange = () => updatePosition();
     window.addEventListener('resize', onWindowChange);
     window.addEventListener('scroll', onWindowChange, true);
     window.visualViewport?.addEventListener('resize', onWindowChange);
@@ -130,7 +119,7 @@ export function Menu({
       window.removeEventListener('scroll', onWindowChange, true);
       window.visualViewport?.removeEventListener('resize', onWindowChange);
     };
-  }, [open, isMobile, updatePosition]);
+  }, [open, updatePosition]);
 
   useEffect(() => {
     if (!open) return;
@@ -240,16 +229,12 @@ export function Menu({
     <div
       ref={panelRef}
       id={panelId}
-      className={cx(
-        'menu-panel',
-        isMobile ? 'menu-panel--sheet' : 'menu-panel--floating',
-        panelClassName,
-      )}
+      className={cx('menu-panel', 'menu-panel--floating', panelClassName)}
       role="menu"
-      aria-label={sheetTitle ?? label}
+      aria-label={label}
       tabIndex={-1}
       style={
-        isMobile || !coords
+        !coords
           ? undefined
           : {
               top: coords.top,
@@ -261,14 +246,6 @@ export function Menu({
       }
       onKeyDown={onPanelKeyDown}
     >
-      {isMobile ? (
-        <div className="menu-sheet__bar">
-          <span className="menu-sheet__title">{sheetTitle ?? label}</span>
-          <IconButton label="Close menu" size="sm" onClick={() => close()}>
-            <X size={18} strokeWidth={1.8} aria-hidden="true" />
-          </IconButton>
-        </div>
-      ) : null}
       {header ? <div className="menu-panel__header">{header}</div> : null}
       <div className="menu-panel__scroll">
         {groups.length === 0 ? <p className="menu-empty">No options</p> : null}
@@ -339,17 +316,7 @@ export function Menu({
   return (
     <>
       {triggerButton}
-      {open && typeof document !== 'undefined'
-        ? createPortal(
-            <>
-              {isMobile ? (
-                <div className="menu-scrim" aria-hidden="true" onClick={() => close(false)} />
-              ) : null}
-              {panel}
-            </>,
-            document.body,
-          )
-        : null}
+      {open && typeof document !== 'undefined' ? createPortal(panel, document.body) : null}
     </>
   );
 }

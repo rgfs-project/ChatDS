@@ -17,8 +17,6 @@ same geometry.
 | Conversation with a code block and the docked account chip | The same conversation in the light theme |
 | ![Settings](preview/settings-dark.png) | ![Administration](preview/admin-dark.png) |
 | Settings and administration share one dialog and one set of URLs | An admin section rendered in the same dialog |
-| ![Settings on mobile](preview/settings-mobile-dark.png) | |
-| The section rail flattens into a horizontal strip below 768px | |
 
 ---
 
@@ -119,10 +117,10 @@ Depth and hierarchy are communicated **exclusively** through:
 - No icon, no badge, no background — just text
 
 ### Message Actions
-- Appear on hover (desktop) or always visible (mobile)
+- Appear on hover
 - Copy, regenerate, thumbs up/down, more
 - Subtle grey, brighten on hover
-- 32×32px minimum touch target
+- 32×32px minimum hit area
 
 ### No Virtualization
 > "Every message in your conversation stays in the DOM."
@@ -139,12 +137,11 @@ Depth and hierarchy are communicated **exclusively** through:
 ### Sidebar — Expandable Panel
 
 - 248px open, collapses to a 64px icon rail
-- Brand row: filled mark, wordmark, collapse control
+- Brand row: wordmark, collapse control
 - New chat as the primary row, with a single line icon and no icon container
 - Chats section: bold label + search toggle, then large conversation rows with one overflow menu
 - Divider above the account chip: avatar, name, and role, opening one popover with Settings and Sign out
 - Administration is a gated group inside Settings, never a second top-level destination
-- Mobile: 320px drawer over a scrim, focus trapped until Escape or close
 
 ### Composer
 - Floating at bottom, centered, max-width constrained
@@ -320,7 +317,7 @@ once, in order, by `src/styles/app.css`.
 | Chat | `chat.css` | Welcome, transcript, messages, markdown, composer |
 | Overlays | `overlays.css` | Drawer, menus, modal dialogs, toasts |
 | Admin | `admin.css` | Administration surfaces |
-| Responsive | `responsive.css` | Breakpoints, touch targets, reduced motion |
+| Responsive | `responsive.css` | Narrow-window layout, reduced motion |
 
 **Palette.** A graphite interface: near-neutral greys carry all hierarchy, hairline
 rules replace shadows on layout surfaces, and a single warm orange is reserved for
@@ -331,7 +328,7 @@ geometry on a warm off-white.
 | Element | Implemented choice |
 |---|---|
 | Surfaces | Near-black canvas, graphite sidebar behind a 1px hairline; surfaces lift a few percent of lightness |
-| Sidebar | Brand row with the orange mark, a New chat row with a bare 18px line icon, a Chats header with the search toggle, a chat list with one overflow row menu per chat, then the docked account chip that opens a popover with Settings and Sign out; collapses to a 60px icon rail |
+| Sidebar | Brand row with the wordmark, a New chat row with a bare 18px line icon, a Chats header with the search toggle, a chat list with one overflow row menu per chat, then the docked account chip that opens a popover with Settings and Sign out; collapses to a 60px icon rail |
 | Accent | One orange, only for the brand mark and the focus ring; primary actions are inverted monochrome |
 | Composer | Rounded panel on the raised surface, hairline border, plus / model / circular send that fills the text colour when active |
 | Messages | Right-aligned neutral user bubble, assistant text directly on the canvas across a 68ch measure |
@@ -341,7 +338,7 @@ geometry on a warm off-white.
 | Login | Floating card on the canvas with the monochrome primary action |
 | Settings | One dialog, not a page: a rail of account sections (Profile, Preferences, Security) and administration tabs, with the content in hairline cards. `#/settings/<section>` and `#/admin/<tab>` are both first-class links, so a reload reopens the same pane |
 | Elevation | Layout is flat; only true overlays (menus, modals, toasts) carry shadow |
-| Accessibility | Every surface/text pair meets WCAG AA (4.5:1); focus ring, 44px touch targets and reduced-motion fallbacks preserved |
+| Accessibility | Every surface/text pair meets WCAG AA (4.5:1); focus ring, hairline ring on scrolling panes, and reduced-motion fallbacks preserved |
 
 Settings and administration share the same surface: the dialog keeps the
 conversation mounted behind it, so opening a section never costs the reader their

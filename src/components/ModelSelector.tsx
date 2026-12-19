@@ -91,7 +91,6 @@ export function ModelSelector({
   return (
     <Menu
       label="Choose model"
-      sheetTitle="Choose a model"
       triggerClassName={cx(
         'model-trigger',
         !selected && 'model-trigger--empty',

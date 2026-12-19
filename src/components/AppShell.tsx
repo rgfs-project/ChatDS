@@ -1,17 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { useChat } from '../state/chat';
 import { useConversations } from '../state/conversations';
-import { useMediaQuery } from '../lib/useMediaQuery';
 import { cx } from '../lib/cn';
 import { navigateToChat, useHashRoute } from '../lib/hashRoute';
 import type { SettingsRoute } from '../lib/hashRoute';
 import { SettingsDialog } from './settings/SettingsDialog';
 import { settingsTitle } from './settings/sections';
 import { ChatView } from './ChatView';
-import { Header } from './Header';
 import { LiveRegion } from './LiveRegion';
-import { Sidebar, SidebarContent } from './Sidebar';
-import { Drawer } from './ui/Drawer';
+import { Sidebar } from './Sidebar';
 
 const SIDEBAR_STORAGE_KEY = 'chatds.sidebar';
 const OPEN_CONVERSATION_KEY = 'chatds.openConversation';
@@ -28,9 +25,7 @@ export function AppShell() {
   const chat = useChat();
   const conversations = useConversations();
   const route = useHashRoute();
-  const isMobile = useMediaQuery('(max-width: 767.98px)');
   const [collapsed, setCollapsed] = useState(readCollapsed);
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const restoredConversation = useRef(false);
   const hadConversation = useRef(false);
   const previousRoute = useRef(route.name);
@@ -52,14 +47,6 @@ export function AppShell() {
       // Preference is best-effort.
     }
   }, [collapsed]);
-
-  useEffect(() => {
-    if (!isMobile) setDrawerOpen(false);
-  }, [isMobile]);
-
-  useEffect(() => {
-    setDrawerOpen(false);
-  }, [routeKey]);
 
   useEffect(() => {
     const cameFromSettings = previousRoute.current === 'settings';
@@ -114,10 +101,6 @@ export function AppShell() {
   }, [chat, conversations]);
 
   const toggleSidebar = () => {
-    if (isMobile) {
-      setDrawerOpen((value) => !value);
-      return;
-    }
     setCollapsed((value) => {
       const next = !value;
       if (!next) {
@@ -131,32 +114,16 @@ export function AppShell() {
   };
 
   return (
-    <div className={cx('app-shell', collapsed && !isMobile && 'app-shell--collapsed')}>
+    <div className={cx('app-shell', collapsed && 'app-shell--collapsed')}>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <Header
-        collapsed={collapsed}
-        isMobile={isMobile}
-        drawerOpen={drawerOpen}
-        title={title}
-        onToggleSidebar={toggleSidebar}
-      />
       <div className="app-body">
-        {!isMobile ? <Sidebar collapsed={collapsed} onToggleSidebar={toggleSidebar} /> : null}
+        <Sidebar collapsed={collapsed} onToggleSidebar={toggleSidebar} />
         <main id="main" className="app-main" tabIndex={-1}>
           <ChatView />
         </main>
       </div>
-
-      <Drawer
-        open={isMobile && drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        label="Navigation"
-        id="mobile-navigation"
-      >
-        <SidebarContent collapsed={false} onNavigate={() => setDrawerOpen(false)} />
-      </Drawer>
 
       {settingsRoute.current ? (
         <SettingsDialog

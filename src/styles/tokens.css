@@ -54,12 +54,10 @@
   --radius-full: 999px;
 
   /* Controls and layout */
-  --header-h: 52px;
   --sidebar-w: 288px;
   --sidebar-w-collapsed: 60px;
   --control-h: 36px;
   --control-h-sm: 30px;
-  --touch-target: 44px;
   --composer-max: 760px;
   --content-max: 760px;
   --safe-top: env(safe-area-inset-top, 0px);
