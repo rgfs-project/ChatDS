@@ -5,12 +5,15 @@ import { LIMITS } from '@shared/api';
 import {
   AlertTriangle,
   Check,
+  ChevronRight,
   LogOut,
   Monitor,
   Moon,
   PanelLeft,
   PanelLeftClose,
   Pencil,
+  Search,
+  Settings,
   Shield,
   Sun,
   Trash2,
@@ -24,7 +27,7 @@ import { useNewConversation } from '../state/useNewConversation';
 import { useTheme } from '../state/theme';
 import { cx } from '../lib/cn';
 import { errorMessage } from '../lib/errors';
-import { initials } from '../lib/format';
+
 import { navigateToChat, useHashRoute } from '../lib/hashRoute';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Button, IconButton } from './ui/Button';
@@ -40,7 +43,13 @@ export interface SidebarContentProps {
   onToggleSidebar?: () => void;
 }
 
-function UserMenu({ onChangePassword }: { onChangePassword: () => void }) {
+function UserMenu({
+  onChangePassword,
+  collapsed,
+}: {
+  onChangePassword: () => void;
+  collapsed: boolean;
+}) {
   const auth = useAuth();
   const toast = useToast();
   const theme = useTheme();
@@ -93,15 +102,24 @@ function UserMenu({ onChangePassword }: { onChangePassword: () => void }) {
 
   return (
     <Menu
-      label={`Account menu for ${auth.user.username}`}
-      sheetTitle="Account"
+      label={`Settings and account for ${auth.user.username}`}
+      sheetTitle="Settings"
       align="end"
-      triggerClassName="sidebar__account"
+      triggerClassName="sidebar__action sidebar__settings"
       items={items}
       trigger={
-        <span className="avatar" aria-hidden="true">
-          {initials(auth.user.username)}
-        </span>
+        <>
+          <Settings size={18} strokeWidth={1.8} aria-hidden="true" />
+          {!collapsed ? <span className="sidebar__label">Settings &amp; more</span> : null}
+          {!collapsed ? (
+            <ChevronRight
+              className="sidebar__settings-chevron"
+              size={15}
+              strokeWidth={1.8}
+              aria-hidden="true"
+            />
+          ) : null}
+        </>
       }
     />
   );
@@ -110,9 +128,11 @@ function UserMenu({ onChangePassword }: { onChangePassword: () => void }) {
 function ConversationList({
   collapsed,
   onNavigate,
+  query,
 }: {
   collapsed: boolean;
   onNavigate?: () => void;
+  query: string;
 }) {
   const conversations = useConversations();
   const chat = useChat();
@@ -126,6 +146,13 @@ function ConversationList({
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   if (collapsed) return null;
+
+  const needle = query.trim().toLowerCase();
+  const visible = needle
+    ? conversations.items.filter((conversation) =>
+        (conversation.title || 'New conversation').toLowerCase().includes(needle),
+      )
+    : conversations.items;
 
   if (conversations.items.length === 0) {
     if (conversations.status === 'loading') {
@@ -147,9 +174,13 @@ function ConversationList({
         </div>
       );
     }
+    return null;
+  }
+
+  if (visible.length === 0) {
     return (
       <div className="conversation-list conversation-list--empty">
-        <p className="sidebar__empty">No conversations yet.</p>
+        <p className="sidebar__empty">No chats match “{query.trim()}”.</p>
       </div>
     );
   }
@@ -213,7 +244,7 @@ function ConversationList({
   return (
     <>
       <ul className="conversation-list" aria-label="Conversations">
-        {conversations.items.map((conversation) => {
+        {visible.map((conversation) => {
           const active = chat.conversationId === conversation.id;
           const editing = editingId === conversation.id;
           const label = conversation.title || 'New conversation';
@@ -360,36 +391,44 @@ export function SidebarContent({
   const route = useHashRoute();
   const { creating, startNew } = useNewConversation();
   const isAdmin = auth.user?.role === 'admin';
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState('');
+
+  const closeSearch = () => {
+    setSearchOpen(false);
+    setQuery('');
+  };
 
   return (
     <div className={cx('sidebar__inner', collapsed && 'sidebar__inner--collapsed')}>
-      <div className="sidebar__brand">
-        <a className="sidebar__brand-link" href="#/" aria-label="ChatDS home">
-          <span className="brand-mark" aria-hidden="true">
-            C
-          </span>
-          {!collapsed ? <span className="sidebar__brand-name">ChatDS</span> : null}
-        </a>
-        <div className="sidebar__brand-actions">
-          {onToggleSidebar ? (
-            <IconButton
-              label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              size="sm"
-              className="sidebar__collapse"
-              onClick={onToggleSidebar}
-            >
-              {collapsed ? (
-                <PanelLeft size={17} strokeWidth={1.8} aria-hidden="true" />
-              ) : (
-                <PanelLeftClose size={17} strokeWidth={1.8} aria-hidden="true" />
-              )}
-            </IconButton>
-          ) : null}
-          <UserMenu onChangePassword={onChangePassword} />
+      {onToggleSidebar ? (
+        <div className="sidebar__brand">
+          <a className="sidebar__brand-link" href="#/" aria-label="ChatDS home">
+            <span className="brand-mark" aria-hidden="true">
+              C
+            </span>
+            {!collapsed ? <span className="sidebar__brand-name">ChatDS</span> : null}
+          </a>
+          <div className="sidebar__brand-actions">
+            {onToggleSidebar ? (
+              <IconButton
+                label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                size="sm"
+                className="sidebar__collapse"
+                onClick={onToggleSidebar}
+              >
+                {collapsed ? (
+                  <PanelLeft size={17} strokeWidth={1.8} aria-hidden="true" />
+                ) : (
+                  <PanelLeftClose size={17} strokeWidth={1.8} aria-hidden="true" />
+                )}
+              </IconButton>
+            ) : null}
+          </div>
         </div>
-      </div>
+      ) : null}
 
-      <div className="sidebar__top">
+      <nav className="sidebar__nav" aria-label="Primary">
         <Button
           variant="ghost"
           size="md"
@@ -405,10 +444,27 @@ export function SidebarContent({
         >
           {!collapsed ? 'New chat' : null}
         </Button>
-      </div>
 
-      {isAdmin ? (
-        <nav className="sidebar__nav" aria-label="Primary">
+        <button
+          type="button"
+          className={cx('sidebar__action', searchOpen && 'is-active')}
+          aria-label="Search chats"
+          aria-expanded={searchOpen}
+          aria-controls="sidebar-search"
+          title="Search chats"
+          onClick={() => {
+            if (searchOpen) {
+              closeSearch();
+            } else {
+              setSearchOpen(true);
+            }
+          }}
+        >
+          <Search size={18} strokeWidth={1.8} aria-hidden="true" />
+          {!collapsed ? <span className="sidebar__label">Search</span> : null}
+        </button>
+
+        {isAdmin ? (
           <a
             href="#/admin/users"
             className={cx('sidebar__action', route.name === 'admin' && 'is-active')}
@@ -416,21 +472,45 @@ export function SidebarContent({
             onClick={() => onNavigate?.()}
             title="Administration"
           >
-            <Shield size={17} strokeWidth={1.8} aria-hidden="true" />
+            <Shield size={18} strokeWidth={1.8} aria-hidden="true" />
             {!collapsed ? <span className="sidebar__label">Administration</span> : null}
           </a>
-        </nav>
+        ) : null}
+      </nav>
+
+      {searchOpen && !collapsed ? (
+        <div className="sidebar__search" id="sidebar-search">
+          <Search size={15} strokeWidth={1.8} aria-hidden="true" />
+          <input
+            autoFocus
+            className="sidebar__search-input"
+            value={query}
+            placeholder="Search chats"
+            aria-label="Search conversations"
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') closeSearch();
+            }}
+          />
+          <IconButton label="Close search" size="sm" onClick={closeSearch}>
+            <X size={14} strokeWidth={2} aria-hidden="true" />
+          </IconButton>
+        </div>
       ) : null}
 
       <div className="sidebar__section">
-        {!collapsed ? (
+        {!collapsed && conversations.items.length > 0 ? (
           <div className="sidebar__section-heading">
             <span>Chats</span>
           </div>
         ) : null}
         <ErrorBoundary level="sidebar" onRetry={() => void conversations.load()}>
-          <ConversationList collapsed={collapsed} onNavigate={onNavigate} />
+          <ConversationList collapsed={collapsed} onNavigate={onNavigate} query={query} />
         </ErrorBoundary>
+      </div>
+
+      <div className="sidebar__dock">
+        <UserMenu collapsed={collapsed} onChangePassword={onChangePassword} />
       </div>
     </div>
   );

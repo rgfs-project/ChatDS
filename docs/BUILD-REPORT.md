@@ -29,7 +29,7 @@ per conversation.
   buffer with `Last-Event-ID` replay and resync, checkpoints, cancellation, startup recovery to
   `interrupted`, retention/eviction.
 - **Client** (`src/`) — React 19 + Vite, accessible shell, auth screen, conversation sidebar,
-  streaming transcript, composer with drafts/attachments/cancel, reference-aligned visual
+  streaming transcript, conversation search, composer with drafts/attachments/cancel, reference-aligned visual
   layer (white canvas, pill composer, pale-blue user bubble, centered welcome with starter
   chips), Markdown rendering with raw
   HTML disabled, reasoning disclosure ("Thinking" shimmer → "Thought for Ns"), model selector,
@@ -126,9 +126,9 @@ phase prompts in `.Phases/`, and none are part of this build:
 - **Auto compaction** — prompt assembly truncates to the context budget; it does not
   summarise older turns.
 
-The GUI sketch in `PLAN.md` also mentions conversation search and a regenerate action.
-They were not repeated in the phase prompts and are not implemented; generation errors
-show the error but offer no retry.
+The GUI sketch in `PLAN.md` also mentions a regenerate action. It was not repeated in the
+phase prompts and is not implemented; generation errors show the error but offer no retry.
+Conversation search **is** implemented (sidebar search filters the chat list client-side).
 
 ## Not verified
 

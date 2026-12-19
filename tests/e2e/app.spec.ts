@@ -118,3 +118,15 @@ test('has no horizontal page scroll with a wide code block', async ({ page }) =>
   );
   expect(overflow).toBeLessThanOrEqual(1);
 });
+
+test('filters chats from the sidebar search', async ({ page }) => {
+  await signIn(page);
+  await page.getByRole('button', { name: 'Search chats' }).click();
+  const search = page.getByLabel('Search conversations');
+  await search.fill('Reload in the middle');
+  await expect(page.getByRole('list', { name: 'Conversations' })).toContainText(
+    'Reload in the middle please.',
+  );
+  await search.fill('no-such-chat-xyz');
+  await expect(page.getByText('No chats match')).toBeVisible();
+});
