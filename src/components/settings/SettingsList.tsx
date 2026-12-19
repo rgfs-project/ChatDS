@@ -6,29 +6,15 @@ import { Spinner } from '../ui/Button';
 import { Switch } from '../ui/Switch';
 
 /**
- * macOS System Settings building blocks: a small group label above a rounded
- * inset panel, one 44px row per item, and hairlines inset from the left.
+ * macOS System Settings building blocks: a rounded inset panel of 44px rows,
+ * hairlines inset from the left, and an optional caption under the panel.
  */
-export function SettingsGroup({
-  title,
-  footer,
-  children,
-}: {
-  title?: string;
-  footer?: ReactNode;
-  children: ReactNode;
-}) {
-  const titleId = useId();
+export function SettingsGroup({ footer, children }: { footer?: ReactNode; children: ReactNode }) {
   return (
-    <section className="settings-group" aria-labelledby={title ? titleId : undefined}>
-      {title ? (
-        <h3 className="settings-group__title" id={titleId}>
-          {title}
-        </h3>
-      ) : null}
+    <div className="settings-group">
       <div className="settings-group__panel">{children}</div>
       {footer ? <p className="settings-group__footer">{footer}</p> : null}
-    </section>
+    </div>
   );
 }
 
@@ -99,12 +85,14 @@ export function SettingsNavRow({
 
 export function SettingsToggleRow({
   label,
+  controlLabel,
   detail,
   checked,
   onChange,
   disabled = false,
 }: {
   label: string;
+  controlLabel?: string;
   detail?: ReactNode;
   checked: boolean;
   onChange: (checked: boolean) => void;
@@ -113,7 +101,12 @@ export function SettingsToggleRow({
   return (
     <div className="settings-row">
       <RowMain label={label} detail={detail} />
-      <Switch label={label} checked={checked} onChange={onChange} disabled={disabled} />
+      <Switch
+        label={controlLabel ?? label}
+        checked={checked}
+        onChange={onChange}
+        disabled={disabled}
+      />
     </div>
   );
 }
@@ -160,6 +153,7 @@ export function SettingsInputRow({
   max,
   step,
   error,
+  placeholder,
   disabled = false,
 }: {
   label: string;
@@ -171,6 +165,7 @@ export function SettingsInputRow({
   max?: number;
   step?: number;
   error?: string | null;
+  placeholder?: string;
   disabled?: boolean;
 }) {
   const id = useId();
@@ -190,6 +185,7 @@ export function SettingsInputRow({
         min={min}
         max={max}
         step={step}
+        placeholder={placeholder}
         disabled={disabled}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
@@ -210,7 +206,6 @@ export function SettingsActionRow({
   value,
   onClick,
   danger = false,
-  centered = false,
   loading = false,
   disabled = false,
 }: {
@@ -219,19 +214,13 @@ export function SettingsActionRow({
   value?: ReactNode;
   onClick: () => void;
   danger?: boolean;
-  centered?: boolean;
   loading?: boolean;
   disabled?: boolean;
 }) {
   return (
     <button
       type="button"
-      className={cx(
-        'settings-row',
-        'settings-row--button',
-        danger && 'settings-row--danger',
-        centered && 'settings-row--centered',
-      )}
+      className={cx('settings-row', 'settings-row--button', danger && 'settings-row--danger')}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       onClick={onClick}
@@ -241,6 +230,10 @@ export function SettingsActionRow({
       {value ? <span className="settings-row__value">{value}</span> : null}
     </button>
   );
+}
+
+export function SettingsActions({ children }: { children: ReactNode }) {
+  return <div className="settings-actions">{children}</div>;
 }
 
 export function SettingsPanelNote({ children, tone }: { children: ReactNode; tone?: 'error' }) {

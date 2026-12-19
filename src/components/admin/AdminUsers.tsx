@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { AdminUserDto, AdminUserListDto, Role, UserStatus } from '@shared/api';
 import { LIMITS } from '@shared/api';
+import { Plus, Trash2 } from 'lucide-react';
 import { api } from '../../api/endpoints';
 import { useResource } from '../../lib/useResource';
 import { useAuth } from '../../state/auth';
@@ -14,6 +15,7 @@ import { Modal } from '../ui/Modal';
 import { useSettingsPages } from '../settings/SettingsPageContext';
 import {
   SettingsActionRow,
+  SettingsActions,
   SettingsGroup,
   SettingsNavRow,
   SettingsPanelNote,
@@ -68,7 +70,7 @@ function NewUserForm({ onCreated }: { onCreated: () => void }) {
 
   return (
     <form onSubmit={(event) => void onSubmit(event)}>
-      <SettingsGroup title="Account">
+      <SettingsGroup>
         <div className="settings-form">
           <TextInput
             label="Username"
@@ -101,13 +103,11 @@ function NewUserForm({ onCreated }: { onCreated: () => void }) {
         </div>
       </SettingsGroup>
       {formError ? <SettingsPanelNote tone="error">{formError}</SettingsPanelNote> : null}
-      <SettingsGroup>
-        <div className="settings-row settings-row--end">
-          <Button type="submit" variant="primary" loading={creating}>
-            Create user
-          </Button>
-        </div>
-      </SettingsGroup>
+      <SettingsActions>
+        <Button type="submit" variant="primary" loading={creating}>
+          Create user
+        </Button>
+      </SettingsActions>
     </form>
   );
 }
@@ -138,7 +138,7 @@ function UserDetail({
 
   return (
     <>
-      <SettingsGroup title="Account">
+      <SettingsGroup>
         <SettingsSelectRow
           label="Role"
           value={role}
@@ -165,12 +165,19 @@ function UserDetail({
         />
       </SettingsGroup>
 
-      <SettingsGroup title="Password">
+      <SettingsGroup>
         <SettingsNavRow label="Set password…" onClick={() => onSetPassword(user)} />
       </SettingsGroup>
 
-      <SettingsGroup title="Danger">
-        <SettingsActionRow label="Delete user…" centered danger onClick={() => onDelete(user)} />
+      <SettingsGroup>
+        <SettingsActionRow
+          label="Delete user…"
+          danger
+          icon={
+            <Trash2 className="settings-row__icon" size={16} strokeWidth={1.8} aria-hidden="true" />
+          }
+          onClick={() => onDelete(user)}
+        />
       </SettingsGroup>
     </>
   );
@@ -279,10 +286,7 @@ export function AdminUsers() {
               </button>
             </SettingsPanelNote>
           ) : null}
-          <SettingsGroup
-            title="Users"
-            footer="Create accounts, change roles, disable access, or reset passwords."
-          >
+          <SettingsGroup footer="Create accounts, change roles, disable access, or reset passwords.">
             {users.length === 0 ? (
               <div className="settings-row settings-row--muted">No user accounts found.</div>
             ) : (
@@ -317,6 +321,14 @@ export function AdminUsers() {
           <SettingsGroup>
             <SettingsActionRow
               label="Add user…"
+              icon={
+                <Plus
+                  className="settings-row__icon"
+                  size={16}
+                  strokeWidth={1.9}
+                  aria-hidden="true"
+                />
+              }
               onClick={() =>
                 push({
                   title: 'New user',

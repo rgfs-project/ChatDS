@@ -108,6 +108,8 @@
   --surface-2: #1c1c20;
   --surface-3: #26262b;
   --surface-inverse: #ededf0;
+  --panel-surface: #1c1c20;
+  --panel-hover: #26262b;
 
   --text-primary: #ededf0;
   --text-secondary: #a6a6ae;
@@ -157,6 +159,8 @@
   --surface-2: #efefea;
   --surface-3: #e7e7e1;
   --surface-inverse: #141416;
+  --panel-surface: #ffffff;
+  --panel-hover: #f0f0eb;
 
   --text-primary: #141416;
   --text-secondary: #5a5a63;

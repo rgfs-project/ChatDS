@@ -139,7 +139,7 @@ Depth and hierarchy are communicated **exclusively** through:
 - 248px open, collapses to a 64px icon rail
 - Brand row: wordmark, collapse control
 - New chat as the primary row, with a single line icon and no icon container
-- Chats section: bold label + search toggle, then large conversation rows with one overflow menu
+- Chats section: bold label + search button that opens the command palette, then large conversation rows with one overflow menu
 - Divider above the account chip: avatar and name, opening one popover with Settings and Sign out
 - Administration is a gated group inside Settings, never a second top-level destination
 
@@ -322,7 +322,7 @@ geometry on a warm off-white.
 | Element | Implemented choice |
 |---|---|
 | Surfaces | Near-black canvas, graphite sidebar behind a 1px hairline; surfaces lift a few percent of lightness |
-| Sidebar | Brand row with the wordmark, a New chat row with a bare 18px line icon, a Chats header with the search toggle, a chat list with one overflow row menu per chat, then the docked account chip that opens a popover with Settings and Sign out; collapses to a 60px icon rail |
+| Sidebar | Brand row with the wordmark, a New chat row with a bare 18px line icon, a Chats header with the search button, a chat list with one overflow row menu per chat, then the docked account chip that opens a popover with Settings and Sign out; collapses to a 60px icon rail |
 | Accent | One system blue, only for selected rows, links and text selection; primary actions are inverted monochrome and nothing paints a focus ring |
 | Composer | Rounded panel on the raised surface, hairline border, plus / model / circular send that fills the text colour when active |
 | Messages | Right-aligned neutral user bubble, assistant text directly on the canvas across a 68ch measure |
@@ -330,7 +330,7 @@ geometry on a warm off-white.
 | Suggestions | Two starter chips under the welcome composer that fill the input |
 | Mobile | Slim header that trades the brand for the current conversation title; the composer and chips are shared with desktop |
 | Login | Floating card on the canvas with the monochrome primary action |
-| Settings | One dialog, not a page: a rail of account sections (Profile, Preferences, Security) and administration tabs, built like macOS System Settings — a small group label above a rounded inset panel, one 44px row per item, hairlines inset from the left, the value or control right-aligned, and a chevron on rows that open a sub-page with a back button in the header. `#/settings/<section>` and `#/admin/<tab>` are both first-class links, so a reload reopens the same pane |
+| Settings | One dialog, not a page: a rail of account sections (Profile, Preferences, Security) and administration tabs, built like macOS System Settings — rounded inset panels of 44px rows, hairlines inset from the left, the value or control right-aligned and chromeless, an optional caption under a panel instead of a second heading over it, a chevron on rows that open a sub-page with a back button in the header, and one right-aligned Cancel/Save bar per form. `#/settings/<section>` and `#/admin/<tab>` are both first-class links, so a reload reopens the same pane |
 | Elevation | Layout is flat; only true overlays (menus, modals, toasts) carry shadow |
 | Accessibility | Every surface/text pair meets WCAG AA (4.5:1); focus ring, hairline ring on scrolling panes, and reduced-motion fallbacks preserved |
 

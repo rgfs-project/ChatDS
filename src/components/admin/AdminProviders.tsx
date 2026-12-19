@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { AdminProviderDto, AdminProviderListDto, TestConnectionDto } from '@shared/api';
-import { Plus } from 'lucide-react';
+import { Plus, RefreshCw, Trash2, Wifi } from 'lucide-react';
 import { api } from '../../api/endpoints';
 import type { AdminProviderWrite } from '../../api/endpoints';
 import { useResource } from '../../lib/useResource';
@@ -15,6 +15,7 @@ import { Modal } from '../ui/Modal';
 import { useSettingsPages } from '../settings/SettingsPageContext';
 import {
   SettingsActionRow,
+  SettingsActions,
   SettingsGroup,
   SettingsInputRow,
   SettingsNavRow,
@@ -179,7 +180,7 @@ function ProviderDetail({
 
   return (
     <form onSubmit={(event) => void submit(event)}>
-      <SettingsGroup title="Connection">
+      <SettingsGroup>
         <SettingsInputRow
           label="Name"
           value={values.name}
@@ -195,17 +196,14 @@ function ProviderDetail({
         <SettingsInputRow
           label="API key"
           type="password"
+          placeholder={provider?.hasApiKey ? 'Configured' : 'Optional'}
           value={values.apiKey}
-          detail={
-            provider?.hasApiKey
-              ? 'A key is configured and never displayed.'
-              : 'Stored on the server and never returned.'
-          }
+          detail={provider?.hasApiKey ? 'A key is configured and never displayed.' : undefined}
           onChange={(value) => update('apiKey', value)}
         />
       </SettingsGroup>
 
-      <SettingsGroup title="Limits">
+      <SettingsGroup>
         <SettingsInputRow
           label="Timeout"
           type="number"
@@ -222,21 +220,18 @@ function ProviderDetail({
           step={1}
           value={values.contextTokens}
           error={errors.contextTokens}
-          detail="Blank uses the provider default."
           onChange={(value) => update('contextTokens', value)}
         />
       </SettingsGroup>
 
-      <SettingsGroup title="Capabilities">
+      <SettingsGroup>
         <SettingsToggleRow
           label="Vision"
-          detail="Image attachments can be sent to vision-capable models."
           checked={values.vision}
           onChange={(checked) => update('vision', checked)}
         />
         <SettingsToggleRow
           label="Reasoning"
-          detail="Reasoning output is shown separately from the answer."
           checked={values.reasoning}
           onChange={(checked) => update('reasoning', checked)}
         />
@@ -249,39 +244,66 @@ function ProviderDetail({
         ) : null}
       </SettingsGroup>
 
-      {formError ? <SettingsPanelNote tone="error">{formError}</SettingsPanelNote> : null}
-
-      <SettingsGroup>
-        <div className="settings-row settings-row--end">
-          <Button onClick={onCancel} disabled={submitting}>
-            Cancel
-          </Button>
-          <Button type="submit" variant="primary" loading={submitting}>
-            {editing ? 'Save changes' : 'Add provider'}
-          </Button>
-        </div>
-      </SettingsGroup>
-
       {provider ? (
         <>
-          {testNote}
-          <SettingsGroup title="Diagnostics">
+          <SettingsGroup>
             <SettingsActionRow
               label="Test connection"
+              icon={
+                <Wifi
+                  className="settings-row__icon"
+                  size={16}
+                  strokeWidth={1.8}
+                  aria-hidden="true"
+                />
+              }
               loading={testing}
               onClick={() => void runTest()}
             />
             <SettingsActionRow
               label="Refresh models"
+              icon={
+                <RefreshCw
+                  className="settings-row__icon"
+                  size={16}
+                  strokeWidth={1.8}
+                  aria-hidden="true"
+                />
+              }
               loading={refreshing}
               onClick={() => void refreshModels()}
             />
           </SettingsGroup>
-          <SettingsGroup title="Danger">
+
+          {testNote}
+        </>
+      ) : null}
+
+      {formError ? <SettingsPanelNote tone="error">{formError}</SettingsPanelNote> : null}
+
+      <SettingsActions>
+        <Button onClick={onCancel} disabled={submitting}>
+          Cancel
+        </Button>
+        <Button type="submit" variant="primary" loading={submitting}>
+          {editing ? 'Save changes' : 'Add provider'}
+        </Button>
+      </SettingsActions>
+
+      {provider ? (
+        <>
+          <SettingsGroup>
             <SettingsActionRow
               label="Remove provider…"
-              centered
               danger
+              icon={
+                <Trash2
+                  className="settings-row__icon"
+                  size={16}
+                  strokeWidth={1.8}
+                  aria-hidden="true"
+                />
+              }
               onClick={() => onRemove?.(provider)}
             />
           </SettingsGroup>
@@ -361,10 +383,7 @@ export function AdminProviders() {
         <AdminError error={resource.error} onRetry={resource.reload} />
       ) : (
         <>
-          <SettingsGroup
-            title="Providers"
-            footer="OpenAI-compatible endpoints. API keys are write-only and never returned by the server."
-          >
+          <SettingsGroup footer="OpenAI-compatible endpoints. API keys are write-only and never returned by the server.">
             {providers.length === 0 ? (
               <div className="settings-row settings-row--muted">No providers are configured.</div>
             ) : (

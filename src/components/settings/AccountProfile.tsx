@@ -1,3 +1,4 @@
+import { LogOut } from 'lucide-react';
 import { navigateToChat } from '../../lib/hashRoute';
 import { useAuth } from '../../state/auth';
 import { useToast } from '../../state/toast';
@@ -12,16 +13,18 @@ export function AccountProfile() {
 
   return (
     <>
-      <SettingsGroup title="Account">
+      <SettingsGroup>
         <SettingsValueRow label="Username" value={user.username} />
         <SettingsValueRow label="Role" value={user.role === 'admin' ? 'Administrator' : 'Member'} />
       </SettingsGroup>
 
-      <SettingsGroup title="Session">
+      <SettingsGroup>
         <SettingsActionRow
           label="Sign out"
-          centered
           danger
+          icon={
+            <LogOut className="settings-row__icon" size={16} strokeWidth={1.8} aria-hidden="true" />
+          }
           onClick={() => {
             void auth.logout().then(() => {
               navigateToChat();

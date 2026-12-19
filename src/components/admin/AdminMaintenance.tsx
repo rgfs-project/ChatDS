@@ -33,13 +33,17 @@ export function AdminMaintenance() {
 
   return (
     <>
-      <SettingsGroup
-        title="Conversation index"
-        footer="The index is derived and rebuildable. Canonical Markdown is never modified by a rebuild."
-      >
+      <SettingsGroup footer="The index is derived and rebuildable. Canonical Markdown is never modified by a rebuild.">
         <SettingsActionRow
           label="Rebuild index"
-          value={<DatabaseZap size={15} strokeWidth={1.8} aria-hidden="true" />}
+          icon={
+            <DatabaseZap
+              className="settings-row__icon"
+              size={16}
+              strokeWidth={1.8}
+              aria-hidden="true"
+            />
+          }
           loading={rebuilding}
           onClick={() => void rebuild()}
         />
@@ -52,15 +56,11 @@ export function AdminMaintenance() {
       ) : null}
       {error ? <SettingsPanelNote tone="error">{error}</SettingsPanelNote> : null}
 
-      <SettingsGroup title="Deployment">
+      <SettingsGroup footer="Rebuild from one server process only: attachments live in the data directory, so they belong in every backup.">
         <SettingsValueRow label="Processes" value="Single process" />
         <SettingsValueRow label="Backups" value="Include attachments" />
-        <SettingsValueRow label="Repeats" value="Safe" />
+        <SettingsValueRow label="Repeated rebuilds" value="Safe" />
       </SettingsGroup>
-      <p className="settings-group__footer settings-group__footer--page">
-        Rebuild only from one server process: two processes over the same data directory are not
-        supported. Attachments live in the data directory and belong in every backup.
-      </p>
     </>
   );
 }

@@ -12,7 +12,7 @@ export function AccountPreferences() {
   const theme = useTheme();
 
   return (
-    <SettingsGroup title="Appearance">
+    <SettingsGroup>
       <SettingsSelectRow
         label="Theme"
         value={theme.preference}

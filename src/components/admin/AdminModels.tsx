@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { AdminSettingsDto, ModelsResponseDto } from '@shared/api';
 import { LIMITS } from '@shared/api';
+import { RefreshCw } from 'lucide-react';
 import { api } from '../../api/endpoints';
 import { useResource } from '../../lib/useResource';
 import { useModels } from '../../state/models';
@@ -90,11 +91,10 @@ export function AdminModels() {
         providers.map((provider) => (
           <SettingsGroup
             key={provider.id}
-            title={provider.name}
             footer={
               provider.status === 'stale' || provider.stale
-                ? 'This model list is stale. Refresh it to see the current models.'
-                : undefined
+                ? `${provider.name} · this list is stale, refresh it to see the current models.`
+                : provider.name
             }
           >
             {provider.models.length === 0 ? (
@@ -104,6 +104,7 @@ export function AdminModels() {
                 const modelKey = `${provider.id}/${model.id}`;
                 const isHidden = hidden.includes(modelKey);
                 const facts = [
+                  model.id !== model.name ? model.id : null,
                   model.contextTokens ? `${formatNumber(model.contextTokens)} tokens` : null,
                   model.capabilities.vision ? 'Vision' : null,
                   model.capabilities.reasoning ? 'Reasoning' : null,
@@ -114,7 +115,8 @@ export function AdminModels() {
                   <SettingsToggleRow
                     key={model.id}
                     label={model.name}
-                    detail={`${model.id}${facts ? ` · ${facts}` : ''}`}
+                    controlLabel={`Show ${model.name}`}
+                    detail={facts || undefined}
                     checked={!isHidden}
                     disabled={busyKey === modelKey}
                     onChange={(checked) => void toggleHidden(modelKey, !checked)}
@@ -126,11 +128,19 @@ export function AdminModels() {
         ))
       )}
 
-      <SettingsGroup
-        title="Sources"
-        footer="Hiding a model removes it from the composer for everyone. A hidden model is stored as provider/model."
-      >
-        <SettingsActionRow label="Refresh model lists" onClick={reloadAll} />
+      <SettingsGroup footer="Hiding a model removes it from the composer for everyone.">
+        <SettingsActionRow
+          label="Refresh model lists"
+          icon={
+            <RefreshCw
+              className="settings-row__icon"
+              size={16}
+              strokeWidth={1.8}
+              aria-hidden="true"
+            />
+          }
+          onClick={reloadAll}
+        />
       </SettingsGroup>
     </>
   );

@@ -11,6 +11,7 @@ import { formatBytes } from '../../lib/format';
 import { AdminError, AdminLoading } from './AdminShared';
 import { Button } from '../ui/Button';
 import {
+  SettingsActions,
   SettingsGroup,
   SettingsInputRow,
   SettingsPanelNote,
@@ -125,10 +126,9 @@ export function AdminSettings() {
 
   return (
     <form onSubmit={(event) => void onSubmit(event)}>
-      <SettingsGroup title="Registration">
+      <SettingsGroup footer="Open registration lets anyone create an account.">
         <SettingsSelectRow
           label="Registration"
-          detail="Open registration lets anyone create an account."
           value={registrationMode}
           onChange={(value) => setRegistrationMode(value === 'open' ? 'open' : 'closed')}
         >
@@ -138,7 +138,6 @@ export function AdminSettings() {
       </SettingsGroup>
 
       <SettingsGroup
-        title="Default model"
         footer={
           models.error ? (
             <>
@@ -189,10 +188,7 @@ export function AdminSettings() {
         </SettingsSelectRow>
       </SettingsGroup>
 
-      <SettingsGroup
-        title="Attachments"
-        footer="Values are bytes. The per-message count is also capped by the conversation format."
-      >
+      <SettingsGroup footer="Values are bytes. The per-message count is also capped by the conversation format.">
         <SettingsInputRow
           label="Maximum file size"
           type="number"
@@ -238,23 +234,21 @@ export function AdminSettings() {
 
       {formError ? <SettingsPanelNote tone="error">{formError}</SettingsPanelNote> : null}
 
-      <SettingsGroup>
-        <div className="settings-row settings-row--end">
-          <Button
-            type="button"
-            onClick={() => {
-              settings.reload();
-              models.reload();
-            }}
-            disabled={saving}
-          >
-            Reload
-          </Button>
-          <Button type="submit" variant="primary" loading={saving}>
-            Save settings
-          </Button>
-        </div>
-      </SettingsGroup>
+      <SettingsActions>
+        <Button
+          type="button"
+          onClick={() => {
+            settings.reload();
+            models.reload();
+          }}
+          disabled={saving}
+        >
+          Reload
+        </Button>
+        <Button type="submit" variant="primary" loading={saving}>
+          Save settings
+        </Button>
+      </SettingsActions>
     </form>
   );
 }

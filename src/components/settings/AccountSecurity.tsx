@@ -7,7 +7,7 @@ import { errorMessage } from '../../lib/errors';
 import { Button } from '../ui/Button';
 import { PasswordInput } from '../ui/Input';
 import { useSettingsPages } from './SettingsPageContext';
-import { SettingsGroup, SettingsNavRow } from './SettingsList';
+import { SettingsActions, SettingsGroup, SettingsNavRow } from './SettingsList';
 
 interface FieldErrors {
   current?: string;
@@ -64,10 +64,7 @@ function ChangePasswordForm({ onDone }: { onDone: () => void }) {
 
   return (
     <form onSubmit={(event) => void onSubmit(event)}>
-      <SettingsGroup
-        title="New password"
-        footer="Your other sessions are signed out. This device stays signed in."
-      >
+      <SettingsGroup footer="Your other sessions are signed out. This device stays signed in.">
         <div className="settings-form">
           <PasswordInput
             label="Current password"
@@ -104,15 +101,15 @@ function ChangePasswordForm({ onDone }: { onDone: () => void }) {
             </p>
           ) : null}
         </div>
-        <div className="settings-row settings-row--end">
-          <Button onClick={onDone} disabled={submitting}>
-            Cancel
-          </Button>
-          <Button type="submit" variant="primary" loading={submitting}>
-            Change password
-          </Button>
-        </div>
       </SettingsGroup>
+      <SettingsActions>
+        <Button onClick={onDone} disabled={submitting}>
+          Cancel
+        </Button>
+        <Button type="submit" variant="primary" loading={submitting}>
+          Change password
+        </Button>
+      </SettingsActions>
     </form>
   );
 }
@@ -121,10 +118,7 @@ export function AccountSecurity() {
   const { push, pop } = useSettingsPages();
 
   return (
-    <SettingsGroup
-      title="Password"
-      footer="You stay signed in on this device. Your other sessions are signed out."
-    >
+    <SettingsGroup>
       <SettingsNavRow
         label="Change password…"
         onClick={() =>

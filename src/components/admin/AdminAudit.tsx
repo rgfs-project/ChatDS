@@ -1,4 +1,5 @@
 import type { AdminAuditListDto } from '@shared/api';
+import { RefreshCw } from 'lucide-react';
 import { useResource } from '../../lib/useResource';
 import { formatDateTime, formatRelativeTime } from '../../lib/format';
 import { useNow } from '../../lib/useNow';
@@ -20,10 +21,7 @@ export function AdminAudit() {
 
   return (
     <>
-      <SettingsGroup
-        title="Audit log"
-        footer="Administrative actions recorded by the server. Entries are append-only."
-      >
+      <SettingsGroup footer="Administrative actions recorded by the server. Entries are append-only.">
         {entries.length === 0 ? (
           <div className="settings-row settings-row--muted">No audit entries yet.</div>
         ) : (
@@ -69,9 +67,17 @@ export function AdminAudit() {
         )}
       </SettingsGroup>
 
-      <SettingsGroup title="Actions">
+      <SettingsGroup>
         <SettingsActionRow
           label="Refresh"
+          icon={
+            <RefreshCw
+              className="settings-row__icon"
+              size={16}
+              strokeWidth={1.8}
+              aria-hidden="true"
+            />
+          }
           onClick={resource.reload}
           loading={resource.status === 'loading'}
         />
