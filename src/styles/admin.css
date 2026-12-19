@@ -343,9 +343,7 @@
 
 .provider-card__facts dt {
   color: var(--text-tertiary);
-  font-size: var(--text-2xs);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--text-xs);
 }
 
 .provider-card__facts dd {

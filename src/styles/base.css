@@ -338,8 +338,8 @@ h3:focus,
 .input:focus-visible {
   border-color: var(--focus-ring);
   background: var(--surface-1);
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 1px;
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 22%, transparent);
 }
 
 .input:disabled {
@@ -1284,15 +1284,7 @@ h3:focus,
   padding: 28px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
-  background: var(--bg);
-}
-
-.auth__brand {
-  color: var(--text-tertiary);
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  background: var(--surface-1);
 }
 
 .auth__heading {

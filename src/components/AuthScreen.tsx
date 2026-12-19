@@ -92,7 +92,6 @@ export function AuthScreen() {
   return (
     <main className="auth">
       <div className="auth__panel">
-        <div className="auth__brand">ChatDS</div>
         <h1 className="auth__heading" id="auth-heading" tabIndex={-1}>
           {register ? 'Create your account' : 'Sign in to ChatDS'}
         </h1>
