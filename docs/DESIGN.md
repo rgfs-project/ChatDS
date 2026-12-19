@@ -140,7 +140,7 @@ Depth and hierarchy are communicated **exclusively** through:
 - Brand row: wordmark, collapse control
 - New chat as the primary row, with a single line icon and no icon container
 - Chats section: bold label + search toggle, then large conversation rows with one overflow menu
-- Divider above the account chip: avatar, name, and role, opening one popover with Settings and Sign out
+- Divider above the account chip: avatar and name, opening one popover with Settings and Sign out
 - Administration is a gated group inside Settings, never a second top-level destination
 
 ### Composer
@@ -263,15 +263,9 @@ Design decisions driven by performance:
 | Memoized messages | Completed messages keep their object identity while a reply streams, so only the live turn re-parses markdown. Measured on a 20-message history: streaming a reply dropped from 159 ms to 87 ms of main-thread task time (92 ms → 26 ms of script) |
 | Minimal animations | Less JS, less CPU, faster feel |
 | Off-the-shelf components | Battle-tested, accessible, small |
-
-**Known gap — typing while a conversation loads.** Restoring a stored
-conversation disables the composer until its history arrives, because the
-loading branch renders a separate composer instance and the field would be
-swapped out from under anything typed. The reference answer is the opposite: the
-input accepts text the moment it paints and only sending waits. Closing the gap
-means keeping one composer across the load and carrying the draft through the
-instance switch, which is a change to the composer's lifecycle rather than a
-flag flip, so it is written down here instead of being half-done.
+| Typing before history | The composer accepts text the moment it paints; only an in-flight send disables it, and the draft is keyed by conversation so it survives the switch. Loading blocks the send, never the input |
+| Delayed loading states | The transcript skeleton and the "Loading conversation…" note wait 200 ms before they appear, so a fast switch never paints a loading frame that disappears again |
+| Restored before paint | The open conversation is read from storage into the chat state's initial value, so a reload lands on the conversation rather than flashing the welcome view; a session check that fails on a transient network error is retried behind the boot screen instead of showing the sign-in form |
 
 ---
 
@@ -336,15 +330,17 @@ geometry on a warm off-white.
 | Suggestions | Two starter chips under the welcome composer that fill the input |
 | Mobile | Slim header that trades the brand for the current conversation title; the composer and chips are shared with desktop |
 | Login | Floating card on the canvas with the monochrome primary action |
-| Settings | One dialog, not a page: a rail of account sections (Profile, Preferences, Security) and administration tabs, with the content in hairline cards. `#/settings/<section>` and `#/admin/<tab>` are both first-class links, so a reload reopens the same pane |
+| Settings | One dialog, not a page: a rail of account sections (Profile, Preferences, Security) and administration tabs, built like macOS System Settings — a small group label above a rounded inset panel, one 44px row per item, hairlines inset from the left, the value or control right-aligned, and a chevron on rows that open a sub-page with a back button in the header. `#/settings/<section>` and `#/admin/<tab>` are both first-class links, so a reload reopens the same pane |
 | Elevation | Layout is flat; only true overlays (menus, modals, toasts) carry shadow |
 | Accessibility | Every surface/text pair meets WCAG AA (4.5:1); focus ring, hairline ring on scrolling panes, and reduced-motion fallbacks preserved |
 
 Settings and administration share the same surface: the dialog keeps the
 conversation mounted behind it, so opening a section never costs the reader their
-place in a transcript. The account menu that used to sit at the bottom of the
-sidebar is gone; its theme choice became the Preferences pane and its password
-form became Security, both of which now have a URL.
+place in a transcript. Every pane is a set of groups, and the page title lives in
+the dialog header — a section never repeats it as a heading in the body. The
+account menu that used to sit at the bottom of the sidebar is gone; its theme
+choice became the Preferences pane and its password form became Security, both of
+which now have a URL.
 
 Backdrops, `background-clip`, `color-mix`, and `:has()` are the only modern CSS
 features relied on; the first two degrade to a flat surface rather than broken

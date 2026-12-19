@@ -5,6 +5,7 @@ import { useConversations } from '../state/conversations';
 import { useNewConversation } from '../state/useNewConversation';
 import { useToast } from '../state/toast';
 import { errorMessage } from '../lib/errors';
+import { useDelayedFlag } from '../lib/useDelayedFlag';
 import { cx } from '../lib/cn';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Composer } from './Composer';
@@ -53,6 +54,7 @@ export function ChatView() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const slowLoad = useDelayedFlag(chat.loadStatus === 'loading', 200);
 
   const summary = chat.conversationId ? conversations.get(chat.conversationId) : null;
   const title = summary?.title ?? chat.conversation?.title ?? 'ChatDS';
@@ -125,11 +127,11 @@ export function ChatView() {
 
   if (chat.loadStatus === 'loading') {
     return (
-      <div className="chat-view">
+      <div className="chat-view" aria-busy="true">
         <h1 className="sr-only" id="main-heading" tabIndex={-1}>
           {title}
         </h1>
-        <ConversationSkeleton />
+        {slowLoad ? <ConversationSkeleton /> : <div className="chat-view__pending" />}
         <Composer key={chat.conversationId ?? 'new'} />
       </div>
     );

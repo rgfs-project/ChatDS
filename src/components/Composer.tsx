@@ -17,6 +17,7 @@ import { cx } from '../lib/cn';
 import { clearDraft, draftKey, getDraft, saveDraft } from '../lib/drafts';
 import { errorMessage, isUnauthenticated } from '../lib/errors';
 import { formatNumber } from '../lib/format';
+import { useDelayedFlag } from '../lib/useDelayedFlag';
 import { useChat } from '../state/chat';
 import { useConversations } from '../state/conversations';
 import { useModels } from '../state/models';
@@ -135,7 +136,8 @@ export function Composer({ variant = 'dock' }: ComposerProps) {
   const creatingConversation = conversations.creating && !conversationId;
   const busy = generationActive || chat.sending || submitting || creatingConversation;
   const loadingConversation = chat.loadStatus === 'loading';
-  const controlsDisabled = busy || loadingConversation;
+  const slowLoad = useDelayedFlag(loadingConversation, 200);
+  const controlsDisabled = busy;
 
   const overLimit = text.length > LIMITS.messageMax;
   const canSubmit =
@@ -376,7 +378,7 @@ export function Composer({ variant = 'dock' }: ComposerProps) {
   const sendErrorText = localError ?? (chat.sendError ? errorMessage(chat.sendError) : null);
 
   let note: ReactNode = null;
-  if (controlsDisabled && loadingConversation) {
+  if (slowLoad) {
     note = <p className="composer__note">Loading conversation…</p>;
   } else if (models.status === 'loading' && models.providers.length === 0) {
     note = <p className="composer__note">Loading models…</p>;

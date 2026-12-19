@@ -104,6 +104,24 @@ interface ChatContextValue extends ChatState {
 
 /* -------------------------------- helpers --------------------------------- */
 
+const OPEN_CONVERSATION_KEY = 'chatds.openConversation';
+
+function storedConversationId(): string | null {
+  try {
+    return window.localStorage.getItem(OPEN_CONVERSATION_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/* Restore the open conversation before the first paint, so a reload lands on
+   the conversation instead of flashing the welcome view while the list loads. */
+function createInitialState(): ChatState {
+  const stored = storedConversationId();
+  if (!stored) return INITIAL_STATE;
+  return { ...INITIAL_STATE, conversationId: stored, loadStatus: 'loading' };
+}
+
 const INITIAL_STATE: ChatState = {
   conversationId: null,
   conversation: null,
@@ -559,7 +577,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const conversations = useConversations();
   const models = useModels();
   const toast = useToast();
-  const [state, dispatch] = useReducer(chatReducer, INITIAL_STATE);
+  const [state, dispatch] = useReducer(chatReducer, undefined, createInitialState);
 
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -732,7 +750,14 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       } catch (error) {
         if (isAbortError(error) || isStaleError(error) || isUnauthenticated(error)) return;
         if (stateRef.current.conversationId !== id) return;
-        dispatch({ type: 'loadError', id, error: asApiError(error) });
+        const apiError = asApiError(error);
+        // A conversation restored from storage may have been deleted since the
+        // last visit; land on the welcome view instead of a dead-end error.
+        if (apiError.code === 'NOT_FOUND') {
+          dispatch({ type: 'open', id: null });
+          return;
+        }
+        dispatch({ type: 'loadError', id, error: apiError });
       }
     },
     [closeStream, resumeGeneration],

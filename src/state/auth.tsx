@@ -27,6 +27,8 @@ interface AuthContextValue extends AuthState {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+const SESSION_RETRY_DELAYS_MS = [200, 400];
+
 const INITIAL_STATE: AuthState = {
   status: 'unknown',
   user: null,
@@ -70,20 +72,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>(INITIAL_STATE);
 
   const fetchSession = useCallback(async (): Promise<void> => {
-    try {
-      const session = await api.session();
-      setCsrfToken(session.csrfToken);
-      setState((previous) => applySession(previous, session));
-    } catch (error) {
-      const apiError = error instanceof ApiError ? error : new ApiError('UNKNOWN', 'Unknown error');
-      setCsrfToken(null);
-      setState((previous) => ({
-        ...previous,
-        status: 'unauthenticated',
-        user: null,
-        sessionError: apiError,
-      }));
-    }
+    const attempt = async (retry: number): Promise<void> => {
+      try {
+        const session = await api.session();
+        setCsrfToken(session.csrfToken);
+        setState((previous) => applySession(previous, session));
+      } catch (error) {
+        const apiError =
+          error instanceof ApiError ? error : new ApiError('UNKNOWN', 'Unknown error');
+        // A reload can catch the server mid-restart or the network mid-blink.
+        // Retrying keeps the boot screen up instead of flashing the sign-in
+        // form, which would look like a spurious sign-out.
+        const transient = apiError.code === 'NETWORK' || apiError.code === 'UNKNOWN';
+        const delay = SESSION_RETRY_DELAYS_MS[retry];
+        if (transient && delay !== undefined) {
+          await new Promise((resolve) => {
+            window.setTimeout(resolve, delay);
+          });
+          await attempt(retry + 1);
+          return;
+        }
+        setCsrfToken(null);
+        setState((previous) => ({
+          ...previous,
+          status: 'unauthenticated',
+          user: null,
+          sessionError: apiError,
+        }));
+      }
+    };
+    await attempt(0);
   }, []);
 
   useEffect(() => {

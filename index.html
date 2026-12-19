@@ -19,6 +19,16 @@
         }
       })();
     </script>
+    <style>
+      /* Paint the canvas before the app stylesheet arrives, so a reload never
+         flashes the browser's default white. */
+      html {
+        background: #0d0d0f;
+      }
+      html[data-theme='light'] {
+        background: #ffffff;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
