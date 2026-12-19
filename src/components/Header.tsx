@@ -5,11 +5,10 @@ export interface HeaderProps {
   collapsed: boolean;
   isMobile: boolean;
   drawerOpen: boolean;
-  title: string;
   onToggleSidebar: () => void;
 }
 
-export function Header({ collapsed, isMobile, drawerOpen, title, onToggleSidebar }: HeaderProps) {
+export function Header({ collapsed, isMobile, drawerOpen, onToggleSidebar }: HeaderProps) {
   const expanded = isMobile ? drawerOpen : !collapsed;
   const label = isMobile
     ? drawerOpen
@@ -42,9 +41,6 @@ export function Header({ collapsed, isMobile, drawerOpen, title, onToggleSidebar
           ChatDS
         </a>
       </div>
-      <span className="app-header__title" title={title}>
-        {title}
-      </span>
       <div className="app-header__right" aria-hidden="true" />
     </header>
   );

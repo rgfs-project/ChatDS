@@ -7,7 +7,7 @@ import type {
   KeyboardEvent,
   ReactNode,
 } from 'react';
-import { EyeOff, Paperclip, RefreshCw, Send, Square, WifiOff } from 'lucide-react';
+import { ArrowUp, EyeOff, Plus, RefreshCw, Square, WifiOff } from 'lucide-react';
 import type { AttachmentDto } from '@shared/api';
 import { LIMITS } from '@shared/api';
 import { api } from '../api/endpoints';
@@ -80,7 +80,13 @@ function dtoToItem(dto: AttachmentDto): ComposerAttachment {
   };
 }
 
-export function Composer() {
+export interface ComposerProps {
+  variant?: 'dock' | 'welcome';
+}
+
+const STARTERS = ['What can you do?', 'How is my data stored?'];
+
+export function Composer({ variant = 'dock' }: ComposerProps) {
   const chat = useChat();
   const conversations = useConversations();
   const models = useModels();
@@ -411,7 +417,11 @@ export function Composer() {
 
   return (
     <div
-      className={cx('composer-dock', dragging && 'is-dragging')}
+      className={cx(
+        'composer-dock',
+        variant === 'welcome' && 'composer-dock--welcome',
+        dragging && 'is-dragging',
+      )}
       onDragEnter={onDragEnter}
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
@@ -456,9 +466,7 @@ export function Composer() {
             value={text}
             rows={1}
             maxLength={LIMITS.messageMax}
-            placeholder={
-              generationActive ? 'Waiting for the response to finish…' : 'Send a message…'
-            }
+            placeholder={generationActive ? 'Waiting for the response to finish…' : 'Ask ChatDS…'}
             aria-label="Message"
             aria-describedby={noteId}
             disabled={controlsDisabled}
@@ -485,7 +493,7 @@ export function Composer() {
                 disabled={controlsDisabled}
                 onClick={() => fileInputRef.current?.click()}
               >
-                <Paperclip size={17} strokeWidth={1.8} aria-hidden="true" />
+                <Plus size={18} strokeWidth={1.8} aria-hidden="true" />
               </IconButton>
               <ModelSelector
                 conversationId={conversationId}
@@ -536,12 +544,31 @@ export function Composer() {
                 {generationActive ? (
                   <Square size={15} strokeWidth={2} aria-hidden="true" />
                 ) : (
-                  <Send size={17} strokeWidth={1.9} aria-hidden="true" />
+                  <ArrowUp size={18} strokeWidth={2.1} aria-hidden="true" />
                 )}
               </Button>
             </div>
           </div>
         </form>
+
+        {variant === 'welcome' ? (
+          <div className="composer__starters">
+            {STARTERS.map((prompt) => (
+              <button
+                key={prompt}
+                type="button"
+                className="starter-chip"
+                disabled={controlsDisabled}
+                onClick={() => {
+                  onTextChange(prompt);
+                  textareaRef.current?.focus();
+                }}
+              >
+                {prompt}
+              </button>
+            ))}
+          </div>
+        ) : null}
 
         <p className="composer__hint" id={noteId}>
           Enter to send · Shift+Enter for a new line

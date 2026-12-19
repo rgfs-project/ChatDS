@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle, MessageSquare, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { AlertTriangle, RefreshCw, Trash2 } from 'lucide-react';
 import { useChat } from '../state/chat';
 import { useConversations } from '../state/conversations';
 import { useNewConversation } from '../state/useNewConversation';
@@ -10,7 +10,6 @@ import { ErrorBoundary } from './ErrorBoundary';
 import { Composer } from './Composer';
 import { Transcript } from './Transcript';
 import { Button } from './ui/Button';
-import { EmptyState } from './ui/EmptyState';
 import { Modal } from './ui/Modal';
 import { Skeleton, SkeletonLines } from './ui/Skeleton';
 
@@ -30,11 +29,33 @@ function ConversationSkeleton() {
   );
 }
 
+function WelcomeView() {
+  return (
+    <div className="chat-view chat-view--welcome">
+      <h1 className="sr-only" id="main-heading" tabIndex={-1}>
+        ChatDS
+      </h1>
+      <div className="chat-welcome">
+        <div className="chat-welcome__intro">
+          <h2 className="chat-welcome__title">Where should we begin?</h2>
+          <p className="chat-welcome__subtitle">
+            Ask anything. Your conversations stay on this server.
+          </p>
+        </div>
+        <Composer key="welcome" variant="welcome" />
+      </div>
+      <p className="chat-welcome__disclaimer">
+        ChatDS is self-hosted. Conversations are stored as Markdown on this server.
+      </p>
+    </div>
+  );
+}
+
 export function ChatView() {
   const chat = useChat();
   const conversations = useConversations();
   const toast = useToast();
-  const { creating, startNew } = useNewConversation();
+  const { startNew } = useNewConversation();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -68,31 +89,7 @@ export function ChatView() {
   };
 
   if (!hasConversation) {
-    return (
-      <div className="chat-view">
-        <h1 className="sr-only" id="main-heading" tabIndex={-1}>
-          ChatDS
-        </h1>
-        <div className="chat-welcome-scroll">
-          <EmptyState
-            icon={<MessageSquare size={24} strokeWidth={1.5} aria-hidden="true" />}
-            title="Where should we begin?"
-            description="Pick a conversation from the sidebar, or start a new one. Your conversations stay on this server."
-            actions={
-              <Button
-                variant="primary"
-                leadingIcon={<Plus size={16} strokeWidth={1.8} aria-hidden="true" />}
-                loading={creating}
-                onClick={() => void startNew()}
-              >
-                New conversation
-              </Button>
-            }
-          />
-        </div>
-        <Composer key="new" />
-      </div>
-    );
+    return <WelcomeView />;
   }
 
   if (malformed) {
@@ -180,6 +177,12 @@ export function ChatView() {
         />
       </div>
     );
+  }
+
+  // An existing but still-empty conversation keeps the centered welcome
+  // composer; the first sent message moves the conversation into the transcript.
+  if (chat.messages.length === 0 && !chat.generation && !chat.sending) {
+    return <WelcomeView />;
   }
 
   return (

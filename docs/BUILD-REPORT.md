@@ -29,7 +29,9 @@ per conversation.
   buffer with `Last-Event-ID` replay and resync, checkpoints, cancellation, startup recovery to
   `interrupted`, retention/eviction.
 - **Client** (`src/`) — React 19 + Vite, accessible shell, auth screen, conversation sidebar,
-  streaming transcript, composer with drafts/attachments/cancel, Markdown rendering with raw
+  streaming transcript, composer with drafts/attachments/cancel, reference-aligned visual
+  layer (white canvas, pill composer, pale-blue user bubble, centered welcome with starter
+  chips), Markdown rendering with raw
   HTML disabled, reasoning disclosure ("Thinking" shimmer → "Thought for Ns"), model selector,
   admin screens (users, providers, settings, audit), theme, mobile drawer, focus management,
   reduced-motion support.

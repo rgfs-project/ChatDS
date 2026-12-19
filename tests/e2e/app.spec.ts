@@ -17,7 +17,7 @@ function transcript(page: Page) {
 }
 
 async function newConversation(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'New conversation' }).first().click();
+  await page.getByRole('button', { name: 'New chat' }).first().click();
   await expect(page.getByLabel('Message', { exact: true })).toBeEnabled();
 }
 
@@ -27,7 +27,7 @@ test('signs in and shows the empty state', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Sign in to ChatDS' })).toBeVisible();
   await signIn(page);
-  await expect(page.getByRole('button', { name: 'New conversation' }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'New chat' }).first()).toBeVisible();
 });
 
 test('sends a message, streams a reply, and persists it across a reload', async ({ page }) => {
@@ -41,6 +41,7 @@ test('sends a message, streams a reply, and persists it across a reload', async 
   await expect(transcript(page).getByText('Hello from the browser test.')).toBeVisible();
   await expect(transcript(page).getByText(REPLY)).toHaveCount(1);
   await expect(page.getByLabel('Message', { exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Jump to latest' })).toBeHidden();
 });
 
 test('reloading during a response resumes the stream without duplicating text', async ({

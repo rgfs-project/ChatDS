@@ -18,13 +18,7 @@ const STATUS_LABEL: Record<Exclude<MessageStatus, 'complete'>, string> = {
 };
 
 function statusBadge(message: ChatMessage) {
-  if (message.streaming) {
-    return (
-      <Badge tone="accent" className="message__status-badge">
-        Responding
-      </Badge>
-    );
-  }
+  if (message.streaming) return null;
   if (message.status && message.status !== 'complete') {
     const label = STATUS_LABEL[message.status];
     const danger = message.status !== 'cancelled';

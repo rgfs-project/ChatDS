@@ -16,9 +16,10 @@ async function main() {
   await page.locator('input[name="password"]').fill('e2e-password-123');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.getByText('Where should we begin?').waitFor();
+  await page.getByText('mock-model').first().waitFor();
   await page.screenshot({ path: 'screenshots/empty.png' });
 
-  await page.getByRole('button', { name: 'New conversation' }).first().click();
+  await page.getByRole('button', { name: 'New chat' }).first().click();
   await page
     .getByLabel('Message', { exact: true })
     .fill('Hello from the screenshot script. How are you?');

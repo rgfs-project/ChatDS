@@ -129,11 +129,16 @@ export function AppShell() {
         collapsed={collapsed}
         isMobile={isMobile}
         drawerOpen={drawerOpen}
-        title={title}
         onToggleSidebar={toggleSidebar}
       />
       <div className="app-body">
-        {!isMobile ? <Sidebar collapsed={collapsed} onChangePassword={openChangePassword} /> : null}
+        {!isMobile ? (
+          <Sidebar
+            collapsed={collapsed}
+            onChangePassword={openChangePassword}
+            onToggleSidebar={toggleSidebar}
+          />
+        ) : null}
         <main id="main" className="app-main" tabIndex={-1}>
           {route.name === 'admin' ? <AdminPage route={route} /> : <ChatView />}
         </main>

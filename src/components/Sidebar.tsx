@@ -8,8 +8,9 @@ import {
   LogOut,
   Monitor,
   Moon,
+  PanelLeft,
+  PanelLeftClose,
   Pencil,
-  Plus,
   Shield,
   Sun,
   Trash2,
@@ -37,6 +38,7 @@ export interface SidebarContentProps {
   collapsed: boolean;
   onNavigate?: () => void;
   onChangePassword: () => void;
+  onToggleSidebar?: () => void;
 }
 
 function ThemeMenu({ collapsed }: { collapsed: boolean }) {
@@ -406,7 +408,12 @@ function ConversationList({
   );
 }
 
-export function SidebarContent({ collapsed, onNavigate, onChangePassword }: SidebarContentProps) {
+export function SidebarContent({
+  collapsed,
+  onNavigate,
+  onChangePassword,
+  onToggleSidebar,
+}: SidebarContentProps) {
   const auth = useAuth();
   const conversations = useConversations();
   const route = useHashRoute();
@@ -415,21 +422,44 @@ export function SidebarContent({ collapsed, onNavigate, onChangePassword }: Side
 
   return (
     <div className={cx('sidebar__inner', collapsed && 'sidebar__inner--collapsed')}>
+      <div className="sidebar__brand">
+        <a className="sidebar__brand-link" href="#/" aria-label="ChatDS home">
+          <span className="brand-mark" aria-hidden="true">
+            C
+          </span>
+          {!collapsed ? <span className="sidebar__brand-name">ChatDS</span> : null}
+        </a>
+        {onToggleSidebar ? (
+          <IconButton
+            label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            size="sm"
+            className="sidebar__collapse"
+            onClick={onToggleSidebar}
+          >
+            {collapsed ? (
+              <PanelLeft size={17} strokeWidth={1.8} aria-hidden="true" />
+            ) : (
+              <PanelLeftClose size={17} strokeWidth={1.8} aria-hidden="true" />
+            )}
+          </IconButton>
+        ) : null}
+      </div>
+
       <div className="sidebar__top">
         <Button
           variant="ghost"
           size="md"
           className="sidebar__new"
-          leadingIcon={<Plus size={17} strokeWidth={1.9} aria-hidden="true" />}
+          leadingIcon={<Pencil size={16} strokeWidth={1.9} aria-hidden="true" />}
           loading={creating}
           onClick={() => {
             void startNew().then(() => onNavigate?.());
           }}
-          aria-label="New conversation"
-          title="New conversation"
+          aria-label="New chat"
+          title="New chat"
           data-autofocus
         >
-          {!collapsed ? 'New conversation' : null}
+          {!collapsed ? 'New chat' : null}
         </Button>
       </div>
 
@@ -451,7 +481,7 @@ export function SidebarContent({ collapsed, onNavigate, onChangePassword }: Side
       <div className="sidebar__section">
         {!collapsed ? (
           <div className="sidebar__section-heading">
-            <span>Conversations</span>
+            <span>Chats</span>
           </div>
         ) : null}
         <ErrorBoundary level="sidebar" onRetry={() => void conversations.load()}>
@@ -467,7 +497,12 @@ export function SidebarContent({ collapsed, onNavigate, onChangePassword }: Side
   );
 }
 
-export function Sidebar({ collapsed, onNavigate, onChangePassword }: SidebarContentProps) {
+export function Sidebar({
+  collapsed,
+  onNavigate,
+  onChangePassword,
+  onToggleSidebar,
+}: SidebarContentProps) {
   return (
     <aside
       id="app-sidebar"
@@ -478,6 +513,7 @@ export function Sidebar({ collapsed, onNavigate, onChangePassword }: SidebarCont
         collapsed={collapsed}
         onNavigate={onNavigate}
         onChangePassword={onChangePassword}
+        onToggleSidebar={onToggleSidebar}
       />
     </aside>
   );

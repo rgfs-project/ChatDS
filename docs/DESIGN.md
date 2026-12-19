@@ -275,6 +275,29 @@ These decisions are finalized. **AI company references (Le Chat, ChatGPT) win ev
 
 ---
 
+## 13. Reference-Aligned Visual Layer (Implemented)
+
+The shipped interface follows the reference screenshots supplied with the project
+(ChatGPT, Gemini and Duck.ai) more closely than the original flat-only notes above.
+The structural and accessibility decisions still stand; this section records the
+visual choices that supersede the "zero shadow / zero border" rule.
+
+| Element | Implemented choice |
+|---|---|
+| Surfaces | White main canvas, soft neutral sidebar, 1px hairline separators |
+| Welcome | Large centered heading, subtitle, pill composer in the middle of the canvas |
+| Composer | Fully rounded, white, hairline border, soft shadow, plus / model / circular send |
+| Accent | One soft blue for the send action, user bubble, selection and focus |
+| Messages | Right-aligned pale-blue user bubble; assistant text on the bare canvas |
+| Sidebar | Brand row with collapse control, "New chat", "Chats" list, account footer |
+| Suggestions | Two starter chips under the welcome composer that fill the input |
+| Mobile | Slim top bar with navigation; the same centered composer and chips |
+| Login | Floating white card with a blue primary action |
+
+Implementation lives in `src/styles/reference.css`, imported after the base layers,
+plus the sidebar brand row and the welcome composer variant. The dark theme reuses
+the same geometry with a neutral charcoal palette.
+
 ## References
 
 - [Reverse Engineering ChatGPT Web](https://performance.dev/chatgpt) — Technical and design analysis

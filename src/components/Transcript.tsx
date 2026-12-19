@@ -33,7 +33,10 @@ function messageSignal(messages: ChatMessage[]): number {
 }
 
 export function Transcript() {
-  const { messages, generation, turn, conversationId, loadStatus } = useChat();
+  const { messages, generation, turn, conversationId, loadStatus, sending } = useChat();
+  // The spacer exists only for the live turn: once the response settles, the
+  // transcript returns to normal flow instead of keeping a blank viewport.
+  const turnActive = Boolean(turn && (generation || sending));
   const reduceMotion = usePrefersReducedMotion();
 
   const scrollRef = useRef<HTMLElement>(null);
@@ -75,8 +78,9 @@ export function Transcript() {
   /* Push the new user message to the top of the transcript and reserve space
      below the last turn so the view stays put while the reply streams. */
   useLayoutEffect(() => {
-    if (!turn) {
+    if (!turn || !turnActive) {
       setSpacer(0);
+      setShowJump(false);
       return;
     }
     pinned.current = false;
@@ -110,12 +114,12 @@ export function Transcript() {
       });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [turn, reduceMotion]);
+  }, [turn, turnActive, reduceMotion]);
 
   /* Keep the spacer maths current as the reply (and an open reasoning block)
      changes height. Recomputing the spacer never moves the scroll position. */
   useLayoutEffect(() => {
-    if (!turn) {
+    if (!turn || !turnActive) {
       setSpacer(0);
       return;
     }
@@ -142,7 +146,7 @@ export function Transcript() {
     if (replyElement) observer.observe(replyElement);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [turn, replyKey, conversationId]);
+  }, [turn, turnActive, replyKey, conversationId]);
 
   /* New content: follow only while pinned. Otherwise reveal "jump to latest". */
   useLayoutEffect(() => {
