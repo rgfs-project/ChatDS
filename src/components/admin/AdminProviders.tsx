@@ -383,7 +383,7 @@ export function AdminProviders() {
         <AdminError error={resource.error} onRetry={resource.reload} />
       ) : (
         <>
-          <SettingsGroup footer="OpenAI-compatible endpoints. API keys are write-only and never returned by the server.">
+          <SettingsGroup>
             {providers.length === 0 ? (
               <div className="settings-row settings-row--muted">No providers are configured.</div>
             ) : (

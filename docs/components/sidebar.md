@@ -35,25 +35,25 @@ there is no drawer and no phone layout.
   anywhere in the app, and it stays available with no conversations at all.
 - `Chats` heading, then conversation rows. The heading renders only when the
   list has at least one conversation.
-- Conversation rows are 38px minimum, title in `--text-md`, relative time in
+- Conversation rows are 36px minimum, title in `--text-sm`, relative time in
   `--text-2xs`.
 
 ### Geometry
 
 One gutter, one column. The inner padding is 10px, row fills span that gutter,
-and everything with a leading glyph puts it on a 20px left column: the wordmark,
-the `New chat` pencil, the `Search` magnifier, the `Chats` heading, every
-conversation title, and the account avatar. Labels follow their own glyph, so
-the `New chat` and `Search` text sit at 50px (18px icon + 12px gap) and the
-account name at 60px (30px avatar + 10px gap).
+and every leading glyph starts on the same 21px line: the `New chat` pencil, the
+`Search` magnifier, the `Chats` heading, every conversation title, and the
+account avatar. Glyphs are all 16px, so labels follow their own glyph and the
+`New chat` and `Search` text sit at 50px (16px icon + 13px gap) while the
+account name follows its 30px avatar.
 
 On the trailing edge the collapse control is the only button in the brand row,
 inset 15px from the sidebar's inner edge.
 
-Glyphs are optically equal, not just nominally: every nav icon sits in an 18px
-slot, and the pencil is drawn at 16px with a 2px stroke so its ink box matches
-the 18px `PanelLeft` and `Search` glyphs (13.5px of ink, 1.35px of stroke at
-1x) instead of reading a size larger.
+Every glyph in a row or button is 16px at stroke 1.8, so the nav icons, the
+collapse control, the row action icons and the menu icons all draw the same ink
+box; only the empty/error illustrations step up to 20-22px and the avatar stays
+30px.
 
 Row fills stay inside the gutter, and the dock's divider is the only element
 that bleeds edge to edge.
@@ -62,7 +62,7 @@ that bleeds edge to edge.
 
 - 60px wide (`--sidebar-w-collapsed`).
 - The rail keeps the expanded geometry: the same 10px inner padding, the same
-  36px brand row with its 18px tail, the same 48px nav rows and the same dock.
+  36px brand row, the same 36px nav rows and the same dock.
   Every glyph therefore holds the exact row it occupies when expanded (the
   pencil at y=92, the magnifier at y=143, the avatar on the dock line), so the
   toggle reads as a slide instead of a reflow.

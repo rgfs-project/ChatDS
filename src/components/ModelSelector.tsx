@@ -47,9 +47,9 @@ export function ModelSelector({
         groupHint,
         icon:
           provider.status === 'unavailable' ? (
-            <WifiOff size={15} strokeWidth={1.8} />
+            <WifiOff size={16} strokeWidth={1.8} />
           ) : !model.capabilities.vision ? (
-            <EyeOff size={15} strokeWidth={1.8} />
+            <EyeOff size={16} strokeWidth={1.8} />
           ) : undefined,
         checked,
         disabled: provider.status === 'unavailable',
@@ -63,7 +63,7 @@ export function ModelSelector({
   items.push({
     id: 'refresh-models',
     label: models.refreshing ? 'Refreshing models…' : 'Refresh model list',
-    icon: <RefreshCw size={15} strokeWidth={1.8} />,
+    icon: <RefreshCw size={16} strokeWidth={1.8} />,
     group: 'Models',
     disabled: models.refreshing,
     onSelect: () => {
@@ -108,7 +108,7 @@ export function ModelSelector({
           </span>
           <ChevronDown
             className="model-trigger__chevron"
-            size={15}
+            size={16}
             strokeWidth={1.8}
             aria-hidden="true"
           />

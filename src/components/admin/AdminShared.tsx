@@ -28,12 +28,12 @@ export function AdminLoading({ label = 'Loading…', rows = 3 }: { label?: strin
 export function AdminError({ error, onRetry }: { error: ApiError | null; onRetry: () => void }) {
   return (
     <div className="admin-error" role="alert">
-      <AlertTriangle size={18} strokeWidth={1.8} aria-hidden="true" />
+      <AlertTriangle size={16} strokeWidth={1.8} aria-hidden="true" />
       <div>
         <p>{error ? errorMessage(error) : 'Could not load this section.'}</p>
         <Button
           size="sm"
-          leadingIcon={<RefreshCw size={14} strokeWidth={1.8} aria-hidden="true" />}
+          leadingIcon={<RefreshCw size={16} strokeWidth={1.8} aria-hidden="true" />}
           onClick={onRetry}
         >
           Try again

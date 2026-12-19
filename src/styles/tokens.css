@@ -15,14 +15,12 @@
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', Menlo, Consolas, monospace;
+  /* One scale, five steps: micro meta, chrome, reading text, title, display. */
   --text-2xs: 0.6875rem;
-  --text-xs: 0.75rem;
   --text-sm: 0.8125rem;
   --text-md: 0.9375rem;
   --text-lg: 1.0625rem;
-  --text-xl: 1.25rem;
   --text-2xl: 1.5rem;
-  --text-3xl: 2rem;
   --leading-tight: 1.25;
   --leading-normal: 1.55;
   --leading-relaxed: 1.7;
@@ -57,7 +55,7 @@
   --sidebar-w: 288px;
   --sidebar-w-collapsed: 60px;
   --control-h: 36px;
-  --control-h-sm: 30px;
+  --row-h: 40px;
   --composer-max: 760px;
   --content-max: 760px;
   --safe-top: env(safe-area-inset-top, 0px);

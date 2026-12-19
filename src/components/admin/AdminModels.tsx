@@ -89,14 +89,13 @@ export function AdminModels() {
         <SettingsPanelNote>No providers are configured, so there are no models.</SettingsPanelNote>
       ) : (
         providers.map((provider) => (
-          <SettingsGroup
-            key={provider.id}
-            footer={
-              provider.status === 'stale' || provider.stale
-                ? `${provider.name} · this list is stale, refresh it to see the current models.`
-                : provider.name
-            }
-          >
+          <SettingsGroup key={provider.id}>
+            <div className="settings-row settings-row--muted">
+              {provider.name}
+              {provider.status === 'stale' || provider.stale
+                ? ' · this list is stale, refresh it to see the current models'
+                : null}
+            </div>
             {provider.models.length === 0 ? (
               <div className="settings-row settings-row--muted">No models in this provider.</div>
             ) : (
@@ -128,7 +127,7 @@ export function AdminModels() {
         ))
       )}
 
-      <SettingsGroup footer="Hiding a model removes it from the composer for everyone.">
+      <SettingsGroup>
         <SettingsActionRow
           label="Refresh model lists"
           icon={

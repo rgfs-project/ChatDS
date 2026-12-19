@@ -21,7 +21,7 @@ export function AdminAudit() {
 
   return (
     <>
-      <SettingsGroup footer="Administrative actions recorded by the server. Entries are append-only.">
+      <SettingsGroup>
         {entries.length === 0 ? (
           <div className="settings-row settings-row--muted">No audit entries yet.</div>
         ) : (

@@ -195,7 +195,7 @@ export function ChatView() {
       </ErrorBoundary>
       {chat.streamStatus === 'reconnecting' ? (
         <p className="chat-status-note" aria-live="off">
-          <RefreshCw size={13} strokeWidth={1.8} aria-hidden="true" /> Reconnecting to the response…
+          <RefreshCw size={16} strokeWidth={1.8} aria-hidden="true" /> Reconnecting to the response…
         </p>
       ) : null}
       <Composer key={chat.conversationId ?? 'new'} />

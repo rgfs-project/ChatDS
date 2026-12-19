@@ -6,14 +6,14 @@ import { Spinner } from '../ui/Button';
 import { Switch } from '../ui/Switch';
 
 /**
- * macOS System Settings building blocks: a rounded inset panel of 44px rows,
- * hairlines inset from the left, and an optional caption under the panel.
+ * macOS System Settings building blocks: a rounded inset panel of 44px rows with
+ * hairlines inset from the left. The panel is the whole group - no caption under
+ * it and no label above it.
  */
-export function SettingsGroup({ footer, children }: { footer?: ReactNode; children: ReactNode }) {
+export function SettingsGroup({ children }: { children: ReactNode }) {
   return (
     <div className="settings-group">
       <div className="settings-group__panel">{children}</div>
-      {footer ? <p className="settings-group__footer">{footer}</p> : null}
     </div>
   );
 }

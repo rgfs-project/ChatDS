@@ -48,7 +48,7 @@ export function MessageAttachments({
         return (
           <li key={attachment.id} className="attachment attachment--file">
             <a href={url} target="_blank" rel="noopener noreferrer">
-              <FileText size={18} strokeWidth={1.6} aria-hidden="true" />
+              <FileText size={16} strokeWidth={1.6} aria-hidden="true" />
               <span className="attachment__text">
                 <span className="attachment__name">{attachment.filename}</span>
                 <span className="attachment__note">{formatBytes(attachment.size)}</span>

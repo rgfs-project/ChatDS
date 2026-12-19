@@ -40,7 +40,7 @@ export function Reasoning({ reasoning, streaming, hasAnswer, thoughtMs }: Reason
         <span className={isThinking ? 'thinking-shimmer' : 'reasoning__label'}>{label}</span>
         <ChevronDown
           className="reasoning__chevron"
-          size={15}
+          size={16}
           strokeWidth={1.8}
           aria-hidden="true"
         />

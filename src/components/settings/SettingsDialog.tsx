@@ -86,7 +86,7 @@ export function SettingsDialog({
         aria-current={active ? 'page' : undefined}
         data-autofocus={active ? true : undefined}
       >
-        <Icon className="settings-rail__icon" size={17} strokeWidth={1.7} aria-hidden="true" />
+        <Icon className="settings-rail__icon" size={16} strokeWidth={1.7} aria-hidden="true" />
         <span>{item.label}</span>
       </a>
     );
@@ -95,7 +95,7 @@ export function SettingsDialog({
   const rail = (
     <div className="settings-rail" ref={railRef}>
       <div className="settings-rail__search">
-        <Search size={15} strokeWidth={1.8} aria-hidden="true" />
+        <Search size={16} strokeWidth={1.8} aria-hidden="true" />
         <input
           className="settings-rail__input"
           value={query}

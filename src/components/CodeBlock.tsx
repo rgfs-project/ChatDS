@@ -33,9 +33,9 @@ export function CodeBlock({ code, language }: { code: string; language: string |
           aria-label={copied ? 'Code copied' : 'Copy code'}
         >
           {copied ? (
-            <Check size={15} strokeWidth={2} aria-hidden="true" />
+            <Check size={16} strokeWidth={2} aria-hidden="true" />
           ) : (
-            <Copy size={15} strokeWidth={1.8} aria-hidden="true" />
+            <Copy size={16} strokeWidth={1.8} aria-hidden="true" />
           )}
           <span>{copied ? 'Copied' : 'Copy'}</span>
         </button>

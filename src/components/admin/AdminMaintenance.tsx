@@ -33,7 +33,7 @@ export function AdminMaintenance() {
 
   return (
     <>
-      <SettingsGroup footer="The index is derived and rebuildable. Canonical Markdown is never modified by a rebuild.">
+      <SettingsGroup>
         <SettingsActionRow
           label="Rebuild index"
           icon={
@@ -56,7 +56,7 @@ export function AdminMaintenance() {
       ) : null}
       {error ? <SettingsPanelNote tone="error">{error}</SettingsPanelNote> : null}
 
-      <SettingsGroup footer="Rebuild from one server process only: attachments live in the data directory, so they belong in every backup.">
+      <SettingsGroup>
         <SettingsValueRow label="Processes" value="Single process" />
         <SettingsValueRow label="Backups" value="Include attachments" />
         <SettingsValueRow label="Repeated rebuilds" value="Safe" />

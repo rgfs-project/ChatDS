@@ -117,7 +117,7 @@ export function AuthScreen() {
             <span>{errorMessage(auth.sessionError)}</span>
             <Button
               size="sm"
-              leadingIcon={<RefreshCw size={14} strokeWidth={1.8} aria-hidden="true" />}
+              leadingIcon={<RefreshCw size={16} strokeWidth={1.8} aria-hidden="true" />}
               onClick={auth.retrySession}
             >
               Retry
@@ -180,7 +180,7 @@ export function AuthScreen() {
           <button type="button" className="auth__switch" onClick={switchMode}>
             {register ? (
               <>
-                <ArrowLeft size={15} strokeWidth={1.8} aria-hidden="true" /> Back to sign in
+                <ArrowLeft size={16} strokeWidth={1.8} aria-hidden="true" /> Back to sign in
               </>
             ) : (
               'Create an account'

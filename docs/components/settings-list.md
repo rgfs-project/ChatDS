@@ -1,14 +1,14 @@
 # Settings list
 
 The grouping primitives every settings and administration pane is built from.
-They imitate macOS System Settings: a rounded inset panel of 44 px rows,
-hairline dividers inset from the left edge, and an optional small caption under
-the panel.
+They imitate macOS System Settings: a rounded inset panel of 40 px rows and
+hairline dividers inset from the left edge. Nothing sits under the panel and
+nothing sits above it.
 
 `src/components/settings/SettingsList.tsx`
 
 ```tsx
-<SettingsGroup footer="Image attachments need vision.">
+<SettingsGroup>
   <SettingsToggleRow label="Vision" checked={vision} onChange={setVision} />
   <SettingsNavRow label="Limits…" onClick={openLimits} />
 </SettingsGroup>
@@ -22,22 +22,26 @@ the panel.
 
 | Prop | Type | Notes |
 | --- | --- | --- |
-| `footer` | `ReactNode` | Small secondary text under the panel. Use it instead of a per-row description when the note applies to the whole group. |
 | `children` | `ReactNode` | Rows, or a `settings-form` block for labelled form fields. |
 
-There is no group title: the page title in the dialog header already names the
-pane, and a label above every panel is a second heading for the same thing. A
-pane that needs to say what a panel holds puts that in the caption under it.
+The panel is the whole group. There is no title above it and no caption under
+it: the page title in the dialog header names the pane, and an explanatory
+sentence under a panel is a second layer of chrome the pane does not need. If a
+row needs to explain itself, that belongs in the row's own `detail`.
 
 The panel is a rounded `--surface-1` block with a single hairline border. It has
-no shadow: elevation belongs to true overlays only. Panels are 24 px apart; the
-caption sits 6 px under its panel and its text aligns with the row labels.
+no shadow: elevation belongs to true overlays only. Panels are 24 px apart.
+
+The one line that stays under a panel is a failure, not a caption: a failed
+resource renders `SettingsPanelNote tone="error"` with its Retry control.
 
 ## Rows
 
-Every row is 44 px tall, label on the left, value or control right-aligned, with
-the divider drawn by a pseudo-element so it starts at the label and reaches the
-right edge.
+Every row is 40 px tall (`--row-h`), label on the left, value or control
+right-aligned, with the divider drawn by a pseudo-element so it starts at the
+label and reaches the right edge. A row that carries a `detail` line under its
+label grows by that line, never by its own padding. Labels are `--text-sm` and
+details `--text-2xs`: a two-line row is taller, never louder.
 
 | Component | Right side | States |
 | --- | --- | --- |

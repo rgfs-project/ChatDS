@@ -64,7 +64,7 @@ function ChangePasswordForm({ onDone }: { onDone: () => void }) {
 
   return (
     <form onSubmit={(event) => void onSubmit(event)}>
-      <SettingsGroup footer="Your other sessions are signed out. This device stays signed in.">
+      <SettingsGroup>
         <div className="settings-form">
           <PasswordInput
             label="Current password"

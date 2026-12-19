@@ -23,7 +23,7 @@ and an icon-only form (`IconButton`).
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `variant` | `'ghost' \| 'primary' \| 'danger' \| 'subtle'` | `'ghost'` | Visual emphasis. |
-| `size` | `'sm' \| 'md'` | `'md'` | `md` is 36px tall, `sm` is 30px tall before coarse-pointer enlargement. |
+| `size` | `'sm' \| 'md'` | `'md'` | Every button is 36px tall (`--control-h`); `sm` only tightens the horizontal padding. Coarse pointers enlarge the target to 44px. |
 | `loading` | `boolean` | `false` | Swaps the leading visual for a spinner, sets `aria-busy`, disables the button, and keeps its label for assistive technology. |
 | `leadingIcon` | `ReactNode` | – | Decorative icon rendered before the label. Mark it `aria-hidden="true"`. |
 | `iconOnly` | `boolean` | `false` | Square control. `aria-label` is required at the call site. |

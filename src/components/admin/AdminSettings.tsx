@@ -126,7 +126,7 @@ export function AdminSettings() {
 
   return (
     <form onSubmit={(event) => void onSubmit(event)}>
-      <SettingsGroup footer="Open registration lets anyone create an account.">
+      <SettingsGroup>
         <SettingsSelectRow
           label="Registration"
           value={registrationMode}
@@ -137,18 +137,7 @@ export function AdminSettings() {
         </SettingsSelectRow>
       </SettingsGroup>
 
-      <SettingsGroup
-        footer={
-          models.error ? (
-            <>
-              {errorMessage(models.error)}{' '}
-              <button type="button" className="text-button" onClick={models.reload}>
-                Retry
-              </button>
-            </>
-          ) : undefined
-        }
-      >
+      <SettingsGroup>
         <SettingsSelectRow
           label="Provider"
           value={defaultProviderId}
@@ -188,7 +177,16 @@ export function AdminSettings() {
         </SettingsSelectRow>
       </SettingsGroup>
 
-      <SettingsGroup footer="Values are bytes. The per-message count is also capped by the conversation format.">
+      {models.error ? (
+        <SettingsPanelNote tone="error">
+          {errorMessage(models.error)}{' '}
+          <button type="button" className="text-button" onClick={models.reload}>
+            Retry
+          </button>
+        </SettingsPanelNote>
+      ) : null}
+
+      <SettingsGroup>
         <SettingsInputRow
           label="Maximum file size"
           type="number"

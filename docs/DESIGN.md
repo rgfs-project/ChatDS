@@ -82,13 +82,19 @@ Depth and hierarchy are communicated **exclusively** through:
 - KaTeX fonts load on-demand only when math appears
 
 ### Type Scale
-| Use | Size | Weight |
-|-----|------|--------|
-| Display heading | 32-48px | 600 (semibold) |
-| Heading | 20-24px | 600 |
-| Body | 15-16px | 400 (regular) |
-| Caption / meta | 12-13px | 400 |
-| Code | 14px | 400 (mono) |
+One scale, five steps. Nothing in the app is set outside them.
+
+| Use | Token | Size | Weight |
+|-----|-------|------|--------|
+| Display | `--text-2xl` | 24px | 600 (semibold) |
+| Title | `--text-lg` | 17px | 600 |
+| Reading text | `--text-md` | 15px | 400 (regular) |
+| Chrome | `--text-sm` | 13px | 400-500 |
+| Meta | `--text-2xs` | 11px | 400 (mono for code) |
+
+Chrome is every button, row label, input, menu item, nav link and conversation
+title: one 13px size, so nothing in the frame reads louder than its neighbour.
+Reading text is the conversation itself, the composer and the wordmark.
 
 **Sans-serif only.** No serif display fonts. Technical, timeless, zero fatigue.
 
@@ -112,7 +118,7 @@ Depth and hierarchy are communicated **exclusively** through:
 - The absence of a bubble IS the design
 
 ### Meta Information
-- "Worked for 5s", "Thought for 12s" — small (12-13px), muted grey
+- "Worked for 5s", "Thought for 12s" — small (11px), muted grey
 - Positioned above the message it describes
 - No icon, no badge, no background — just text
 
@@ -165,7 +171,7 @@ Depth and hierarchy are communicated **exclusively** through:
 
 | Component | Library | Notes |
 |-----------|---------|-------|
-| Icons | Lucide | Consistent 2px stroke, 16/20/24px sizes |
+| Icons | Lucide | One 16px size at stroke 1.8 inside every row and button; 20-22px only for empty and error illustrations |
 | Menus/Popovers | Radix UI | Accessible primitives |
 | Composer | ProseMirror or contenteditable | Rich text, not plain textarea |
 | Code blocks | CodeMirror 6 or highlight.js | Syntax highlighting + copy |
@@ -330,7 +336,7 @@ geometry on a warm off-white.
 | Suggestions | Two starter chips under the welcome composer that fill the input |
 | Mobile | Slim header that trades the brand for the current conversation title; the composer and chips are shared with desktop |
 | Login | Floating card on the canvas with the monochrome primary action |
-| Settings | One dialog, not a page: a rail of account sections (Profile, Preferences, Security) and administration tabs, built like macOS System Settings — rounded inset panels of 44px rows, hairlines inset from the left, the value or control right-aligned and chromeless, an optional caption under a panel instead of a second heading over it, a chevron on rows that open a sub-page with a back button in the header, and one right-aligned Cancel/Save bar per form. `#/settings/<section>` and `#/admin/<tab>` are both first-class links, so a reload reopens the same pane |
+| Settings | One dialog, not a page: a rail of account sections (Profile, Preferences, Security) and administration tabs, built like macOS System Settings — rounded inset panels of 40px rows, hairlines inset from the left, the value or control right-aligned and chromeless, no caption under a panel and no second heading over it, a chevron on rows that open a sub-page with a back button in the header, and one right-aligned Cancel/Save bar per form. `#/settings/<section>` and `#/admin/<tab>` are both first-class links, so a reload reopens the same pane |
 | Elevation | Layout is flat; only true overlays (menus, modals, toasts) carry shadow |
 | Accessibility | Every surface/text pair meets WCAG AA (4.5:1); focus ring, hairline ring on scrolling panes, and reduced-motion fallbacks preserved |
 

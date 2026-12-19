@@ -286,7 +286,7 @@ export function AdminUsers() {
               </button>
             </SettingsPanelNote>
           ) : null}
-          <SettingsGroup footer="Create accounts, change roles, disable access, or reset passwords.">
+          <SettingsGroup>
             {users.length === 0 ? (
               <div className="settings-row settings-row--muted">No user accounts found.</div>
             ) : (

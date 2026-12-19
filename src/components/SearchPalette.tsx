@@ -109,7 +109,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
         tabIndex={-1}
       >
         <div className="palette__field">
-          <Search className="palette__field-icon" size={19} strokeWidth={1.7} aria-hidden="true" />
+          <Search className="palette__field-icon" size={16} strokeWidth={1.7} aria-hidden="true" />
           <input
             className="palette__input"
             value={query}
@@ -147,7 +147,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
               >
                 <MessageSquare
                   className="palette__row-icon"
-                  size={17}
+                  size={16}
                   strokeWidth={1.7}
                   aria-hidden="true"
                 />

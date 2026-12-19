@@ -391,7 +391,7 @@ export function Composer({ variant = 'dock' }: ComposerProps) {
   } else if (models.allUnavailable) {
     note = (
       <p className="composer__note composer__note--error">
-        <WifiOff size={14} strokeWidth={1.8} aria-hidden="true" />
+        <WifiOff size={16} strokeWidth={1.8} aria-hidden="true" />
         All providers are unavailable.
         <button type="button" className="text-button" onClick={() => void models.load()}>
           Retry
@@ -436,7 +436,7 @@ export function Composer({ variant = 'dock' }: ComposerProps) {
 
         {lacksVision ? (
           <p className="composer__warning" role="note">
-            <EyeOff size={14} strokeWidth={1.8} aria-hidden="true" />
+            <EyeOff size={16} strokeWidth={1.8} aria-hidden="true" />
             {selected?.model.name} cannot read images. Choose a vision-capable model to send these
             attachments.
           </p>
@@ -478,7 +478,7 @@ export function Composer({ variant = 'dock' }: ComposerProps) {
               disabled={controlsDisabled}
               onClick={() => fileInputRef.current?.click()}
             >
-              <Plus size={18} strokeWidth={1.8} aria-hidden="true" />
+              <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
             </IconButton>
 
             <textarea
@@ -543,9 +543,9 @@ export function Composer({ variant = 'dock' }: ComposerProps) {
                 }
               >
                 {generationActive ? (
-                  <Square size={15} strokeWidth={2} aria-hidden="true" />
+                  <Square size={16} strokeWidth={2} aria-hidden="true" />
                 ) : (
-                  <ArrowUp size={18} strokeWidth={2.1} aria-hidden="true" />
+                  <ArrowUp size={16} strokeWidth={2.1} aria-hidden="true" />
                 )}
               </Button>
             </div>
@@ -558,7 +558,7 @@ export function Composer({ variant = 'dock' }: ComposerProps) {
             <>
               {' '}
               <button type="button" className="text-button" onClick={() => void models.load()}>
-                <RefreshCw size={12} strokeWidth={1.8} aria-hidden="true" /> Retry models
+                <RefreshCw size={16} strokeWidth={1.8} aria-hidden="true" /> Retry models
               </button>
             </>
           ) : null}

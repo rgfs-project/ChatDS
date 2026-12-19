@@ -76,7 +76,7 @@ export function ComposerAttachmentList({
               onClick={() => onRemove(item.localId)}
               disabled={disabled}
             >
-              <X size={14} strokeWidth={2} aria-hidden="true" />
+              <X size={16} strokeWidth={2} aria-hidden="true" />
             </button>
           </li>
         );

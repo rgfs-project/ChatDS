@@ -108,9 +108,9 @@ export function PasswordInput(props: Omit<TextInputProps, 'type' | 'trailing'>) 
           title={visible ? 'Hide password' : 'Show password'}
         >
           {visible ? (
-            <EyeOff size={17} strokeWidth={1.8} aria-hidden="true" />
+            <EyeOff size={16} strokeWidth={1.8} aria-hidden="true" />
           ) : (
-            <Eye size={17} strokeWidth={1.8} aria-hidden="true" />
+            <Eye size={16} strokeWidth={1.8} aria-hidden="true" />
           )}
         </button>
       }

@@ -169,10 +169,10 @@ function ConversationList() {
                       loading={saving}
                       variant="primary"
                     >
-                      <Check size={15} strokeWidth={2} aria-hidden="true" />
+                      <Check size={16} strokeWidth={2} aria-hidden="true" />
                     </IconButton>
                     <IconButton label="Cancel rename" size="sm" onClick={cancelRename}>
-                      <X size={15} strokeWidth={2} aria-hidden="true" />
+                      <X size={16} strokeWidth={2} aria-hidden="true" />
                     </IconButton>
                   </div>
                   {renameError ? (
@@ -198,7 +198,7 @@ function ConversationList() {
                     {conversation.malformed ? (
                       <span className="conversation-open__meta">
                         <span className="conversation-open__flag">
-                          <AlertTriangle size={12} strokeWidth={2} aria-hidden="true" />
+                          <AlertTriangle size={16} strokeWidth={2} aria-hidden="true" />
                           Needs attention
                         </span>
                       </span>
@@ -217,14 +217,14 @@ function ConversationList() {
                               {
                                 id: 'rename',
                                 label: 'Rename',
-                                icon: <Pencil size={15} strokeWidth={1.8} />,
+                                icon: <Pencil size={16} strokeWidth={1.8} />,
                                 onSelect: () => startRename(conversation),
                               },
                             ]),
                         {
                           id: 'delete',
                           label: 'Delete',
-                          icon: <Trash2 size={15} strokeWidth={1.8} />,
+                          icon: <Trash2 size={16} strokeWidth={1.8} />,
                           danger: true,
                           onSelect: () => openDelete(conversation),
                         },
@@ -306,7 +306,7 @@ export function SidebarContent({ collapsed, onToggleSidebar }: SidebarContentPro
                 className="sidebar__collapse"
                 onClick={onToggleSidebar}
               >
-                <PanelLeft size={18} strokeWidth={1.8} aria-hidden="true" />
+                <PanelLeft size={16} strokeWidth={1.8} aria-hidden="true" />
               </IconButton>
             ) : null}
           </div>
@@ -320,14 +320,14 @@ export function SidebarContent({ collapsed, onToggleSidebar }: SidebarContentPro
           className="sidebar__new"
           leadingIcon={
             <span className="sidebar__nav-icon">
-              <Pencil size={16} strokeWidth={2} aria-hidden="true" />
+              <Pencil size={16} strokeWidth={1.8} aria-hidden="true" />
             </span>
           }
           onClick={() => {
             startNew();
           }}
           aria-label="New chat"
-          title="New chat"
+          title={collapsed ? 'New chat' : undefined}
           data-autofocus
         >
           New chat
@@ -338,14 +338,14 @@ export function SidebarContent({ collapsed, onToggleSidebar }: SidebarContentPro
           className="sidebar__search"
           leadingIcon={
             <span className="sidebar__nav-icon">
-              <Search size={18} strokeWidth={1.8} aria-hidden="true" />
+              <Search size={16} strokeWidth={1.8} aria-hidden="true" />
             </span>
           }
           onClick={() => setSearchOpen(true)}
           aria-label="Search chats"
           aria-haspopup="dialog"
           aria-expanded={searchOpen}
-          title="Search chats"
+          title={collapsed ? 'Search chats' : undefined}
         >
           Search
         </Button>

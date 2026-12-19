@@ -48,7 +48,7 @@ export function Modal({
     <div className="modal__header">
       {onBack ? (
         <IconButton label={backLabel} size="sm" className="modal__back" onClick={onBack}>
-          <ChevronLeft size={18} strokeWidth={1.8} aria-hidden="true" />
+          <ChevronLeft size={16} strokeWidth={1.8} aria-hidden="true" />
         </IconButton>
       ) : null}
       <div className="modal__heading">
@@ -62,7 +62,7 @@ export function Modal({
         ) : null}
       </div>
       <IconButton label={closeLabel} size="sm" className="modal__close" onClick={onClose}>
-        <X size={18} strokeWidth={1.8} aria-hidden="true" />
+        <X size={16} strokeWidth={1.8} aria-hidden="true" />
       </IconButton>
     </div>
   );
