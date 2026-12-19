@@ -429,8 +429,8 @@
 }
 
 .settings-rail__link.is-active {
-  background: var(--accent);
-  color: var(--text-on-accent);
+  background: var(--surface-3);
+  color: var(--text-primary);
 }
 
 .settings-rail__tile {
@@ -452,8 +452,7 @@
 }
 
 .settings-rail__link.is-active .settings-rail__tile {
-  background: rgb(255 255 255 / 18%);
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .settings-rail__tile svg {
