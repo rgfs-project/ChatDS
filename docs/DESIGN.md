@@ -5,6 +5,23 @@
 
 ---
 
+## Preview
+
+Captured from a running build with a local provider, so the reply text is real
+markdown rather than fixture content. Dark is the primary theme; light mirrors the
+same geometry.
+
+| | |
+|---|---|
+| ![Chat, dark](preview/chat-dark.png) | ![Chat, light](preview/chat-light.png) |
+| Conversation with a code block, docked identity and Settings/Sign out | The same conversation in the light theme |
+| ![Settings](preview/settings-dark.png) | ![Administration](preview/admin-dark.png) |
+| Settings and administration share one dialog and one set of URLs | An admin section rendered in the same dialog |
+| ![Settings on mobile](preview/settings-mobile-dark.png) | |
+| The section rail flattens into a horizontal strip below 768px | |
+
+---
+
 ## 1. Design Philosophy
 
 **Calm, minimal, content-first.** The interface gets out of the way. Nothing competes for attention. The conversation is the hero — everything else is quiet infrastructure.
