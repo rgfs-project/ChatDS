@@ -656,6 +656,16 @@ h3:focus,
   background: var(--surface-2);
 }
 
+/* One 18px slot for every nav glyph, so a lighter or heavier pictogram keeps
+   the labels and the rail on the same axis. */
+.sidebar__nav-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+}
+
 .sidebar__new .btn__label,
 .sidebar__search .btn__label {
   display: block;
@@ -823,11 +833,6 @@ h3:focus,
 
 .sidebar--collapsed .sidebar__section {
   display: none;
-}
-
-.sidebar--collapsed .avatar {
-  width: 28px;
-  height: 28px;
 }
 
 /* ------------------------------ conversations ----------------------------- */

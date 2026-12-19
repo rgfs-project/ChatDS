@@ -322,7 +322,11 @@ export function SidebarContent({ collapsed, onToggleSidebar }: SidebarContentPro
           variant="ghost"
           size="md"
           className="sidebar__new"
-          leadingIcon={<Pencil size={18} strokeWidth={1.8} aria-hidden="true" />}
+          leadingIcon={
+            <span className="sidebar__nav-icon">
+              <Pencil size={16} strokeWidth={2} aria-hidden="true" />
+            </span>
+          }
           onClick={() => {
             startNew();
           }}
@@ -336,7 +340,11 @@ export function SidebarContent({ collapsed, onToggleSidebar }: SidebarContentPro
           variant="ghost"
           size="md"
           className="sidebar__search"
-          leadingIcon={<Search size={18} strokeWidth={1.8} aria-hidden="true" />}
+          leadingIcon={
+            <span className="sidebar__nav-icon">
+              <Search size={18} strokeWidth={1.8} aria-hidden="true" />
+            </span>
+          }
           onClick={() => setSearchOpen(true)}
           aria-label="Search chats"
           aria-haspopup="dialog"

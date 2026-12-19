@@ -50,6 +50,11 @@ account name at 60px (30px avatar + 10px gap).
 On the trailing edge the collapse control is the only button in the brand row,
 inset 15px from the sidebar's inner edge.
 
+Glyphs are optically equal, not just nominally: every nav icon sits in an 18px
+slot, and the pencil is drawn at 16px with a 2px stroke so its ink box matches
+the 18px `PanelLeft` and `Search` glyphs (13.5px of ink, 1.35px of stroke at
+1x) instead of reading a size larger.
+
 Row fills stay inside the gutter, and the dock's divider is the only element
 that bleeds edge to edge.
 
@@ -59,8 +64,8 @@ that bleeds edge to edge.
 - The wordmark link is not rendered; the brand row keeps only the collapse
   control, so there is no empty focusable link.
 - Collapse control, `New chat`, `Search` and the account chip are all 36×36 at
-  the same offset, so their 18px glyphs sit on one vertical axis. The avatar is
-  centred on the rail.
+  the same offset, so their glyphs sit on one vertical axis. The avatar keeps its
+  30px size here, so it does not shrink when the rail collapses.
 - Every icon action keeps an accessible name and `title`.
 - Width transitions with `--duration-slow`; reduced motion removes the
   transition.
