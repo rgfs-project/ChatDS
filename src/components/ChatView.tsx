@@ -154,7 +154,7 @@ export function ChatView() {
               >
                 Try again
               </Button>
-              <Button onClick={() => void startNew()}>New conversation</Button>
+              <Button onClick={startNew}>New conversation</Button>
               <Button variant="ghost" onClick={requestDelete}>
                 Delete conversation
               </Button>

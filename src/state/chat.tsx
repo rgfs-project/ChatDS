@@ -95,7 +95,6 @@ interface ChatState {
 
 interface ChatContextValue extends ChatState {
   openConversation: (id: string) => void;
-  adoptConversation: (conversation: ConversationDto) => void;
   clearConversation: () => void;
   reloadConversation: () => void;
   sendMessage: (input: SendMessageInput) => Promise<void>;
@@ -746,17 +745,6 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     [loadConversation],
   );
 
-  const adoptConversation = useCallback(
-    (conversation: ConversationDto) => {
-      closeStream();
-      dispatch({ type: 'adopt', conversation });
-      if (conversation.activeGenerationId) {
-        void resumeGeneration(conversation.id, conversation.activeGenerationId);
-      }
-    },
-    [closeStream, resumeGeneration],
-  );
-
   const clearConversation = useCallback(() => {
     closeStream();
     dispatch({ type: 'open', id: null });
@@ -941,7 +929,6 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     () => ({
       ...state,
       openConversation,
-      adoptConversation,
       clearConversation,
       reloadConversation,
       sendMessage,
@@ -951,7 +938,6 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     [
       state,
       openConversation,
-      adoptConversation,
       clearConversation,
       reloadConversation,
       sendMessage,

@@ -241,3 +241,21 @@ test('the chat search toggle only references its field while open', async ({ pag
   await expect(toggle).toHaveAttribute('aria-controls', 'sidebar-search');
   await expect(page.locator('#sidebar-search')).toBeVisible();
 });
+
+test('pressing New chat does not create empty conversations', async ({ page }) => {
+  await signIn(page);
+  const count = () =>
+    page.evaluate(async () => {
+      const response = await fetch('/api/conversations', { credentials: 'include' });
+      const payload = (await response.json()) as { conversations: unknown[] };
+      return payload.conversations.length;
+    });
+
+  const before = await count();
+  await page.getByRole('button', { name: 'New chat' }).first().click();
+  await expect(page.getByText('Where should we begin?')).toBeVisible();
+  await page.getByRole('button', { name: 'New chat' }).first().click();
+  await expect(page.getByText('Where should we begin?')).toBeVisible();
+
+  expect(await count()).toBe(before);
+});

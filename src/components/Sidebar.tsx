@@ -303,7 +303,7 @@ export function SidebarContent({ collapsed, onNavigate, onToggleSidebar }: Sideb
   const auth = useAuth();
   const conversations = useConversations();
   const route = useHashRoute();
-  const { creating, startNew } = useNewConversation();
+  const { startNew } = useNewConversation();
   const toast = useToast();
   const isAdmin = auth.user?.role === 'admin';
   const initial = (auth.user?.username ?? '?').slice(0, 1).toUpperCase();
@@ -354,9 +354,9 @@ export function SidebarContent({ collapsed, onNavigate, onToggleSidebar }: Sideb
               <Pencil size={15} strokeWidth={1.9} aria-hidden="true" />
             </span>
           }
-          loading={creating}
           onClick={() => {
-            void startNew().then(() => onNavigate?.());
+            startNew();
+            onNavigate?.();
           }}
           aria-label="New chat"
           title="New chat"
