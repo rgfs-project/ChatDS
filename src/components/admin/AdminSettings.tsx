@@ -2,16 +2,20 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { AdminSettingsDto, ModelsResponseDto } from '@shared/api';
 import { LIMITS } from '@shared/api';
-import { RefreshCw } from 'lucide-react';
 import { api } from '../../api/endpoints';
 import { useResource } from '../../lib/useResource';
 import { useModels } from '../../state/models';
 import { useToast } from '../../state/toast';
 import { errorMessage } from '../../lib/errors';
 import { formatBytes } from '../../lib/format';
-import { AdminError, AdminLoading, AdminSection } from './AdminShared';
+import { AdminError, AdminLoading } from './AdminShared';
 import { Button } from '../ui/Button';
-import { SelectInput, TextInput } from '../ui/Input';
+import {
+  SettingsGroup,
+  SettingsInputRow,
+  SettingsPanelNote,
+  SettingsSelectRow,
+} from '../settings/SettingsList';
 
 interface FieldErrors {
   maxFileSize?: string;
@@ -120,138 +124,124 @@ export function AdminSettings() {
   }
 
   return (
-    <AdminSection
-      title="Settings"
-      description="Registration, the default model, and attachment limits for this server."
-    >
-      <form className="admin-settings-form" onSubmit={(event) => void onSubmit(event)}>
-        <fieldset className="admin-fieldset">
-          <legend>Registration</legend>
-          <SelectInput
-            label="Registration mode"
-            value={registrationMode}
-            hint="Open registration lets anyone create an account. Closed registration requires an administrator."
-            onChange={(event) =>
-              setRegistrationMode(event.target.value === 'open' ? 'open' : 'closed')
-            }
-          >
-            <option value="closed">Closed</option>
-            <option value="open">Open</option>
-          </SelectInput>
-        </fieldset>
+    <form onSubmit={(event) => void onSubmit(event)}>
+      <SettingsGroup title="Registration">
+        <SettingsSelectRow
+          label="Registration"
+          detail="Open registration lets anyone create an account."
+          value={registrationMode}
+          onChange={(value) => setRegistrationMode(value === 'open' ? 'open' : 'closed')}
+        >
+          <option value="closed">Closed</option>
+          <option value="open">Open</option>
+        </SettingsSelectRow>
+      </SettingsGroup>
 
-        <fieldset className="admin-fieldset">
-          <legend>Default model</legend>
-          {models.error ? (
-            <p className="admin-inline-note" role="status">
+      <SettingsGroup
+        title="Default model"
+        footer={
+          models.error ? (
+            <>
               {errorMessage(models.error)}{' '}
               <button type="button" className="text-button" onClick={models.reload}>
                 Retry
               </button>
-            </p>
+            </>
+          ) : undefined
+        }
+      >
+        <SettingsSelectRow
+          label="Provider"
+          value={defaultProviderId}
+          disabled={models.status === 'loading' && !models.data}
+          onChange={(value) => {
+            setDefaultProviderId(value);
+            if (value !== defaultProviderId) setDefaultModelId('');
+          }}
+        >
+          <option value="">None</option>
+          {defaultProviderId && !selectedProvider ? (
+            <option value={defaultProviderId}>{defaultProviderId} (unavailable)</option>
           ) : null}
-          <div className="admin-form-grid__two">
-            <SelectInput
-              label="Default provider"
-              value={defaultProviderId}
-              disabled={models.status === 'loading' && !models.data}
-              onChange={(event) => {
-                const value = event.target.value;
-                setDefaultProviderId(value);
-                if (value !== defaultProviderId) setDefaultModelId('');
-              }}
-            >
-              <option value="">None</option>
-              {defaultProviderId && !selectedProvider ? (
-                <option value={defaultProviderId}>{defaultProviderId} (unavailable)</option>
-              ) : null}
-              {providers.map((provider) => (
-                <option value={provider.id} key={provider.id}>
-                  {provider.name}
-                  {provider.status === 'unavailable' ? ' (unavailable)' : ''}
-                </option>
-              ))}
-            </SelectInput>
-            <SelectInput
-              label="Default model"
-              value={defaultModelId}
-              disabled={!defaultProviderId}
-              hint={!defaultProviderId ? 'Choose a provider first.' : undefined}
-              onChange={(event) => setDefaultModelId(event.target.value)}
-            >
-              <option value="">Server default</option>
-              {defaultModelId && !providerModels.some((model) => model.id === defaultModelId) ? (
-                <option value={defaultModelId}>{defaultModelId} (unavailable)</option>
-              ) : null}
-              {providerModels.map((model) => (
-                <option value={model.id} key={model.id}>
-                  {model.name}
-                </option>
-              ))}
-            </SelectInput>
-          </div>
-        </fieldset>
+          {providers.map((provider) => (
+            <option value={provider.id} key={provider.id}>
+              {provider.name}
+              {provider.status === 'unavailable' ? ' (unavailable)' : ''}
+            </option>
+          ))}
+        </SettingsSelectRow>
+        <SettingsSelectRow
+          label="Model"
+          detail={!defaultProviderId ? 'Choose a provider first.' : undefined}
+          value={defaultModelId}
+          disabled={!defaultProviderId}
+          onChange={setDefaultModelId}
+        >
+          <option value="">Server default</option>
+          {defaultModelId && !providerModels.some((model) => model.id === defaultModelId) ? (
+            <option value={defaultModelId}>{defaultModelId} (unavailable)</option>
+          ) : null}
+          {providerModels.map((model) => (
+            <option value={model.id} key={model.id}>
+              {model.name}
+            </option>
+          ))}
+        </SettingsSelectRow>
+      </SettingsGroup>
 
-        <fieldset className="admin-fieldset">
-          <legend>Attachments</legend>
-          <p className="admin-fieldset__hint">
-            Values are bytes. The per-message count is also capped by the conversation format.
-          </p>
-          <div className="admin-form-grid">
-            <TextInput
-              label="Maximum file size"
-              type="number"
-              min={1}
-              step={1}
-              value={maxFileSize}
-              error={errors.maxFileSize}
-              hint={`≈ ${formatBytes(Number(maxFileSize) || 0)}`}
-              onChange={(event) => setMaxFileSize(event.target.value)}
-            />
-            <TextInput
-              label="Maximum files per message"
-              type="number"
-              min={1}
-              max={LIMITS.maxAttachmentsPerMessage}
-              step={1}
-              value={maxPerMessage}
-              error={errors.maxPerMessage}
-              hint={`1–${LIMITS.maxAttachmentsPerMessage}`}
-              onChange={(event) => setMaxPerMessage(event.target.value)}
-            />
-            <TextInput
-              label="Maximum storage per user"
-              type="number"
-              min={1}
-              step={1}
-              value={maxTotalBytesPerUser}
-              error={errors.maxTotalBytesPerUser}
-              hint={`≈ ${formatBytes(Number(maxTotalBytesPerUser) || 0)}`}
-              onChange={(event) => setMaxTotalBytesPerUser(event.target.value)}
-            />
-            <TextInput
-              label="Maximum inlined text per attachment"
-              type="number"
-              min={0}
-              step={1}
-              value={maxInlinedTextBytes}
-              error={errors.maxInlinedTextBytes}
-              hint={`≈ ${formatBytes(Number(maxInlinedTextBytes) || 0)}`}
-              onChange={(event) => setMaxInlinedTextBytes(event.target.value)}
-            />
-          </div>
-        </fieldset>
+      <SettingsGroup
+        title="Attachments"
+        footer="Values are bytes. The per-message count is also capped by the conversation format."
+      >
+        <SettingsInputRow
+          label="Maximum file size"
+          type="number"
+          min={1}
+          step={1}
+          value={maxFileSize}
+          error={errors.maxFileSize}
+          detail={`≈ ${formatBytes(Number(maxFileSize) || 0)}`}
+          onChange={setMaxFileSize}
+        />
+        <SettingsInputRow
+          label="Maximum files per message"
+          type="number"
+          min={1}
+          max={LIMITS.maxAttachmentsPerMessage}
+          step={1}
+          value={maxPerMessage}
+          error={errors.maxPerMessage}
+          detail={`1–${LIMITS.maxAttachmentsPerMessage}`}
+          onChange={setMaxPerMessage}
+        />
+        <SettingsInputRow
+          label="Maximum storage per user"
+          type="number"
+          min={1}
+          step={1}
+          value={maxTotalBytesPerUser}
+          error={errors.maxTotalBytesPerUser}
+          detail={`≈ ${formatBytes(Number(maxTotalBytesPerUser) || 0)}`}
+          onChange={setMaxTotalBytesPerUser}
+        />
+        <SettingsInputRow
+          label="Maximum inlined text per attachment"
+          type="number"
+          min={0}
+          step={1}
+          value={maxInlinedTextBytes}
+          error={errors.maxInlinedTextBytes}
+          detail={`≈ ${formatBytes(Number(maxInlinedTextBytes) || 0)}`}
+          onChange={setMaxInlinedTextBytes}
+        />
+      </SettingsGroup>
 
-        {formError ? (
-          <p className="form-error" role="alert">
-            {formError}
-          </p>
-        ) : null}
+      {formError ? <SettingsPanelNote tone="error">{formError}</SettingsPanelNote> : null}
 
-        <div className="admin-settings-form__actions">
+      <SettingsGroup>
+        <div className="settings-row settings-row--end">
           <Button
             type="button"
-            leadingIcon={<RefreshCw size={15} strokeWidth={1.8} aria-hidden="true" />}
             onClick={() => {
               settings.reload();
               models.reload();
@@ -264,7 +254,7 @@ export function AdminSettings() {
             Save settings
           </Button>
         </div>
-      </form>
-    </AdminSection>
+      </SettingsGroup>
+    </form>
   );
 }

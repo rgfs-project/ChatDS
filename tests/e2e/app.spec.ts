@@ -100,7 +100,7 @@ test('reaches administration through settings only', async ({ page }) => {
   await openSettings(page);
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('link', { name: 'Users' }).click();
-  await expect(page.getByRole('heading', { name: 'Administration' })).toBeVisible();
+  await expect(dialog.getByRole('heading', { level: 2, name: 'Users' })).toBeVisible();
   await expect(page).toHaveURL(/#\/admin\/users$/);
   await dialog.getByRole('link', { name: 'Providers' }).click();
   await expect(dialog.getByText('Mock provider').first()).toBeVisible();
@@ -112,15 +112,16 @@ test('opens settings from the sidebar and survives a reload deep link', async ({
   await openSettings(page);
   const dialog = page.getByRole('dialog');
   await expect(page).toHaveURL(/#\/settings\/profile$/);
-  await expect(dialog.getByRole('heading', { name: 'Profile' })).toBeVisible();
+  await expect(dialog.getByRole('heading', { level: 2, name: 'Profile' })).toBeVisible();
 
   await dialog.getByRole('link', { name: 'Preferences' }).click();
   await expect(page).toHaveURL(/#\/settings\/preferences$/);
-  await expect(dialog.getByRole('radio', { name: 'Light' })).toBeVisible();
+  await expect(dialog.getByLabel('Theme')).toBeVisible();
+  await expect(dialog.getByLabel('Theme').locator('option')).toHaveCount(3);
 
   await page.reload();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.getByRole('radio', { name: 'Light' })).toBeVisible();
+  await expect(page.getByRole('dialog').getByLabel('Theme')).toBeVisible();
 
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();

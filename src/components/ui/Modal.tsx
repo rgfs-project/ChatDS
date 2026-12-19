@@ -1,7 +1,7 @@
 import { useId, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { ChevronLeft, X } from 'lucide-react';
 import { cx } from '../../lib/cn';
 import { useFocusTrap } from '../../lib/useFocusTrap';
 import { usePresence } from '../../lib/usePresence';
@@ -18,6 +18,8 @@ export interface ModalProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
   closeLabel?: string;
+  onBack?: () => void;
+  backLabel?: string;
 }
 
 export function Modal({
@@ -31,6 +33,8 @@ export function Modal({
   size = 'md',
   className,
   closeLabel = 'Close dialog',
+  onBack,
+  backLabel = 'Back',
 }: ModalProps) {
   const titleId = useId();
   const descriptionId = useId();
@@ -42,7 +46,12 @@ export function Modal({
 
   const header = (
     <div className="modal__header">
-      <div>
+      {onBack ? (
+        <IconButton label={backLabel} size="sm" className="modal__back" onClick={onBack}>
+          <ChevronLeft size={18} strokeWidth={1.8} aria-hidden="true" />
+        </IconButton>
+      ) : null}
+      <div className="modal__heading">
         <h2 className="modal__title" id={titleId}>
           {title}
         </h2>

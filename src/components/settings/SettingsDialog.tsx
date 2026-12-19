@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import { useAuth } from '../../state/auth';
 import { cx } from '../../lib/cn';
@@ -16,10 +16,10 @@ import { AdminUsers } from '../admin/AdminUsers';
 import { AccountPreferences } from './AccountPreferences';
 import { AccountProfile } from './AccountProfile';
 import { AccountSecurity } from './AccountSecurity';
-import { ACCOUNT_ITEMS, ADMIN_ITEMS, accountLabel } from './sections';
+import { SettingsPageContext } from './SettingsPageContext';
+import type { SettingsPage } from './SettingsPageContext';
+import { ACCOUNT_ITEMS, ADMIN_ITEMS, accountLabel, adminLabel } from './sections';
 import type { SectionMeta } from './sections';
-
-const ADMIN_LEAD = 'Manage accounts, providers, models, limits, and server maintenance.';
 
 export function SettingsDialog({
   route,
@@ -33,6 +33,7 @@ export function SettingsDialog({
   const auth = useAuth();
   const railRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
+  const [pages, setPages] = useState<SettingsPage[]>([]);
   const isAdmin = auth.user?.role === 'admin';
   const needle = query.trim().toLowerCase();
   const matches = (label: string) => label.toLowerCase().includes(needle);
@@ -47,9 +48,21 @@ export function SettingsDialog({
       : `${matchCount} ${matchCount === 1 ? 'section matches' : 'sections match'} “${query.trim()}”.`;
   const restricted = route.group === 'admin' && !isAdmin;
 
+  const push = useCallback((page: SettingsPage) => {
+    setPages((current) => [...current, page]);
+  }, []);
+  const pop = useCallback(() => {
+    setPages((current) => current.slice(0, -1));
+  }, []);
+  const pageControls = useMemo(() => ({ push, pop }), [push, pop]);
+
   useEffect(() => {
     if (!open) setQuery('');
   }, [open]);
+
+  useEffect(() => {
+    setPages([]);
+  }, [route.group, route.section, open]);
 
   useEffect(() => {
     const rail = railRef.current;
@@ -73,9 +86,7 @@ export function SettingsDialog({
         aria-current={active ? 'page' : undefined}
         data-autofocus={active ? true : undefined}
       >
-        <span className="settings-rail__tile" aria-hidden="true">
-          <Icon size={15} strokeWidth={1.9} />
-        </span>
+        <Icon className="settings-rail__icon" size={17} strokeWidth={1.7} aria-hidden="true" />
         <span>{item.label}</span>
       </a>
     );
@@ -116,7 +127,7 @@ export function SettingsDialog({
     </div>
   );
 
-  const body = () => {
+  const sectionBody = () => {
     if (restricted) {
       return (
         <div className="settings-note" role="alert">
@@ -142,19 +153,33 @@ export function SettingsDialog({
     return <AccountSecurity />;
   };
 
+  const page = pages.length > 0 ? pages[pages.length - 1] : null;
+  const sectionTitle =
+    route.group === 'admin' ? adminLabel(route.section) : accountLabel(route.section);
+  const title = page ? page.title : sectionTitle;
+
   return (
     <Modal
       open={open}
       onClose={onClose}
-      title={route.group === 'admin' ? 'Administration' : accountLabel(route.section)}
-      description={route.group === 'admin' ? ADMIN_LEAD : undefined}
+      title={title}
       rail={rail}
       size="xl"
       className="modal--settings"
       closeLabel="Close settings"
+      onBack={page ? pop : undefined}
+      backLabel="Back"
     >
-      <div className={cx('settings-panel', route.group === 'admin' && 'settings-panel--wide')}>
-        {body()}
+      <div
+        className={cx('settings-panel', route.group === 'admin' && 'settings-panel--wide')}
+        aria-label={title}
+      >
+        <SettingsPageContext.Provider value={pageControls}>
+          <div className="settings-panel__screen" hidden={page !== null}>
+            {sectionBody()}
+          </div>
+          {page ? <div className="settings-panel__screen">{page.content}</div> : null}
+        </SettingsPageContext.Provider>
       </div>
     </Modal>
   );

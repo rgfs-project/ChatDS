@@ -1,4 +1,3 @@
-import { useId } from 'react';
 import type { ReactNode } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import type { ApiError } from '../../api/client';
@@ -6,32 +5,8 @@ import { errorMessage } from '../../lib/errors';
 import { Button } from '../ui/Button';
 import { Skeleton, SkeletonLines } from '../ui/Skeleton';
 
-export function AdminSection({
-  title,
-  description,
-  actions,
-  children,
-}: {
-  title: string;
-  description?: ReactNode;
-  actions?: ReactNode;
-  children: ReactNode;
-}) {
-  const titleId = useId();
-  return (
-    <section className="admin-section" aria-labelledby={titleId}>
-      <div className="admin-section__header">
-        <div>
-          <h3 id={titleId} className="admin-section__title">
-            {title}
-          </h3>
-          {description ? <p className="admin-section__description">{description}</p> : null}
-        </div>
-        {actions ? <div className="admin-section__actions">{actions}</div> : null}
-      </div>
-      {children}
-    </section>
-  );
+export function AdminToolbar({ children }: { children: ReactNode }) {
+  return <div className="settings-toolbar">{children}</div>;
 }
 
 export function AdminLoading({ label = 'Loading…', rows = 3 }: { label?: string; rows?: number }) {

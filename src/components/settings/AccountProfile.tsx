@@ -1,8 +1,7 @@
-import { LogOut } from 'lucide-react';
 import { navigateToChat } from '../../lib/hashRoute';
 import { useAuth } from '../../state/auth';
 import { useToast } from '../../state/toast';
-import { SettingsCard } from './SettingsCard';
+import { SettingsActionRow, SettingsGroup, SettingsValueRow } from './SettingsList';
 
 export function AccountProfile() {
   const auth = useAuth();
@@ -13,37 +12,24 @@ export function AccountProfile() {
 
   return (
     <>
-      <SettingsCard title="Account details" description="How this account appears on this server.">
-        <dl className="settings-facts">
-          <div className="settings-facts__row">
-            <dt>Username</dt>
-            <dd>{user.username}</dd>
-          </div>
-          <div className="settings-facts__row">
-            <dt>Role</dt>
-            <dd>{user.role === 'admin' ? 'Administrator' : 'Member'}</dd>
-          </div>
-        </dl>
-      </SettingsCard>
+      <SettingsGroup title="Account">
+        <SettingsValueRow label="Username" value={user.username} />
+        <SettingsValueRow label="Role" value={user.role === 'admin' ? 'Administrator' : 'Member'} />
+      </SettingsGroup>
 
-      <SettingsCard
-        title="Session"
-        description="This browser stays signed in until you sign out or the session expires."
-      >
-        <button
-          type="button"
-          className="settings-group__row settings-group__row--danger"
+      <SettingsGroup title="Session">
+        <SettingsActionRow
+          label="Sign out"
+          centered
+          danger
           onClick={() => {
             void auth.logout().then(() => {
               navigateToChat();
               toast.notify({ message: 'Signed out.' });
             });
           }}
-        >
-          <LogOut size={16} strokeWidth={1.8} aria-hidden="true" />
-          <span>Sign out</span>
-        </button>
-      </SettingsCard>
+        />
+      </SettingsGroup>
     </>
   );
 }

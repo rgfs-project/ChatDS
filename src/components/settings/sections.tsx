@@ -1,13 +1,10 @@
 import {
   KeyRound,
   ListChecks,
-  Monitor,
-  Moon,
   ScrollText,
   Server,
   Settings,
   SlidersHorizontal,
-  Sun,
   User,
   Users,
   Wrench,
@@ -35,17 +32,16 @@ export const ADMIN_ITEMS: Array<SectionMeta<AdminTab>> = [
   { id: 'audit', label: 'Audit log', icon: ScrollText },
 ];
 
-export const THEME_ITEMS = [
-  { id: 'light', label: 'Light', icon: Sun },
-  { id: 'dark', label: 'Dark', icon: Moon },
-  { id: 'system', label: 'System', icon: Monitor },
-] as const;
-
 export function accountLabel(section: AccountSection): string {
   const match = ACCOUNT_ITEMS.find((item) => item.id === section);
   return match ? match.label : 'Settings';
 }
 
+export function adminLabel(section: AdminTab): string {
+  const match = ADMIN_ITEMS.find((item) => item.id === section);
+  return match ? match.label : 'Administration';
+}
+
 export function settingsTitle(route: SettingsRoute): string {
-  return route.group === 'admin' ? 'Administration' : accountLabel(route.section);
+  return route.group === 'admin' ? adminLabel(route.section) : accountLabel(route.section);
 }
