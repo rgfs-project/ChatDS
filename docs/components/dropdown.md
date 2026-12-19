@@ -40,7 +40,6 @@ its trigger.
 | `triggerClassName` | `string` | – | Extra trigger classes. |
 | `panelClassName` | `string` | – | Extra panel classes. |
 | `panelWidth` | `number` | `380` | Preferred panel width, clamped to the viewport. |
-| `header` | `ReactNode` | – | Pinned block above the items, outside the scroller. |
 | `triggerRef` | `RefObject<HTMLButtonElement \| null>` | – | Lets the owner move focus back to the trigger later. |
 | `disabled` | `boolean` | `false` | Disables the trigger. |
 

@@ -27,7 +27,6 @@ export interface MenuProps {
   panelClassName?: string;
   panelWidth?: number;
   disabled?: boolean;
-  header?: ReactNode;
   triggerRef?: RefObject<HTMLButtonElement | null>;
 }
 
@@ -62,7 +61,6 @@ export function Menu({
   panelClassName,
   panelWidth = 380,
   disabled = false,
-  header,
   triggerRef: externalTriggerRef,
 }: MenuProps) {
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -246,7 +244,6 @@ export function Menu({
       }
       onKeyDown={onPanelKeyDown}
     >
-      {header ? <div className="menu-panel__header">{header}</div> : null}
       <div className="menu-panel__scroll">
         {groups.length === 0 ? <p className="menu-empty">No options</p> : null}
         {groups.map((group, groupIndex) => {

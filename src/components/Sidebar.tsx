@@ -291,13 +291,11 @@ export function SidebarContent({ collapsed, onToggleSidebar }: SidebarContentPro
   const conversations = useConversations();
   const { startNew } = useNewConversation();
   const toast = useToast();
-  const isAdmin = auth.user?.role === 'admin';
   const initial = (auth.user?.username ?? '?').slice(0, 1).toUpperCase();
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const accountTriggerRef = useRef<HTMLButtonElement>(null);
   const username = auth.user?.username ?? 'Signed in';
-  const roleLabel = isAdmin ? 'Administrator' : 'Member';
 
   const closeSearch = () => {
     setSearchOpen(false);
@@ -400,17 +398,6 @@ export function SidebarContent({ collapsed, onToggleSidebar }: SidebarContentPro
           panelWidth={268}
           triggerClassName="sidebar__account"
           triggerRef={accountTriggerRef}
-          header={
-            <span className="account-summary">
-              <span className="avatar avatar--lg" aria-hidden="true">
-                {initial}
-              </span>
-              <span className="account-summary__text">
-                <span className="account-summary__name">{username}</span>
-                <span className="account-summary__role">{roleLabel}</span>
-              </span>
-            </span>
-          }
           items={[
             {
               id: 'settings',
@@ -444,7 +431,6 @@ export function SidebarContent({ collapsed, onToggleSidebar }: SidebarContentPro
               {!collapsed ? (
                 <span className="account-summary__text">
                   <span className="account-summary__name">{username}</span>
-                  <span className="account-summary__role">{roleLabel}</span>
                 </span>
               ) : null}
             </>

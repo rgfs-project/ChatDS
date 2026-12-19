@@ -76,14 +76,14 @@ there is no drawer and no phone layout.
 Below a divider that spans the full sidebar width sits one control: the account
 chip. It is a `Menu` trigger, not a set of rows.
 
-- **Chip** – 30px avatar with the username initial, the username, and the role
-  caption, and nothing else: no chevron, no border, no container. `aria-haspopup="menu"`,
+- **Chip** – 30px avatar with the username initial, the username, and nothing
+  else: no role caption, no chevron, no border, no container. `aria-haspopup="menu"`,
   `aria-expanded` and `aria-controls` carry the affordance for assistive tech.
   Hover and open states use `--surface-2`.
 - **Popover** – anchored above the chip, 268px wide, pinned by its bottom edge
-  so it never drifts from the chip. It opens with a header (34px avatar, name,
-  role) followed by two groups: **Settings**, then a separated **Sign out** in
-  the danger colour.
+  so it never drifts from the chip. It holds two groups — **Settings**, then a
+  separated **Sign out** in the danger colour — and does not repeat the account
+  identity the chip already shows.
 - **Settings** opens `#/settings/profile`. Administration is not a sidebar
   destination: it is a rail group inside that dialog, rendered only for users
   whose role is `admin`.
