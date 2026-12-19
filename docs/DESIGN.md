@@ -249,6 +249,15 @@ Design decisions driven by performance:
 | Minimal animations | Less JS, less CPU, faster feel |
 | Off-the-shelf components | Battle-tested, accessible, small |
 
+**Known gap — typing while a conversation loads.** Restoring a stored
+conversation disables the composer until its history arrives, because the
+loading branch renders a separate composer instance and the field would be
+swapped out from under anything typed. The reference answer is the opposite: the
+input accepts text the moment it paints and only sending waits. Closing the gap
+means keeping one composer across the load and carrying the draft through the
+instance switch, which is a change to the composer's lifecycle rather than a
+flag flip, so it is written down here instead of being half-done.
+
 ---
 
 ## 11. Locked Design Decisions
