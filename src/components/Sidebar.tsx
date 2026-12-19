@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { ConversationSummaryDto } from '@shared/api';
 import { LIMITS } from '@shared/api';
@@ -28,13 +28,14 @@ import { Button, IconButton } from './ui/Button';
 import { Menu } from './ui/Menu';
 import { Modal } from './ui/Modal';
 import { Skeleton } from './ui/Skeleton';
+import { SearchPalette } from './SearchPalette';
 
 export interface SidebarContentProps {
   collapsed: boolean;
   onToggleSidebar?: () => void;
 }
 
-function ConversationList({ collapsed, query }: { collapsed: boolean; query: string }) {
+function ConversationList({ collapsed }: { collapsed: boolean }) {
   const conversations = useConversations();
   const chat = useChat();
   const toast = useToast();
@@ -47,13 +48,6 @@ function ConversationList({ collapsed, query }: { collapsed: boolean; query: str
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   if (collapsed) return null;
-
-  const needle = query.trim().toLowerCase();
-  const visible = needle
-    ? conversations.items.filter((conversation) =>
-        (conversation.title || 'New conversation').toLowerCase().includes(needle),
-      )
-    : conversations.items;
 
   if (conversations.items.length === 0) {
     if (conversations.status === 'loading') {
@@ -76,14 +70,6 @@ function ConversationList({ collapsed, query }: { collapsed: boolean; query: str
       );
     }
     return null;
-  }
-
-  if (visible.length === 0) {
-    return (
-      <div className="conversation-list conversation-list--empty">
-        <p className="sidebar__empty">No chats match “{query.trim()}”.</p>
-      </div>
-    );
   }
 
   const startRename = (conversation: ConversationSummaryDto) => {
@@ -145,7 +131,7 @@ function ConversationList({ collapsed, query }: { collapsed: boolean; query: str
   return (
     <>
       <ul className="conversation-list" aria-label="Conversations">
-        {visible.map((conversation) => {
+        {conversations.items.map((conversation) => {
           const active = chat.conversationId === conversation.id;
           const editing = editingId === conversation.id;
           const label = conversation.title || 'New conversation';
@@ -293,14 +279,19 @@ export function SidebarContent({ collapsed, onToggleSidebar }: SidebarContentPro
   const toast = useToast();
   const initial = (auth.user?.username ?? '?').slice(0, 1).toUpperCase();
   const [searchOpen, setSearchOpen] = useState(false);
-  const [query, setQuery] = useState('');
   const accountTriggerRef = useRef<HTMLButtonElement>(null);
   const username = auth.user?.username ?? 'Signed in';
 
-  const closeSearch = () => {
-    setSearchOpen(false);
-    setQuery('');
-  };
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey)) return;
+      if (event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      setSearchOpen(true);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   return (
     <div className={cx('sidebar__inner', collapsed && 'sidebar__inner--collapsed')}>
@@ -351,45 +342,21 @@ export function SidebarContent({ collapsed, onToggleSidebar }: SidebarContentPro
               label="Search chats"
               size="sm"
               className="sidebar__section-search"
+              aria-haspopup="dialog"
               aria-expanded={searchOpen}
-              aria-controls={searchOpen ? 'sidebar-search' : undefined}
-              onClick={() => {
-                if (searchOpen) {
-                  closeSearch();
-                } else {
-                  setSearchOpen(true);
-                }
-              }}
+              onClick={() => setSearchOpen(true)}
             >
               <Search size={16} strokeWidth={1.8} aria-hidden="true" />
             </IconButton>
           </div>
         ) : null}
 
-        {searchOpen && !collapsed ? (
-          <div className="sidebar__search" id="sidebar-search">
-            <Search size={15} strokeWidth={1.8} aria-hidden="true" />
-            <input
-              autoFocus
-              className="sidebar__search-input"
-              value={query}
-              placeholder="Search chats"
-              aria-label="Search conversations"
-              onChange={(event) => setQuery(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Escape') closeSearch();
-              }}
-            />
-            <IconButton label="Close search" size="sm" onClick={closeSearch}>
-              <X size={14} strokeWidth={2} aria-hidden="true" />
-            </IconButton>
-          </div>
-        ) : null}
-
         <ErrorBoundary level="sidebar" onRetry={() => void conversations.load()}>
-          <ConversationList collapsed={collapsed} query={query} />
+          <ConversationList collapsed={collapsed} />
         </ErrorBoundary>
       </div>
+
+      <SearchPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
 
       <div className="sidebar__dock">
         <Menu

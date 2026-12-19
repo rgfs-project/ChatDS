@@ -14,7 +14,7 @@ there is no drawer and no phone layout.
 
 | Prop | Type | Notes |
 | --- | --- | --- |
-| `collapsed` | `boolean` | Rail mode. Hides labels, the search toggle and the conversation list. |
+| `collapsed` | `boolean` | Rail mode. Hides labels, the search button and the conversation list. |
 | `onToggleSidebar` | `() => void` | Renders the brand row with the collapse control; also passed down so the toggle works in both states. |
 
 `SidebarContent` is the same content without the `<aside>` wrapper.
@@ -29,8 +29,10 @@ there is no drawer and no phone layout.
   wordmark is the brand.
 - `New chat` row: bare 18px pencil at stroke 1.8, no icon container, 48px
   min-height, label at `--text-md`.
-- `Chats` heading with the search toggle, then conversation rows. The heading
+- `Chats` heading with the search button, then conversation rows. The heading
   and search render only when the list has at least one conversation.
+- The search button opens the command palette (see `SearchPalette`); `Cmd`/`Ctrl`
+  + `K` opens it from anywhere in the app.
 - Conversation rows are 38px minimum, title in `--text-md`, relative time in
   `--text-2xs`.
 

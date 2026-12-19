@@ -665,36 +665,6 @@ h3:focus,
   font-weight: 400;
 }
 
-/* Search ------------------------------------------------------------------- */
-
-.sidebar__search {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  margin: 6px 0 2px;
-  padding: 0 4px 0 8px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  background: var(--bg);
-  color: var(--text-tertiary);
-}
-
-.sidebar__search-input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  background: transparent;
-  color: var(--text-primary);
-  font-size: var(--text-sm);
-  outline: none;
-}
-
-.sidebar__search-input::placeholder {
-  color: var(--text-tertiary);
-}
-
 /* Chats -------------------------------------------------------------------- */
 
 .sidebar__section {

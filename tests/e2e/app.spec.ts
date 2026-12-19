@@ -141,16 +141,35 @@ test('has no horizontal page scroll with a wide code block', async ({ page }) =>
   expect(overflow).toBeLessThanOrEqual(1);
 });
 
-test('filters chats from the sidebar search', async ({ page }) => {
+test('searches chats from the command palette', async ({ page }) => {
   await signIn(page);
+  await newConversation(page);
+  await page.getByLabel('Message', { exact: true }).fill('Palette probe.');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(transcript(page).getByText(REPLY)).toBeVisible({ timeout: 30_000 });
+
   await page.getByRole('button', { name: 'Search chats' }).click();
-  const search = page.getByLabel('Search conversations');
-  await search.fill('Reload in the middle');
-  await expect(page.getByRole('list', { name: 'Conversations' })).toContainText(
-    'Reload in the middle please.',
-  );
-  await search.fill('no-such-chat-xyz');
-  await expect(page.getByText('No chats match')).toBeVisible();
+  const palette = page.getByRole('dialog', { name: 'Search chats' });
+  await expect(palette).toBeVisible();
+
+  const field = palette.getByRole('combobox', { name: 'Search chats' });
+  await expect(field).toBeFocused();
+  await field.fill('Palette probe');
+  await expect(palette.getByRole('option', { name: /Palette probe/ })).toBeVisible();
+
+  await page.keyboard.press('Enter');
+  await expect(palette).toBeHidden();
+  await expect(transcript(page).getByText('Palette probe.')).toBeVisible();
+
+  await page.keyboard.press('Control+k');
+  await expect(palette).toBeVisible();
+  await palette.getByRole('combobox', { name: 'Search chats' }).fill('no-such-chat-xyz');
+  await expect(
+    palette.getByRole('listbox', { name: 'Results' }).getByText('No chats match'),
+  ).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(palette).toBeHidden();
 });
 
 test('settings dialog returns focus to its trigger and announces filter results', async ({
@@ -204,18 +223,34 @@ test('signing out of settings leaves the chat URL for the next sign-in', async (
   await expect(page.getByText('Where should we begin?')).toBeVisible();
 });
 
-test('the chat search toggle only references its field while open', async ({ page }) => {
+test('the search button and the keyboard shortcut open the palette and restore focus', async ({
+  page,
+}) => {
   await signIn(page);
   await newConversation(page);
-  await page.getByLabel('Message', { exact: true }).fill('Search toggle probe.');
+  await page.getByLabel('Message', { exact: true }).fill('Search trigger probe.');
   await page.getByRole('button', { name: 'Send message' }).click();
   await expect(transcript(page).getByText(REPLY)).toBeVisible({ timeout: 30_000 });
 
-  const toggle = page.locator('#app-sidebar').getByRole('button', { name: 'Search chats' });
-  await expect(toggle).not.toHaveAttribute('aria-controls');
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-controls', 'sidebar-search');
-  await expect(page.locator('#sidebar-search')).toBeVisible();
+  const trigger = page.locator('#app-sidebar').getByRole('button', { name: 'Search chats' });
+  const palette = page.getByRole('dialog', { name: 'Search chats' });
+
+  await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+  await trigger.click();
+  await expect(palette).toBeVisible();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(palette.getByRole('combobox')).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(palette).toBeHidden();
+  await expect(trigger).toBeFocused();
+
+  await page.keyboard.press('Control+k');
+  await expect(palette).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(palette).toBeHidden();
 });
 
 test('pressing New chat does not create empty conversations', async ({ page }) => {
