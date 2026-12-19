@@ -2,8 +2,8 @@
 
 `src/components/ui/Menu.tsx`
 
-Portal-rendered popover menu for the theme switcher, account menu, model
-selector, and other grouped choices. The same component becomes a modal bottom
+Portal-rendered popover menu for the model selector and other grouped
+choices. The same component becomes a modal bottom
 sheet below 768px.
 
 ## API

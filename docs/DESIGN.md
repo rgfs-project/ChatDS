@@ -300,17 +300,25 @@ geometry on a warm off-white.
 | Element | Implemented choice |
 |---|---|
 | Surfaces | Near-black canvas, graphite sidebar behind a 1px hairline; surfaces lift a few percent of lightness |
-| Sidebar | Brand row with the orange mark, icon rows (New chat, Search, Administration), chat list, Settings & more docked at the bottom; collapses to a 60px icon rail |
+| Sidebar | Brand row with the orange mark, icon rows (New chat, Search, Administration) at 40px, a chat list at 38px, then the docked identity chip with Settings and Sign out; collapses to a 60px icon rail |
 | Accent | One orange, only for the brand mark and the focus ring; primary actions are inverted monochrome |
 | Composer | Rounded panel on the raised surface, hairline border, plus / model / circular send that fills the text colour when active |
 | Messages | Right-aligned neutral user bubble, assistant text directly on the canvas across a 68ch measure |
 | Welcome | Centered heading, subtitle, composer and two starter chips, with the self-hosted footnote below |
 | Mobile | Slim header that trades the brand for the current conversation title; the composer and chips are shared with desktop |
+| Settings | One dialog, not a page: a rail of account sections (Profile, Preferences, Security) and administration tabs, with the content in hairline cards. `#/settings/<section>` and `#/admin/<tab>` are both first-class links, so a reload reopens the same pane |
 | Elevation | Layout is flat; only true overlays (menus, modals, toasts) carry shadow |
 | Accessibility | Every surface/text pair meets WCAG AA (4.5:1); focus ring, 44px touch targets and reduced-motion fallbacks preserved |
 
-Backdrops, `background-clip`, and `color-mix` are the only modern CSS features relied
-on; both degrade to a flat surface rather than broken layout.
+Settings and administration share the same surface: the dialog keeps the
+conversation mounted behind it, so opening a section never costs the reader their
+place in a transcript. The account menu that used to sit at the bottom of the
+sidebar is gone; its theme choice became the Preferences pane and its password
+form became Security, both of which now have a URL.
+
+Backdrops, `background-clip`, `color-mix`, and `:has()` are the only modern CSS
+features relied on; the first two degrade to a flat surface rather than broken
+layout, and `:has()` only adds the segmented-control focus ring.
 
 ## References
 

@@ -90,10 +90,35 @@ test('attaches a text file, sends it, and shows it after a reload', async ({ pag
 test('opens the admin section for an admin', async ({ page }) => {
   await signIn(page);
   await page.getByRole('link', { name: 'Administration' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Administration' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Users' })).toBeVisible();
   await page.getByRole('link', { name: 'Providers' }).click();
-  await expect(page.getByText('Mock provider').first()).toBeVisible();
+  await expect(dialog.getByText('Mock provider').first()).toBeVisible();
+  await expect(page).toHaveURL(/#\/admin\/providers$/);
+});
+
+test('opens settings from the sidebar and survives a reload deep link', async ({ page }) => {
+  await signIn(page);
+  await page.getByRole('link', { name: 'Settings', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(page).toHaveURL(/#\/settings\/profile$/);
+  await expect(dialog.getByRole('heading', { name: 'Profile' })).toBeVisible();
+
+  await dialog.getByRole('link', { name: 'Preferences' }).click();
+  await expect(page).toHaveURL(/#\/settings\/preferences$/);
+  await expect(dialog.getByRole('radio', { name: 'Light' })).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Light' })).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page).toHaveURL(/#\/$/);
+  await expect(page.getByText('Where should we begin?')).toBeVisible();
 });
 
 test('mobile drawer opens, traps focus, and closes with Escape', async ({ page }) => {

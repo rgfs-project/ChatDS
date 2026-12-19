@@ -5,11 +5,7 @@ import { LIMITS } from '@shared/api';
 import {
   AlertTriangle,
   Check,
-  ChevronRight,
-  KeyRound,
   LogOut,
-  Monitor,
-  Moon,
   PanelLeft,
   PanelLeftClose,
   Pencil,
@@ -17,7 +13,6 @@ import {
   Search,
   Settings,
   Shield,
-  Sun,
   Trash2,
   X,
 } from 'lucide-react';
@@ -26,107 +21,19 @@ import { useChat } from '../state/chat';
 import { useConversations } from '../state/conversations';
 import { useToast } from '../state/toast';
 import { useNewConversation } from '../state/useNewConversation';
-import { useTheme } from '../state/theme';
 import { cx } from '../lib/cn';
 import { errorMessage } from '../lib/errors';
 
-import { navigateToChat, useHashRoute } from '../lib/hashRoute';
+import { accountSectionHref, adminTabHref, navigateToChat, useHashRoute } from '../lib/hashRoute';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Button, IconButton } from './ui/Button';
-import { Menu } from './ui/Menu';
-import type { MenuItem } from './ui/Menu';
 import { Modal } from './ui/Modal';
 import { Skeleton } from './ui/Skeleton';
 
 export interface SidebarContentProps {
   collapsed: boolean;
   onNavigate?: () => void;
-  onChangePassword: () => void;
   onToggleSidebar?: () => void;
-}
-
-function UserMenu({
-  onChangePassword,
-  collapsed,
-}: {
-  onChangePassword: () => void;
-  collapsed: boolean;
-}) {
-  const auth = useAuth();
-  const toast = useToast();
-  const theme = useTheme();
-  if (!auth.user) return null;
-
-  const items: MenuItem[] = [
-    {
-      id: 'theme-light',
-      label: 'Light',
-      group: 'Theme',
-      icon: <Sun size={15} strokeWidth={1.8} />,
-      checked: theme.preference === 'light',
-      onSelect: () => theme.setPreference('light'),
-    },
-    {
-      id: 'theme-dark',
-      label: 'Dark',
-      group: 'Theme',
-      icon: <Moon size={15} strokeWidth={1.8} />,
-      checked: theme.preference === 'dark',
-      onSelect: () => theme.setPreference('dark'),
-    },
-    {
-      id: 'theme-system',
-      label: 'System',
-      group: 'Theme',
-      icon: <Monitor size={15} strokeWidth={1.8} />,
-      checked: theme.preference === 'system',
-      onSelect: () => theme.setPreference('system'),
-    },
-    {
-      id: 'change-password',
-      label: 'Change password',
-      group: 'Account',
-      icon: <KeyRound size={15} strokeWidth={1.8} />,
-      onSelect: () => {
-        onChangePassword();
-      },
-    },
-    {
-      id: 'logout',
-      label: 'Log out',
-      group: 'Account',
-      icon: <LogOut size={15} strokeWidth={1.8} />,
-      danger: true,
-      onSelect: () => {
-        void auth.logout().then(() => toast.notify({ message: 'Signed out.' }));
-      },
-    },
-  ];
-
-  return (
-    <Menu
-      label={`Settings and account for ${auth.user.username}`}
-      sheetTitle="Settings"
-      align="end"
-      panelWidth={260}
-      triggerClassName="sidebar__action sidebar__settings"
-      items={items}
-      trigger={
-        <>
-          <Settings size={18} strokeWidth={1.8} aria-hidden="true" />
-          {!collapsed ? <span className="sidebar__label">Settings &amp; more</span> : null}
-          {!collapsed ? (
-            <ChevronRight
-              className="sidebar__settings-chevron"
-              size={15}
-              strokeWidth={1.8}
-              aria-hidden="true"
-            />
-          ) : null}
-        </>
-      }
-    />
-  );
 }
 
 function ConversationList({
@@ -382,17 +289,14 @@ function ConversationList({
   );
 }
 
-export function SidebarContent({
-  collapsed,
-  onNavigate,
-  onChangePassword,
-  onToggleSidebar,
-}: SidebarContentProps) {
+export function SidebarContent({ collapsed, onNavigate, onToggleSidebar }: SidebarContentProps) {
   const auth = useAuth();
   const conversations = useConversations();
   const route = useHashRoute();
   const { creating, startNew } = useNewConversation();
+  const toast = useToast();
   const isAdmin = auth.user?.role === 'admin';
+  const initial = (auth.user?.username ?? '?').slice(0, 1).toUpperCase();
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
 
@@ -468,9 +372,12 @@ export function SidebarContent({
 
         {isAdmin ? (
           <a
-            href="#/admin/users"
-            className={cx('sidebar__action', route.name === 'admin' && 'is-active')}
-            aria-current={route.name === 'admin' ? 'page' : undefined}
+            href={adminTabHref('users')}
+            className={cx(
+              'sidebar__action',
+              route.name === 'settings' && route.group === 'admin' && 'is-active',
+            )}
+            aria-current={route.name === 'settings' && route.group === 'admin' ? 'page' : undefined}
             onClick={() => onNavigate?.()}
             title="Administration"
           >
@@ -512,18 +419,50 @@ export function SidebarContent({
       </div>
 
       <div className="sidebar__dock">
-        <UserMenu collapsed={collapsed} onChangePassword={onChangePassword} />
+        <div className="sidebar__identity">
+          <span className="avatar" aria-hidden="true">
+            {initial}
+          </span>
+          {!collapsed ? (
+            <span className="sidebar__identity-text">
+              <span className="sidebar__identity-name">{auth.user?.username ?? 'Signed in'}</span>
+              <span className="sidebar__identity-role">{isAdmin ? 'Administrator' : 'Member'}</span>
+            </span>
+          ) : null}
+        </div>
+
+        <a
+          href={accountSectionHref('profile')}
+          className={cx(
+            'sidebar__action',
+            route.name === 'settings' && route.group === 'account' && 'is-active',
+          )}
+          aria-current={route.name === 'settings' && route.group === 'account' ? 'page' : undefined}
+          onClick={() => onNavigate?.()}
+          title="Settings"
+        >
+          <Settings size={18} strokeWidth={1.8} aria-hidden="true" />
+          {!collapsed ? <span className="sidebar__label">Settings</span> : null}
+        </a>
+
+        <button
+          type="button"
+          className="sidebar__action sidebar__action--signout"
+          title="Sign out"
+          onClick={() => {
+            onNavigate?.();
+            void auth.logout().then(() => toast.notify({ message: 'Signed out.' }));
+          }}
+        >
+          <LogOut size={18} strokeWidth={1.8} aria-hidden="true" />
+          {!collapsed ? <span className="sidebar__label">Sign out</span> : null}
+        </button>
       </div>
     </div>
   );
 }
 
-export function Sidebar({
-  collapsed,
-  onNavigate,
-  onChangePassword,
-  onToggleSidebar,
-}: SidebarContentProps) {
+export function Sidebar({ collapsed, onNavigate, onToggleSidebar }: SidebarContentProps) {
   return (
     <aside
       id="app-sidebar"
@@ -533,7 +472,6 @@ export function Sidebar({
       <SidebarContent
         collapsed={collapsed}
         onNavigate={onNavigate}
-        onChangePassword={onChangePassword}
         onToggleSidebar={onToggleSidebar}
       />
     </aside>

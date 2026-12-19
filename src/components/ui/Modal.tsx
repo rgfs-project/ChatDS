@@ -14,7 +14,8 @@ export interface ModalProps {
   description?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
-  size?: 'sm' | 'md' | 'lg';
+  rail?: ReactNode;
+  size?: 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
   closeLabel?: string;
 }
@@ -26,6 +27,7 @@ export function Modal({
   description,
   children,
   footer,
+  rail,
   size = 'md',
   className,
   closeLabel = 'Close dialog',
@@ -38,6 +40,24 @@ export function Modal({
 
   if (!mounted || typeof document === 'undefined') return null;
 
+  const header = (
+    <div className="modal__header">
+      <div>
+        <h2 className="modal__title" id={titleId}>
+          {title}
+        </h2>
+        {description ? (
+          <p className="modal__description" id={descriptionId}>
+            {description}
+          </p>
+        ) : null}
+      </div>
+      <IconButton label={closeLabel} size="sm" className="modal__close" onClick={onClose}>
+        <X size={18} strokeWidth={1.8} aria-hidden="true" />
+      </IconButton>
+    </div>
+  );
+
   return createPortal(
     <div
       className={cx('modal-backdrop', closing && 'is-closing')}
@@ -47,7 +67,13 @@ export function Modal({
     >
       <div
         ref={panelRef}
-        className={cx('modal', `modal--${size}`, closing && 'is-closing', className)}
+        className={cx(
+          'modal',
+          `modal--${size}`,
+          rail ? 'modal--with-rail' : null,
+          closing && 'is-closing',
+          className,
+        )}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -56,23 +82,12 @@ export function Modal({
         inert={!open ? true : undefined}
         tabIndex={-1}
       >
-        <div className="modal__header">
-          <div>
-            <h2 className="modal__title" id={titleId}>
-              {title}
-            </h2>
-            {description ? (
-              <p className="modal__description" id={descriptionId}>
-                {description}
-              </p>
-            ) : null}
-          </div>
-          <IconButton label={closeLabel} size="sm" className="modal__close" onClick={onClose}>
-            <X size={18} strokeWidth={1.8} aria-hidden="true" />
-          </IconButton>
+        {rail ? <div className="modal__rail">{rail}</div> : null}
+        <div className="modal__main">
+          {header}
+          <div className="modal__body">{children}</div>
+          {footer ? <div className="modal__footer">{footer}</div> : null}
         </div>
-        <div className="modal__body">{children}</div>
-        {footer ? <div className="modal__footer">{footer}</div> : null}
       </div>
     </div>,
     document.body,

@@ -3,9 +3,9 @@ import { useChat } from '../state/chat';
 import { useConversations } from '../state/conversations';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { cx } from '../lib/cn';
-import { useHashRoute } from '../lib/hashRoute';
-import { AdminPage } from './admin/AdminPage';
-import { ChangePasswordDialog } from './ChangePasswordDialog';
+import { navigateToChat, useHashRoute } from '../lib/hashRoute';
+import { SettingsDialog } from './settings/SettingsDialog';
+import { settingsTitle } from './settings/sections';
 import { ChatView } from './ChatView';
 import { Header } from './Header';
 import { LiveRegion } from './LiveRegion';
@@ -30,15 +30,14 @@ export function AppShell() {
   const isMobile = useMediaQuery('(max-width: 767.98px)');
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [passwordOpen, setPasswordOpen] = useState(false);
   const restoredConversation = useRef(false);
   const hadConversation = useRef(false);
 
-  const routeKey = route.name === 'admin' ? `admin:${route.tab}` : 'chat';
+  const routeKey = route.name === 'settings' ? `settings:${route.group}:${route.section}` : 'chat';
   const summary = chat.conversationId ? conversations.get(chat.conversationId) : null;
   const title =
-    route.name === 'admin'
-      ? 'Administration'
+    route.name === 'settings'
+      ? settingsTitle(route)
       : (summary?.title ?? chat.conversation?.title ?? 'ChatDS');
 
   useEffect(() => {
@@ -58,9 +57,10 @@ export function AppShell() {
   }, [routeKey]);
 
   useEffect(() => {
+    if (route.name !== 'chat') return;
     const heading = document.getElementById('main-heading');
     heading?.focus();
-  }, [routeKey]);
+  }, [routeKey, route.name]);
 
   useEffect(() => {
     document.title = title === 'ChatDS' ? 'ChatDS' : `${title} · ChatDS`;
@@ -115,11 +115,6 @@ export function AppShell() {
     });
   };
 
-  const openChangePassword = () => {
-    setDrawerOpen(false);
-    setPasswordOpen(true);
-  };
-
   return (
     <div className={cx('app-shell', collapsed && !isMobile && 'app-shell--collapsed')}>
       <a className="skip-link" href="#main">
@@ -133,15 +128,9 @@ export function AppShell() {
         onToggleSidebar={toggleSidebar}
       />
       <div className="app-body">
-        {!isMobile ? (
-          <Sidebar
-            collapsed={collapsed}
-            onChangePassword={openChangePassword}
-            onToggleSidebar={toggleSidebar}
-          />
-        ) : null}
+        {!isMobile ? <Sidebar collapsed={collapsed} onToggleSidebar={toggleSidebar} /> : null}
         <main id="main" className="app-main" tabIndex={-1}>
-          {route.name === 'admin' ? <AdminPage route={route} /> : <ChatView />}
+          <ChatView />
         </main>
       </div>
 
@@ -151,15 +140,12 @@ export function AppShell() {
         label="Navigation"
         id="mobile-navigation"
       >
-        <SidebarContent
-          collapsed={false}
-          onNavigate={() => setDrawerOpen(false)}
-          onChangePassword={openChangePassword}
-        />
+        <SidebarContent collapsed={false} onNavigate={() => setDrawerOpen(false)} />
       </Drawer>
 
+      {route.name === 'settings' ? <SettingsDialog route={route} onClose={navigateToChat} /> : null}
+
       <LiveRegion message={chat.announcement} messageId={chat.announcementId} />
-      <ChangePasswordDialog open={passwordOpen} onClose={() => setPasswordOpen(false)} />
     </div>
   );
 }

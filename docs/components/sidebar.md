@@ -8,18 +8,14 @@ and never participates in document scrolling.
 ## API
 
 ```tsx
-<Sidebar
-  collapsed={sidebarCollapsed}
-  onNavigate={closeMobileDrawer}
-  onChangePassword={() => setPasswordOpen(true)}
-/>
+<Sidebar collapsed={sidebarCollapsed} onNavigate={closeMobileDrawer} />
 ```
 
 | Prop | Type | Notes |
 | --- | --- | --- |
 | `collapsed` | `boolean` | Desktop rail mode. Hides labels and the conversation list. |
-| `onNavigate` | `() => void` | Called after a conversation link or admin link is activated; used to close the mobile drawer. |
-| `onChangePassword` | `() => void` | Opens the change-password dialog owned by the shell. |
+| `onNavigate` | `() => void` | Called after a conversation link or settings link is activated; used to close the mobile drawer. |
+| `onToggleSidebar` | `() => void` | Desktop only; renders the brand row with the collapse control. |
 
 `SidebarContent` is the same content without the `<aside>` wrapper; the mobile
 shell reuses it inside a focus-trapped drawer.
@@ -28,18 +24,19 @@ shell reuses it inside a focus-trapped drawer.
 
 ### Expanded (desktop, ≥768px)
 
-- 280px wide (`--sidebar-w`), `--bg-subtle`.
-- “New conversation” action, optional Administration link for admins,
-  scrollable conversation list, then theme and account menus pinned to the
-  bottom.
+- 288px wide (`--sidebar-w`), `--bg-subtle`.
+- “New chat” action, Search, optional Administration link for admins, then a
+  scrollable conversation list.
+- Rows are 40px high with 15px labels; conversation rows are 38px.
 - Conversation title truncates with an ellipsis but keeps the full title in its
   `title` attribute.
 
 ### Collapsed (desktop)
 
-- 64px wide (`--sidebar-w-collapsed`).
-- Shows the 44px New conversation icon, the admin shield (admins), theme icon,
-  and user avatar. All labels and the conversation list are hidden.
+- 60px wide (`--sidebar-w-collapsed`).
+- Shows the New chat icon, Search, the admin shield (admins), and the docked
+  avatar with Settings and Sign out. All labels and the conversation list are
+  hidden.
 - Every icon action retains an accessible name and title.
 - Width transitions with `--duration-slow`; reduced motion removes the
   transition.
@@ -77,20 +74,26 @@ shell reuses it inside a focus-trapped drawer.
 | Error | “Could not load conversations.” plus an in-place **Try again** button, wrapped by the sidebar error boundary. |
 | Populated | Native `<ul aria-label="Conversations">`; rows are `<li>` elements. |
 
-## Menus
+## Dock
 
-- **Theme** – Light, Dark, System as a radio menu. The trigger shows the
-  current icon and label; the checked item has an accent check.
-- **Account** – username, role, Change password, optional Administration link
-  for admins, and Log out. Log out notifies “Signed out.” and flips the auth
-  state.
+The bottom of the rail holds three things and no popover menu:
 
-Both menus use the shared `Menu` primitive: portal-rendered, keyboard
-navigable, and converted to a bottom sheet below 768px.
+- **Identity** – avatar with the username initial, the username, and the role
+  caption. Not interactive; it names the account the dock acts on.
+- **Settings** – a link to `#/settings/profile` that opens the shared settings
+  and administration dialog. Marked `aria-current="page"` while an account
+  section is open.
+- **Sign out** – ends the session, notifies “Signed out.”, and flips the auth
+  state. It is the only dock row that changes colour on hover.
+
+The avatar and the icon rows share a 30px gutter so every dock label starts on
+one vertical line.
 
 ## Accessibility
 
 - The rail is an `<aside aria-label="Conversations and account">`.
+- Settings, Administration, and Sign out are reachable by keyboard; the dock
+  exposes Settings as a link, so it answers to Enter, not Space.
 - The admin destination is inside `<nav aria-label="Primary">`.
 - The New conversation button is the initial focus target when the mobile
   drawer opens.

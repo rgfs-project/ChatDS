@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { LIMITS } from '@shared/api';
-import { useAuth } from '../state/auth';
-import { useToast } from '../state/toast';
-import { errorMessage } from '../lib/errors';
-import { Button } from './ui/Button';
-import { PasswordInput } from './ui/Input';
-import { Modal } from './ui/Modal';
+import { useAuth } from '../../state/auth';
+import { useToast } from '../../state/toast';
+import { errorMessage } from '../../lib/errors';
+import { Button } from '../ui/Button';
+import { PasswordInput } from '../ui/Input';
+import { SettingsCard } from './SettingsCard';
 
 interface FieldErrors {
   current?: string;
@@ -14,7 +14,7 @@ interface FieldErrors {
   confirm?: string;
 }
 
-export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function AccountSecurity() {
   const auth = useAuth();
   const toast = useToast();
   const [current, setCurrent] = useState('');
@@ -30,12 +30,6 @@ export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose
     setConfirm('');
     setErrors({});
     setFormError(null);
-  };
-
-  const close = () => {
-    if (submitting) return;
-    reset();
-    onClose();
   };
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -68,7 +62,6 @@ export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose
         message: 'Other devices have been signed out.',
       });
       reset();
-      onClose();
     } catch (error) {
       setFormError(errorMessage(error));
     } finally {
@@ -77,28 +70,11 @@ export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose
   };
 
   return (
-    <Modal
-      open={open}
-      onClose={close}
-      title="Change password"
-      description="You will stay signed in on this device. Your other sessions are signed out."
-      size="sm"
-      footer={
-        <div className="modal__actions">
-          <Button onClick={close} disabled={submitting}>
-            Cancel
-          </Button>
-          <Button type="submit" form="change-password-form" variant="primary" loading={submitting}>
-            Change password
-          </Button>
-        </div>
-      }
+    <SettingsCard
+      title="Password"
+      description="You stay signed in on this device. Your other sessions are signed out."
     >
-      <form
-        id="change-password-form"
-        className="form-stack"
-        onSubmit={(event) => void onSubmit(event)}
-      >
+      <form className="form-stack" onSubmit={(event) => void onSubmit(event)}>
         <PasswordInput
           label="Current password"
           name="current-password"
@@ -106,7 +82,6 @@ export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose
           required
           value={current}
           error={errors.current}
-          data-autofocus
           onChange={(event) => setCurrent(event.target.value)}
         />
         <PasswordInput
@@ -133,7 +108,12 @@ export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose
             {formError}
           </p>
         ) : null}
+        <div className="settings-card__actions">
+          <Button type="submit" variant="primary" loading={submitting}>
+            Change password
+          </Button>
+        </div>
       </form>
-    </Modal>
+    </SettingsCard>
   );
 }

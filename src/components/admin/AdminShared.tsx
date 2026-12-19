@@ -22,9 +22,9 @@ export function AdminSection({
     <section className="admin-section" aria-labelledby={titleId}>
       <div className="admin-section__header">
         <div>
-          <h2 id={titleId} className="admin-section__title">
+          <h3 id={titleId} className="admin-section__title">
             {title}
-          </h2>
+          </h3>
           {description ? <p className="admin-section__description">{description}</p> : null}
         </div>
         {actions ? <div className="admin-section__actions">{actions}</div> : null}

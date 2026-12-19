@@ -141,6 +141,55 @@
     padding: 8px 16px 16px;
   }
 
+  .modal--settings {
+    height: 92dvh;
+    max-height: 92dvh;
+  }
+
+  .modal--with-rail {
+    flex-direction: column;
+  }
+
+  .modal__rail {
+    width: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--border-subtle);
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .settings-rail {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .settings-rail__search {
+    display: none;
+  }
+
+  .settings-rail__nav {
+    flex-direction: row;
+    gap: 6px;
+  }
+
+  .settings-rail__group {
+    flex-direction: row;
+    gap: 4px;
+  }
+
+  .settings-rail__heading {
+    display: none;
+  }
+
+  .settings-rail__link {
+    min-height: 40px;
+    white-space: nowrap;
+  }
+
+  .settings-panel {
+    padding: 6px 16px 16px;
+  }
+
   .modal__footer {
     padding: 8px 16px 14px;
   }

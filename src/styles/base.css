@@ -625,11 +625,7 @@ h3:focus,
   gap: 0;
   height: 100%;
   min-height: 0;
-  padding: 12px 8px 10px;
-}
-
-.sidebar__top {
-  flex: none;
+  padding: 14px 10px 12px;
 }
 
 /* Brand row ---------------------------------------------------------------- */
@@ -640,7 +636,7 @@ h3:focus,
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 0 4px 16px 2px;
+  padding: 0 4px 18px 2px;
 }
 
 .sidebar__brand-link {
@@ -704,18 +700,18 @@ h3:focus,
   display: flex;
   flex: none;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 
 .sidebar__new {
   width: 100%;
   justify-content: flex-start;
-  gap: 10px;
-  min-height: 34px;
-  padding: 0 8px;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 10px;
   border-radius: var(--radius-md);
   color: var(--text-primary);
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   font-weight: 450;
 }
 
@@ -732,18 +728,19 @@ h3:focus,
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
-  min-height: 34px;
-  padding: 0 8px;
+  min-height: 40px;
+  padding: 0 10px;
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--text-secondary);
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   font-weight: 450;
   text-align: left;
   text-decoration: none;
+  cursor: pointer;
   transition:
     background-color var(--duration-fast) var(--ease-standard),
     color var(--duration-fast) var(--ease-standard);
@@ -822,9 +819,9 @@ h3:focus,
 
 .sidebar__section-heading {
   flex: none;
-  padding: 16px 8px 6px;
+  padding: 20px 10px 8px;
   color: var(--text-tertiary);
-  font-size: var(--text-2xs);
+  font-size: var(--text-xs);
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
@@ -842,54 +839,64 @@ h3:focus,
   display: flex;
   flex: none;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   margin-top: auto;
-  padding-top: 8px;
+  padding-top: 10px;
   border-top: 1px solid var(--border-subtle);
 }
 
-.sidebar__footer {
-  flex: none;
+.sidebar__identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 10px 8px;
+}
+
+.sidebar__dock .sidebar__action svg {
+  width: 30px;
+}
+
+.sidebar__identity-text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding-top: 6px;
+  gap: 1px;
+  min-width: 0;
 }
 
-.sidebar__settings {
-  gap: 10px;
-  min-height: 34px;
-  padding: 0 8px;
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-}
-
-.sidebar__settings:hover {
-  background: var(--surface-2);
+.sidebar__identity-name {
+  overflow: hidden;
   color: var(--text-primary);
+  font-size: var(--text-md);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.sidebar__settings-chevron {
-  margin-left: auto;
+.sidebar__identity-role {
+  overflow: hidden;
   color: var(--text-tertiary);
+  font-size: var(--text-2xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar__action--signout:hover {
+  color: var(--danger);
 }
 
 .avatar {
   display: grid;
   place-items: center;
   flex: none;
-  width: 26px;
-  height: 26px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   background: var(--surface-3);
   color: var(--text-secondary);
-  font-size: var(--text-2xs);
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.02em;
-}
-
-.sidebar__action--user {
-  min-height: 44px;
 }
 
 /* Collapsed rail ----------------------------------------------------------- */
@@ -943,9 +950,9 @@ h3:focus,
   justify-content: center;
 }
 
-.sidebar--collapsed .sidebar__settings {
-  width: 36px;
+.sidebar--collapsed .sidebar__identity {
   justify-content: center;
+  padding: 0 0 8px;
 }
 
 .sidebar--collapsed .sidebar__section {
@@ -989,7 +996,7 @@ h3:focus,
 .conversation-row {
   position: relative;
   display: flex;
-  min-height: 32px;
+  min-height: 38px;
   border-radius: var(--radius-md);
 }
 
@@ -1010,12 +1017,13 @@ h3:focus,
   align-items: flex-start;
   justify-content: center;
   gap: 1px;
-  padding: 6px 52px 6px 8px;
+  padding: 8px 52px 8px 10px;
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--text-secondary);
   text-align: left;
+  cursor: pointer;
 }
 
 .conversation-row.is-active .conversation-open {
@@ -1029,7 +1037,7 @@ h3:focus,
 .conversation-open__title {
   max-width: 100%;
   overflow: hidden;
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   font-weight: 450;
   line-height: 1.45;
   text-overflow: ellipsis;

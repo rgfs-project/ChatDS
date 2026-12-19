@@ -2,9 +2,9 @@
 
 `src/components/ui/Modal.tsx`
 
-Portal-rendered dialog used for confirmations, password changes, admin forms,
-and other blocking tasks. It owns focus trapping, Escape handling, backdrop
-dismissal, and focus restoration.
+Portal-rendered dialog used for confirmations, the settings and administration
+surface, and other blocking tasks. It owns focus trapping, Escape handling,
+backdrop dismissal, and focus restoration.
 
 ## API
 
@@ -34,9 +34,25 @@ dismissal, and focus restoration.
 | `description` | `ReactNode` | – | Optional; becomes `aria-describedby`. |
 | `children` | `ReactNode` | – | Body content. |
 | `footer` | `ReactNode` | – | Usually `.modal__actions`. |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Width cap; all sizes remain viewport-constrained. |
+| `rail` | `ReactNode` | – | Left column for a two-pane layout; see below. |
+| `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Width cap; all sizes remain viewport-constrained. |
 | `className` | `string` | – | Extra panel classes. |
 | `closeLabel` | `string` | `'Close dialog'` | Accessible name for the X button. |
+
+## Two-pane variant
+
+Passing `rail` turns the panel into a fixed-height two-column layout: the rail
+fills the left edge top to bottom and the header, body, and footer stack in the
+right column. `SettingsDialog` is the only caller; it uses `size="xl"` with
+`className="modal--settings"` for the 1040px cap and `min(82dvh, 820px)` height.
+
+- The rail scrolls on its own; the body scrolls separately, so a long admin
+  table never moves the section list.
+- The first focus target is the active rail link, marked `data-autofocus`, so the
+  dialog opens on the section the URL names.
+- Below 768px the rail flattens into a horizontally scrolling strip above the
+  body, the search field is dropped, and the active link is scrolled into view
+  when a deep link lands outside the visible strip.
 
 ## States
 
@@ -84,5 +100,6 @@ dismissal, and focus restoration.
 - Put explanatory text in `description` or at the top of the body, not only in
   the title.
 - Long admin content lives in the body and scrolls independently; header and
-  footer stay fixed.
+  footer stay fixed. In the two-pane variant the pane wants the full width, so
+  administration sections drop the account column cap.
 - Do not nest modals. Use a menu or a section swap instead.
