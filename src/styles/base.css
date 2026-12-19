@@ -749,11 +749,9 @@ h3:focus,
 
 .sidebar__dock .sidebar__account {
   display: flex;
-  align-self: flex-start;
   align-items: center;
   gap: 10px;
-  width: auto;
-  max-width: 100%;
+  width: 100%;
   min-height: 36px;
   padding: 3px 10px;
   text-align: left;

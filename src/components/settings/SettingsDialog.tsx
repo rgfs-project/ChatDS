@@ -170,10 +170,7 @@ export function SettingsDialog({
       onBack={page ? pop : undefined}
       backLabel="Back"
     >
-      <div
-        className={cx('settings-panel', route.group === 'admin' && 'settings-panel--wide')}
-        aria-label={title}
-      >
+      <div className="settings-panel" aria-label={title}>
         <SettingsPageContext.Provider value={pageControls}>
           <div className="settings-panel__screen" hidden={page !== null}>
             {sectionBody()}

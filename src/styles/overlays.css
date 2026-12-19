@@ -463,12 +463,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  max-width: 720px;
   padding: 4px 20px 20px;
-}
-
-.settings-panel--wide {
-  max-width: none;
 }
 
 .settings-panel__screen {
