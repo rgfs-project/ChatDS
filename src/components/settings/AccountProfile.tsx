@@ -1,4 +1,5 @@
 import { LogOut } from 'lucide-react';
+import { navigateToChat } from '../../lib/hashRoute';
 import { useAuth } from '../../state/auth';
 import { useToast } from '../../state/toast';
 import { Button } from '../ui/Button';
@@ -34,7 +35,10 @@ export function AccountProfile() {
           <Button
             leadingIcon={<LogOut size={15} strokeWidth={1.8} aria-hidden="true" />}
             onClick={() => {
-              void auth.logout().then(() => toast.notify({ message: 'Signed out.' }));
+              void auth.logout().then(() => {
+                navigateToChat();
+                toast.notify({ message: 'Signed out.' });
+              });
             }}
           >
             Sign out

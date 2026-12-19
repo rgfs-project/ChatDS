@@ -21,7 +21,15 @@ import type { SectionMeta } from './sections';
 
 const ADMIN_LEAD = 'Manage accounts, providers, models, limits, and server maintenance.';
 
-export function SettingsDialog({ route, onClose }: { route: SettingsRoute; onClose: () => void }) {
+export function SettingsDialog({
+  route,
+  open,
+  onClose,
+}: {
+  route: SettingsRoute;
+  open: boolean;
+  onClose: () => void;
+}) {
   const auth = useAuth();
   const railRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
@@ -38,6 +46,10 @@ export function SettingsDialog({ route, onClose }: { route: SettingsRoute; onClo
       ? `No sections match “${query.trim()}”.`
       : `${matchCount} ${matchCount === 1 ? 'section matches' : 'sections match'} “${query.trim()}”.`;
   const restricted = route.group === 'admin' && !isAdmin;
+
+  useEffect(() => {
+    if (!open) setQuery('');
+  }, [open]);
 
   useEffect(() => {
     const rail = railRef.current;
@@ -130,7 +142,7 @@ export function SettingsDialog({ route, onClose }: { route: SettingsRoute; onClo
 
   return (
     <Modal
-      open
+      open={open}
       onClose={onClose}
       title={route.group === 'admin' ? 'Administration' : accountLabel(route.section)}
       description={route.group === 'admin' ? ADMIN_LEAD : undefined}

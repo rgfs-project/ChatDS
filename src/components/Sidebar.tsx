@@ -391,7 +391,7 @@ export function SidebarContent({ collapsed, onNavigate, onToggleSidebar }: Sideb
               size="sm"
               className="sidebar__section-search"
               aria-expanded={searchOpen}
-              aria-controls="sidebar-search"
+              aria-controls={searchOpen ? 'sidebar-search' : undefined}
               onClick={() => {
                 if (searchOpen) {
                   closeSearch();
@@ -463,7 +463,10 @@ export function SidebarContent({ collapsed, onNavigate, onToggleSidebar }: Sideb
           title="Sign out"
           onClick={() => {
             onNavigate?.();
-            void auth.logout().then(() => toast.notify({ message: 'Signed out.' }));
+            void auth.logout().then(() => {
+              navigateToChat();
+              toast.notify({ message: 'Signed out.' });
+            });
           }}
         >
           <LogOut size={18} strokeWidth={1.8} aria-hidden="true" />

@@ -86,22 +86,8 @@ export function adminTabHref(tab: AdminTab): string {
   return `#/admin/${tab}`;
 }
 
-export function settingsHref(route: SettingsRoute): string {
-  return route.group === 'admin' ? adminTabHref(route.section) : accountSectionHref(route.section);
-}
-
 export function navigateToChat(): void {
   if (window.location.hash !== '#/' && window.location.hash !== '') {
     window.location.hash = '#/';
   }
-}
-
-export function navigateToSettings(section: AccountSection = 'profile'): void {
-  const next = accountSectionHref(section);
-  if (window.location.hash !== next) window.location.hash = next;
-}
-
-export function navigateToAdmin(tab: AdminTab = 'users'): void {
-  const next = adminTabHref(tab);
-  if (window.location.hash !== next) window.location.hash = next;
 }

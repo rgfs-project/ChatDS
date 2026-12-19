@@ -209,3 +209,35 @@ test('renames a chat from its row menu', async ({ page }) => {
   await page.getByRole('button', { name: 'Save title' }).click();
   await expect(list).toContainText('Renamed from the row menu');
 });
+
+test('signing out of settings leaves the chat URL for the next sign-in', async ({ page }) => {
+  await signIn(page);
+  await page.evaluate(() => {
+    window.location.hash = '#/settings/security';
+  });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+
+  await dialog.getByRole('link', { name: 'Profile', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('heading', { name: 'Sign in to ChatDS' })).toBeVisible();
+  await expect(page).toHaveURL(/#\/$/);
+
+  await signIn(page);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByText('Where should we begin?')).toBeVisible();
+});
+
+test('the chat search toggle only references its field while open', async ({ page }) => {
+  await signIn(page);
+  await newConversation(page);
+  await page.getByLabel('Message', { exact: true }).fill('Search toggle probe.');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(transcript(page).getByText(REPLY)).toBeVisible({ timeout: 30_000 });
+
+  const toggle = page.locator('#app-sidebar').getByRole('button', { name: 'Search chats' });
+  await expect(toggle).not.toHaveAttribute('aria-controls');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-controls', 'sidebar-search');
+  await expect(page.locator('#sidebar-search')).toBeVisible();
+});

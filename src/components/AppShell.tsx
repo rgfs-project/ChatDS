@@ -4,6 +4,7 @@ import { useConversations } from '../state/conversations';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { cx } from '../lib/cn';
 import { navigateToChat, useHashRoute } from '../lib/hashRoute';
+import type { SettingsRoute } from '../lib/hashRoute';
 import { SettingsDialog } from './settings/SettingsDialog';
 import { settingsTitle } from './settings/sections';
 import { ChatView } from './ChatView';
@@ -33,8 +34,11 @@ export function AppShell() {
   const restoredConversation = useRef(false);
   const hadConversation = useRef(false);
   const previousRoute = useRef(route.name);
+  const settingsRoute = useRef<SettingsRoute | null>(route.name === 'settings' ? route : null);
 
-  const routeKey = route.name === 'settings' ? `settings:${route.group}:${route.section}` : 'chat';
+  if (route.name === 'settings') settingsRoute.current = route;
+  const settingsOpen = route.name === 'settings';
+  const routeKey = settingsOpen ? `settings:${route.group}:${route.section}` : 'chat';
   const summary = chat.conversationId ? conversations.get(chat.conversationId) : null;
   const title =
     route.name === 'settings'
@@ -154,7 +158,13 @@ export function AppShell() {
         <SidebarContent collapsed={false} onNavigate={() => setDrawerOpen(false)} />
       </Drawer>
 
-      {route.name === 'settings' ? <SettingsDialog route={route} onClose={navigateToChat} /> : null}
+      {settingsRoute.current ? (
+        <SettingsDialog
+          route={settingsRoute.current}
+          open={settingsOpen}
+          onClose={navigateToChat}
+        />
+      ) : null}
 
       <LiveRegion message={chat.announcement} messageId={chat.announcementId} />
     </div>
