@@ -154,6 +154,7 @@ function UserDetail({
         </SettingsSelectRow>
         <SettingsToggleRow
           label="Allow sign-in"
+          detail="A disabled account keeps its conversations but cannot sign in."
           checked={status === 'active'}
           disabled={busy}
           onChange={(checked) => {
@@ -293,9 +294,10 @@ export function AdminUsers() {
                 <SettingsNavRow
                   key={user.id}
                   label={user.username}
-                  value={`${roleLabel(user.role)} · ${
+                  detail={`${roleLabel(user.role)} · ${
                     user.status === 'active' ? 'Active' : 'Disabled'
-                  }${auth.user?.id === user.id ? ' · You' : ''} · ${user.conversationCount} ${
+                  }${auth.user?.id === user.id ? ' · You' : ''}`}
+                  value={`${user.conversationCount} ${
                     user.conversationCount === 1 ? 'chat' : 'chats'
                   }`}
                   onClick={() =>

@@ -229,6 +229,11 @@
   min-height: 0;
 }
 
+.message__model {
+  color: var(--text-secondary);
+  font-size: var(--text-2xs);
+}
+
 .message__system-label {
   color: var(--text-secondary);
   font-size: var(--text-sm);
@@ -300,11 +305,6 @@
   min-height: 26px;
   opacity: 0;
   transition: opacity var(--duration-fast) var(--ease-standard);
-}
-
-.message--editing {
-  width: min(76%, 560px);
-  max-width: 100%;
 }
 
 .message__edit {
@@ -422,7 +422,7 @@
   max-height: 340px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-left: 2px solid var(--divider);
+  border-left: 2px solid var(--border);
   border-radius: 0 var(--radius) var(--radius) 0;
   background: transparent;
   color: var(--text-secondary);
@@ -643,7 +643,7 @@
 
 .markdown blockquote {
   padding: 2px 0 2px 12px;
-  border-left: 2px solid var(--divider);
+  border-left: 2px solid var(--border);
   border-radius: 0;
   background: transparent;
   color: var(--text-secondary);
@@ -706,7 +706,7 @@
 .markdown th,
 .markdown td {
   padding: 7px 10px;
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
 }
@@ -742,7 +742,7 @@
   gap: 8px;
   min-height: 32px;
   padding: 2px 6px 2px 12px;
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--border);
   background: transparent;
 }
 

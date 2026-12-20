@@ -160,6 +160,7 @@ export function AdminSettings() {
         </SettingsSelectRow>
         <SettingsSelectRow
           label="Model"
+          detail={!defaultProviderId ? 'Choose a provider first.' : undefined}
           value={defaultModelId}
           disabled={!defaultProviderId}
           onChange={setDefaultModelId}
@@ -185,7 +186,7 @@ export function AdminSettings() {
         </SettingsPanelNote>
       ) : null}
 
-      <SettingsGroup className="settings-group--figures">
+      <SettingsGroup>
         <SettingsInputRow
           label="Maximum file size"
           type="number"
@@ -193,7 +194,7 @@ export function AdminSettings() {
           step={1}
           value={maxFileSize}
           error={errors.maxFileSize}
-          hint={`≈ ${formatBytes(Number(maxFileSize) || 0)}`}
+          detail={`≈ ${formatBytes(Number(maxFileSize) || 0)}`}
           onChange={setMaxFileSize}
         />
         <SettingsInputRow
@@ -204,7 +205,7 @@ export function AdminSettings() {
           step={1}
           value={maxPerMessage}
           error={errors.maxPerMessage}
-          hint={`1–${LIMITS.maxAttachmentsPerMessage}`}
+          detail={`1–${LIMITS.maxAttachmentsPerMessage}`}
           onChange={setMaxPerMessage}
         />
         <SettingsInputRow
@@ -214,7 +215,7 @@ export function AdminSettings() {
           step={1}
           value={maxTotalBytesPerUser}
           error={errors.maxTotalBytesPerUser}
-          hint={`≈ ${formatBytes(Number(maxTotalBytesPerUser) || 0)}`}
+          detail={`≈ ${formatBytes(Number(maxTotalBytesPerUser) || 0)}`}
           onChange={setMaxTotalBytesPerUser}
         />
         <SettingsInputRow
@@ -224,7 +225,7 @@ export function AdminSettings() {
           step={1}
           value={maxInlinedTextBytes}
           error={errors.maxInlinedTextBytes}
-          hint={`≈ ${formatBytes(Number(maxInlinedTextBytes) || 0)}`}
+          detail={`≈ ${formatBytes(Number(maxInlinedTextBytes) || 0)}`}
           onChange={setMaxInlinedTextBytes}
         />
       </SettingsGroup>

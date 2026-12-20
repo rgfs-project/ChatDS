@@ -558,7 +558,7 @@ h3:focus,
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-right: 1px solid var(--divider);
+  border-right: 1px solid var(--border);
   background: var(--bg);
   transition: width var(--duration-slow) var(--ease-standard);
 }
@@ -703,6 +703,20 @@ h3:focus,
   transition: opacity var(--duration-base) var(--ease-standard);
 }
 
+.sidebar__section-heading {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 18px 10px 6px;
+  color: var(--text-primary);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 .sidebar__empty {
   margin: 0;
   padding: 10px 8px;
@@ -719,7 +733,7 @@ h3:focus,
   margin-top: auto;
   margin-inline: -10px;
   padding: 10px 10px 0;
-  border-top: 1px solid var(--divider);
+  border-top: 1px solid var(--border);
 }
 
 .sidebar__dock .sidebar__account {

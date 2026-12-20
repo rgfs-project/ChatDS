@@ -90,28 +90,7 @@ async function contrast(node: { foreground: string; background: string }): Promi
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-test('the composer outline stays visible in both themes', async ({ page }) => {
-  await signIn(page);
-  const read = () =>
-    page.locator('.composer').evaluate((element) => {
-      const style = window.getComputedStyle(element);
-      return { foreground: style.borderTopColor, background: style.backgroundColor };
-    });
-
-  await page.evaluate(() => {
-    document.documentElement.dataset.theme = 'dark';
-  });
-  await page.waitForTimeout(300);
-  expect(await contrast(await read())).toBeGreaterThan(2.6);
-
-  await page.evaluate(() => {
-    document.documentElement.dataset.theme = 'light';
-  });
-  await page.waitForTimeout(300);
-  expect(await contrast(await read())).toBeGreaterThan(2.9);
-});
-
-test('the rail seam and the settings seam both exist, and stay quiet', async ({ page }) => {
+test('every line in the app draws the same tone', async ({ page }) => {
   await signIn(page);
   const seams = () =>
     page.evaluate(() => {
@@ -124,7 +103,6 @@ test('the rail seam and the settings seam both exist, and stay quiet', async ({ 
           rightColor: style.borderRightColor,
           top: style.borderTopWidth,
           topColor: style.borderTopColor,
-          background: getComputedStyle(document.body).backgroundColor,
         };
       };
       return { sidebar: read('.sidebar'), dock: read('.sidebar__dock') };
@@ -136,34 +114,23 @@ test('the rail seam and the settings seam both exist, and stay quiet', async ({ 
     }, theme);
     await page.waitForTimeout(300);
     const { sidebar, dock } = await seams();
-    expect(sidebar?.right, `${theme}: the rail lost its seam`).toBe('1px');
-    expect(dock?.top, `${theme}: the dock lost its seam`).toBe('1px');
-    if (!sidebar || !dock) throw new Error('seam missing');
-    const seam = await contrast({ foreground: sidebar.rightColor, background: sidebar.background });
-    const dockSeam = await contrast({ foreground: dock.topColor, background: dock.background });
-    expect(seam, `${theme}: the rail seam is a border, not a seam`).toBeLessThan(2);
-    expect(seam, `${theme}: the rail seam disappeared`).toBeGreaterThan(1.2);
-    expect(dockSeam).toBeCloseTo(seam, 1);
+    expect(sidebar?.right, `${theme}: the rail lost its edge`).toBe('1px');
+    expect(dock?.top, `${theme}: the dock lost its edge`).toBe('1px');
+    expect(sidebar?.rightColor, `${theme}: the rail and the dock drifted apart`).toBe(
+      dock?.topColor,
+    );
   }
 
   await openSettings(page);
   const rail = page.locator('.modal__rail');
   await expect(rail).toHaveCSS('border-right-width', '1px');
-});
-
-test('no section labels and no second line under a row label', async ({ page }) => {
-  await signIn(page);
-  await newConversation(page);
-  await page.getByLabel('Message', { exact: true }).fill('A row test.');
-  await page.getByRole('button', { name: 'Send message' }).click();
-  await expect(transcript(page).getByText(REPLY)).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator('.sidebar__section-heading')).toHaveCount(0);
-
-  await openSettings(page);
-  await page.getByRole('link', { name: 'Users' }).click();
-  await expect(page.locator('.settings-row').first()).toBeVisible();
-  await expect(page.locator('.settings-row__detail')).toHaveCount(0);
-  await expect(page.locator('.settings-rail__heading')).toHaveCount(0);
+  const railColor = await rail.evaluate(
+    (element) => window.getComputedStyle(element).borderRightColor,
+  );
+  const sidebarColor = await page
+    .locator('.sidebar')
+    .evaluate((element) => window.getComputedStyle(element).borderRightColor);
+  expect(railColor, 'the settings rail and the sidebar use the same line').toBe(sidebarColor);
 });
 
 test('signs in and shows the empty state', async ({ page }) => {

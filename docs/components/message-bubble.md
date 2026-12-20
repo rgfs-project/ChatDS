@@ -34,6 +34,7 @@ keeps the regenerating control in place but disabled while a reply is running.
 | `generationError` | Human-readable failure shown beneath the content. |
 | `optimistic` | Dimmed state with “Sending…” until the server confirms the user message. |
 | `attachments` | Message attachment DTOs plus a missing flag for unavailable files. |
+| `provider`, `model` | Optional model provenance line on assistant messages. |
 | `thoughtMs` | Duration used for “Thought for Ns”. |
 | `clientKey` | Stable DOM id (`message-<clientKey>`) for scroll targeting. |
 
@@ -57,12 +58,9 @@ keeps the regenerating control in place but disabled while a reply is running.
 ### Assistant
 
 - Full-width reading column (`.message--content`) with no decorative bubble.
-- No header line and no model provenance: the answer sits directly under the
-  prompt. The only thing above the content is a status badge, and only for a
-  non-complete terminal state — “Cancelled”, “Failed”, “Timed out”, or
-  “Interrupted”.
-- The last reply carries a Regenerate action (Copy, then Rotate) that calls
-  `regenerateLast`; it is disabled while a reply is streaming.
+- Header metadata shows the provider/model (when known) and a status badge:
+  - “Responding” while streaming,
+  - “Cancelled”, “Failed”, “Timed out”, or “Interrupted” for terminal states.
 - While only reasoning exists, the reasoning `<details>` summary reads
   **Thinking** with the CSS-only letter shimmer. It is collapsed by default.
   The first answer token switches it to **Thought for Ns**, collapses it, and
@@ -70,6 +68,8 @@ keeps the regenerating control in place but disabled while a reply is running.
 - Empty streaming content shows “Responding…”. Reasoning and answer can stream
   independently; the answer is never replayed from scratch by this component.
 - `generationError` renders in `.message__error` with `role="note"`.
+- The last reply carries a Regenerate action (Copy, then Rotate) that calls
+  `regenerateLast`; it is disabled while a reply is streaming.
 - The message stays focusable-independent: completing a generation does not
   steal focus.
 

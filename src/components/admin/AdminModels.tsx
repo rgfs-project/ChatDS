@@ -13,9 +13,7 @@ import {
   SettingsActionRow,
   SettingsGroup,
   SettingsPanelNote,
-  SettingsStatus,
   SettingsToggleRow,
-  SettingsValueRow,
 } from '../settings/SettingsList';
 
 export function AdminModels() {
@@ -92,10 +90,12 @@ export function AdminModels() {
       ) : (
         providers.map((provider) => (
           <SettingsGroup key={provider.id}>
-            <SettingsValueRow
-              label={provider.name}
-              value={<SettingsStatus status={provider.status} />}
-            />
+            <div className="settings-row settings-row--muted">
+              {provider.name}
+              {provider.status === 'stale' || provider.stale
+                ? ' · this list is stale, refresh it to see the current models'
+                : null}
+            </div>
             {provider.models.length === 0 ? (
               <div className="settings-row settings-row--muted">No models in this provider.</div>
             ) : (
@@ -115,7 +115,7 @@ export function AdminModels() {
                     key={model.id}
                     label={model.name}
                     controlLabel={`Show ${model.name}`}
-                    value={facts || undefined}
+                    detail={facts || undefined}
                     checked={!isHidden}
                     disabled={busyKey === modelKey}
                     onChange={(checked) => void toggleHidden(modelKey, !checked)}

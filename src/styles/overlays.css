@@ -54,7 +54,7 @@
 .menu-group + .menu-group {
   margin-top: 4px;
   padding-top: 4px;
-  border-top: 1px solid var(--divider);
+  border-top: 1px solid var(--border);
 }
 
 .menu-group__heading {
@@ -279,7 +279,7 @@
   justify-content: flex-end;
   gap: 8px;
   padding: 12px 20px 16px;
-  border-top: 1px solid var(--divider);
+  border-top: 1px solid var(--border);
 }
 
 .modal__actions {
@@ -347,7 +347,7 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-right: 1px solid var(--divider);
+  border-right: 1px solid var(--border);
   background: var(--bg);
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) transparent;
@@ -404,6 +404,15 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+.settings-rail__heading {
+  margin: 0;
+  padding: 0 8px 4px;
+  color: var(--text-secondary);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 .settings-rail__link {
@@ -533,7 +542,7 @@
   left: 12px;
   right: 0;
   height: 1px;
-  background: var(--divider);
+  background: var(--border);
 }
 
 .settings-row--button {
@@ -578,6 +587,14 @@
   white-space: nowrap;
 }
 
+.settings-row__detail {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: var(--text-2xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .settings-row__error {
   color: var(--danger);
   font-size: var(--text-sm);
@@ -585,14 +602,9 @@
 
 .settings-row__value {
   display: inline-flex;
-  flex: 0 1 auto;
+  flex: none;
   align-items: center;
   gap: 6px;
-  min-width: 0;
-  max-width: 62%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   color: var(--text-secondary);
   font-size: var(--text-sm);
 }
@@ -646,33 +658,6 @@
   width: min(240px, 55%);
   min-height: var(--control-h);
   text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-/* The browser's stepper is a second control inside a row that already has one.
-   The field keeps arrow-key stepping but loses the chrome. */
-.settings-row__input[type='number'] {
-  appearance: textfield;
-  -moz-appearance: textfield;
-}
-
-.settings-row__input[type='number']::-webkit-outer-spin-button,
-.settings-row__input[type='number']::-webkit-inner-spin-button {
-  margin: 0;
-  -webkit-appearance: none;
-}
-
-/* A panel of figures: one fixed column for the number, one for the reading of
-   that number, so every row ends on the same two edges instead of wherever its
-   own value happens to stop. */
-.settings-group--figures .settings-row__input {
-  width: 132px;
-}
-
-.settings-group--figures .settings-row__value {
-  width: 96px;
-  justify-content: flex-end;
-  font-variant-numeric: tabular-nums;
 }
 
 .settings-form {
@@ -730,7 +715,7 @@
 
 .settings-table th {
   padding: 9px 12px;
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--border);
   color: var(--text-secondary);
   font-size: var(--text-sm);
   font-weight: 500;
@@ -744,7 +729,7 @@
 }
 
 .settings-table tbody tr + tr {
-  border-top: 1px solid var(--divider);
+  border-top: 1px solid var(--border);
 }
 
 .settings-table code {
@@ -854,7 +839,7 @@
   align-items: center;
   gap: 12px;
   padding: 16px 18px;
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--border);
 }
 
 .palette__field-icon {

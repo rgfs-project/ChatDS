@@ -97,24 +97,10 @@
  *
  * The canvas is the window: sidebar, chat, dialog bodies. The card fill is one
  * step off it for the composer, menus, panels and bubbles. The state fill is
- * the third value, used for a hover, a selection and a chip. Text is primary
- * and one muted ink; the only other colours are the accent and the three
- * status tones.
- *
- * The line has two weights, because it does two jobs. --border (3:1) is a
- * boundary a person has to find before it has focus: a field, a menu, a dialog,
- * a panel, the composer. --divider (~1.5:1) is a seam between two regions or a
- * rule inside a panel: the sidebar edge, the dock, the settings rail, row
- * separators, table rules. One tone for both made a full-height seam as loud as
- * an input, which is what made the rail feel boxed in.
- *
- * Neither is one of the three fills. A fill cannot be both a surface and
- * an outline: as an outline it has to sit at least 3:1 from the canvas it
- * bounds (WCAG 2.1 1.4.11), and no fill that close to the canvas would still
- * read as a card. So --border is its own tone, one value per theme: #5f5f5f in
- * dark (3.0:1 on the canvas, 2.7:1 on a card fill) and #9e9278 in light (2.9:1
- * on the canvas, 3.0:1 on a card fill) - enough to see the composer, a menu and
- * a panel edge, and the same tone everywhere.
+ * the third value, used for a hover, a selection, a chip and every outline —
+ * so hairlines and borders are the same colour as the state, never a fourth
+ * shade. Text is primary and one muted ink; the only other colour is the
+ * accent and the three status tones.
  */
 :root,
 :root[data-theme='dark'] {
@@ -124,8 +110,7 @@
   --surface-1: #1b1b1b;
   --surface-2: #282828;
 
-  --border: #5f5f5f;
-  --divider: #363636;
+  --border: var(--surface-2);
 
   --text-primary: #ededed;
   --text-secondary: #a8a8a8;
@@ -163,8 +148,7 @@
   --surface-1: #fffdf7;
   --surface-2: #f0ebe1;
 
-  --border: #9e9278;
-  --divider: #dad1c1;
+  --border: var(--surface-2);
 
   --text-primary: #1b1917;
   --text-secondary: #5b564e;
