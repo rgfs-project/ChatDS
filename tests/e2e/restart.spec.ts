@@ -41,6 +41,12 @@ test('a server that does not answer never paints the sign-in form', async ({ pag
   await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('heading', { name: 'Sign in to ChatDS' })).toHaveCount(0);
 
+  // Nothing on the boot screen animates: a slow boot must not pulse.
+  const animation = await page
+    .locator('.boot-screen__brand')
+    .evaluate((element) => getComputedStyle(element).animationName);
+  expect(animation).toBe('none');
+
   // The cookie was never in question: the next retry lands in the same window.
   await page.unroute('**/api/auth/session');
   await expect(page.getByText('Where should we begin?')).toBeVisible({ timeout: 15_000 });

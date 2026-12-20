@@ -287,8 +287,8 @@ Design decisions driven by performance:
 | Minimal animations | Less JS, less CPU, faster feel |
 | Off-the-shelf components | Battle-tested, accessible, small |
 | Typing before history | The composer accepts text the moment it paints; only an in-flight send disables it, and the draft is keyed by conversation so it survives the switch. Loading blocks the send, never the input |
-| Delayed loading states | The transcript skeleton and the "Loading conversation…" note wait 200 ms before they appear, so a fast switch never paints a loading frame that disappears again |
-| Restored before paint | The open conversation is read from storage into the chat state's initial value, so a reload lands on the conversation rather than flashing the welcome view; a session check the server never answered is retried behind the boot screen, which names the wait and then offers Retry instead of showing the sign-in form for a sign-out nobody reported |
+| Delayed loading states | The transcript skeleton, the "Loading conversation…" note, and the admin sections' skeleton rows all wait 200 ms before they appear, so a fast switch never paints a loading frame that disappears again |
+| Restored before paint | The open conversation is read from storage into the chat state's initial value, so a reload lands on the conversation rather than flashing the welcome view; a session check the server never answered is retried behind the boot screen, which holds its wordmark back for 250 ms and never animates — so a reload against a warm server paints only the canvas the page already had — and which names the wait and then offers Retry instead of showing the sign-in form for a sign-out nobody reported |
 
 ---
 
