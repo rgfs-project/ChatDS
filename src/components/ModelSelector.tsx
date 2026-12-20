@@ -3,6 +3,7 @@ import { useModels } from '../state/models';
 import type { ModelSelection } from '../state/models';
 import { formatNumber } from '../lib/format';
 import { cx } from '../lib/cn';
+import { useDelayedFlag } from '../lib/useDelayedFlag';
 import { Menu } from './ui/Menu';
 import type { MenuItem } from './ui/Menu';
 
@@ -20,6 +21,8 @@ export function ModelSelector({
   const models = useModels();
   const selection = models.selectionFor(conversationId);
   const selected = models.findModel(selection);
+  // A fast list would otherwise paint "Loading models…" for a single frame.
+  const slowModelsLoad = useDelayedFlag(models.status === 'loading', 200);
 
   const items: MenuItem[] = [];
   for (const provider of models.providers) {
@@ -74,7 +77,9 @@ export function ModelSelector({
   const triggerLabel = selected
     ? selected.model.name
     : models.status === 'loading'
-      ? 'Loading models…'
+      ? slowModelsLoad
+        ? 'Loading models…'
+        : ''
       : models.noModels
         ? 'No models'
         : 'Choose a model';

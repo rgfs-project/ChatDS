@@ -136,6 +136,7 @@ export function Composer({ variant = 'dock' }: ComposerProps) {
   const busy = generationActive || chat.sending || submitting || creatingConversation;
   const loadingConversation = chat.loadStatus === 'loading';
   const slowLoad = useDelayedFlag(loadingConversation, 200);
+  const slowModelsLoad = useDelayedFlag(models.status === 'loading', 200);
   const controlsDisabled = busy;
 
   const overLimit = text.length > LIMITS.messageMax;
@@ -380,7 +381,8 @@ export function Composer({ variant = 'dock' }: ComposerProps) {
   if (slowLoad) {
     note = <p className="composer__note">Loading conversation…</p>;
   } else if (models.status === 'loading' && models.providers.length === 0) {
-    note = <p className="composer__note">Loading models…</p>;
+    // Held back with the rest: a list that answers in a blink must not flash.
+    note = slowModelsLoad ? <p className="composer__note">Loading models…</p> : null;
   } else if (models.noModels) {
     note = (
       <p className="composer__note">

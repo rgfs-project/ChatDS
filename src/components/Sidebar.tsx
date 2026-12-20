@@ -21,6 +21,7 @@ import { useToast } from '../state/toast';
 import { useNewConversation } from '../state/useNewConversation';
 import { cx } from '../lib/cn';
 import { errorMessage } from '../lib/errors';
+import { useDelayedFlag } from '../lib/useDelayedFlag';
 
 import { accountSectionHref, navigateToChat } from '../lib/hashRoute';
 import { DeleteConversationDialog } from './DeleteConversationDialog';
@@ -35,10 +36,13 @@ export interface SidebarContentProps {
   onToggleSidebar?: () => void;
 }
 
-function ConversationList() {
+export function ConversationList() {
   const conversations = useConversations();
   const chat = useChat();
   const toast = useToast();
+  // The list answers in a blink on a local server; five grey rows for one frame
+  // are a flicker, so they wait the same 200 ms the skeletons elsewhere do.
+  const slowLoad = useDelayedFlag(conversations.status === 'loading', 200);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftTitle, setDraftTitle] = useState('');
   const [renameError, setRenameError] = useState<string | null>(null);
@@ -49,6 +53,9 @@ function ConversationList() {
 
   if (conversations.items.length === 0) {
     if (conversations.status === 'loading') {
+      if (!slowLoad) {
+        return <div className="conversation-list conversation-list--empty" aria-busy="true" />;
+      }
       return (
         <div className="conversation-list conversation-list--loading" aria-busy="true">
           {[0, 1, 2, 3, 4].map((index) => (
