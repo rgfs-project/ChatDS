@@ -889,9 +889,9 @@
 .composer__input {
   flex: 1;
   width: 100%;
-  min-height: 32px;
+  min-height: var(--control-h);
   max-height: 220px;
-  padding: 4px 2px;
+  padding: calc((var(--control-h) - 1.5em) / 2) 2px;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
