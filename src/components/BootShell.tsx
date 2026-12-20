@@ -10,7 +10,10 @@ import { cx } from '../lib/cn';
  * signed-out reader must never see a signed-in-looking shell.
  *
  * The same markup is in `index.html`, inside `#root`, so the document paints
- * the frame before the bundle runs; a test fails if the two drift.
+ * the frame before the bundle runs, and `index.html` carries the critical CSS
+ * to paint it, because in development the app's stylesheet arrives with the
+ * bundle and would otherwise leave raw text in the corner. A test fails if the
+ * markup or that CSS drifts.
  */
 export function BootShell({
   message = 'Loading ChatDS…',
@@ -25,10 +28,15 @@ export function BootShell({
     <div className="app-shell app-shell--boot" aria-busy="true">
       <div className="app-body">
         <aside className="sidebar sidebar--boot" aria-hidden="true">
-          <div className="sidebar__brand">
-            <span className="sidebar__brand-link">
-              <span className="sidebar__brand-name">ChatDS</span>
-            </span>
+          <div className="sidebar__inner">
+            <div className="sidebar__brand">
+              <span className="sidebar__brand-link">
+                <span className="sidebar__brand-name">ChatDS</span>
+              </span>
+              <span className="sidebar__brand-actions">
+                <span className="boot-shell__spacer" />
+              </span>
+            </div>
           </div>
         </aside>
         <main id="main" className="app-main">

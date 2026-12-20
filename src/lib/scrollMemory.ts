@@ -9,8 +9,8 @@ import { cutScrollTo } from './scroll';
  *
  * The saved thing is a turn, not a pixel offset: `scrollTop` only means the same
  * position if the transcript lays out to exactly the same height, and it never
- * does — a web font arrives, an image decodes, the tail spacer is rebuilt
- * against the new viewport. So the anchor is the first turn still on screen and
+ * does — a web font arrives, an image decodes, the composer grows. So the
+ * anchor is the first turn still on screen and
  * how far its top sits above the viewport's, which survives a reflow.
  *
  * A turn is named by its place in the transcript, not by an id: messages only

@@ -75,7 +75,7 @@ export interface SendMessageInput {
   modelId: string;
 }
 
-interface ChatState {
+export interface ChatState {
   conversationId: string | null;
   conversation: ConversationDto | null;
   messages: ChatMessage[];
@@ -124,7 +124,7 @@ function createInitialState(): ChatState {
   return { ...INITIAL_STATE, conversationId: stored, loadStatus: 'loading' };
 }
 
-const INITIAL_STATE: ChatState = {
+export const INITIAL_STATE: ChatState = {
   conversationId: null,
   conversation: null,
   messages: [],
@@ -264,7 +264,7 @@ function upsertMessage(messages: ChatMessage[], message: ChatMessage): ChatMessa
 
 /* -------------------------------- reducer --------------------------------- */
 
-type ChatAction =
+export type ChatAction =
   | { type: 'open'; id: string | null }
   | { type: 'adopt'; conversation: ConversationDto }
   | { type: 'loadStart'; id: string }
@@ -300,9 +300,14 @@ type ChatAction =
   | { type: 'dismissSendError' }
   | { type: 'logout' };
 
-function chatReducer(state: ChatState, action: ChatAction): ChatState {
+export function chatReducer(state: ChatState, action: ChatAction): ChatState {
   switch (action.type) {
     case 'open': {
+      // Opening the conversation already open must change nothing. It used to
+      // empty the transcript, so any reload of the same conversation — an auth
+      // epoch, a retry, a re-open from the sidebar — blanked the messages for
+      // as long as the fetch took, mid-answer included.
+      if (action.id === state.conversationId) return state;
       if (action.id === null) {
         return {
           ...state,

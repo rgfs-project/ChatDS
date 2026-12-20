@@ -56,6 +56,69 @@ describe('the boot frame', () => {
     expect(shape(staticShell())).toBe(shape(renderedShell()));
   });
 
+  it('styles the frame from the document, with values that match the tokens', () => {
+    // In development the app's stylesheet arrives with the bundle, so the
+    // document's own rules are all that paint the first frame. They are a copy
+    // of the design, and this is what stops the copy drifting.
+    const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
+    const inline = /<style>([\s\S]*?)<\/style>/.exec(html)?.[1];
+    expect(inline).toBeTruthy();
+    const css = inline ?? '';
+    const tokens = readFileSync(resolve(process.cwd(), 'src/styles/tokens.css'), 'utf8');
+
+    // Values are read straight out of tokens.css: the copy is only honest if
+    // it is the same number.
+    const block = (header: string): string => {
+      const from = tokens.indexOf(header);
+      if (from < 0) throw new Error(`no ${header} block in tokens.css`);
+      return tokens.slice(from + header.length, tokens.indexOf('}', from));
+    };
+    const root = block(':root {');
+    const dark = block(":root[data-theme='dark'] {");
+    const light = block(":root[data-theme='light'] {");
+    const value = (source: string, name: string): string => {
+      // Line-at-a-time, so the test does not have to know about escaping.
+      const entry = `--${name}:`;
+      const line = source
+        .split('\n')
+        .map((row) => row.trim())
+        .find((row) => row.startsWith(entry));
+      if (!line) throw new Error(`no ${name} in tokens.css`);
+      return line.slice(entry.length, line.endsWith(';') ? -1 : undefined).trim();
+    };
+
+    expect(css).toContain(`width: ${value(root, 'sidebar-w')};`);
+    expect(css).toContain(`height: ${value(root, 'titlebar-h')};`);
+    expect(css).toContain(`background: ${value(dark, 'bg')};`);
+    expect(css).toContain(`--boot-bg: ${value(light, 'bg')};`);
+    expect(css).toContain(`--boot-border: ${value(dark, 'surface-2')};`);
+    expect(css).toContain(`--boot-border: ${value(light, 'surface-2')};`);
+    expect(css).toContain(`--boot-text: ${value(dark, 'text-primary')};`);
+    expect(css).toContain(`--boot-text-dim: ${value(light, 'text-secondary')};`);
+
+    // Every class the shell uses must have a rule: one missing rule is a line
+    // of black-on-black text in the corner.
+    for (const className of [
+      'app-shell',
+      'app-body',
+      'sidebar',
+      'sidebar__inner',
+      'sidebar__brand',
+      'sidebar__brand-link',
+      'sidebar__brand-name',
+      'sidebar__brand-actions',
+      'boot-shell__spacer',
+      'app-main',
+      'titlebar',
+      'titlebar__title',
+      'boot-shell__body',
+      'boot-shell__note',
+      'sr-only',
+    ]) {
+      expect(css, className).toContain(`.${className} {`);
+    }
+  });
+
   it('tells the browser which canvas to paint before any CSS arrives', () => {
     const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
 

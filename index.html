@@ -23,14 +23,211 @@
       })();
     </script>
     <style>
-      /* Paint the canvas before the app stylesheet arrives, so a reload never
-         flashes the browser's default white. Both values mirror --bg in
-         tokens.css. */
+      /* The frame, painted from the document alone.
+         
+         The app's stylesheet is the only thing that normally says what this
+         markup looks like, and in development it arrives with the bundle: until
+         then every rule below is the difference between an app-shaped frame and
+         three lines of raw text in the corner. Every value here mirrors
+         `tokens.css` and `base.css`; a test fails if they drift apart, and once
+         the app's own stylesheet loads its rules win by document order. */
+
       html {
         background: #0f0f0f;
+        --boot-bg: #0f0f0f;
+        --boot-border: #282828;
+        --boot-text: #ededed;
+        --boot-text-dim: #a8a8a8;
       }
+
       html[data-theme='light'] {
         background: #faf7f0;
+        --boot-bg: #faf7f0;
+        --boot-border: #f0ebe1;
+        --boot-text: #1b1917;
+        --boot-text-dim: #5b564e;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body,
+      #root {
+        height: 100%;
+      }
+
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: var(--boot-bg);
+        color: var(--boot-text);
+        font-family:
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          Helvetica,
+          Arial,
+          sans-serif;
+        font-size: 0.9375rem;
+        letter-spacing: -0.006em;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* The same clip the app uses, so a note nobody has announced yet cannot
+         paint as an unstyled line of text. */
+      .sr-only {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        padding: 0 !important;
+        margin: -1px !important;
+        overflow: hidden !important;
+        clip: rect(0, 0, 0, 0) !important;
+        white-space: nowrap !important;
+        border: 0 !important;
+      }
+
+      .app-shell {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+        background: var(--boot-bg);
+      }
+
+      .app-body {
+        flex: 1;
+        min-height: 0;
+        min-width: 0;
+        display: flex;
+        overflow: hidden;
+      }
+
+      .sidebar {
+        position: relative;
+        flex: none;
+        width: 288px;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border-right: 1px solid var(--boot-border);
+        background: var(--boot-bg);
+      }
+
+      .sidebar--boot {
+        pointer-events: none;
+      }
+
+      .sidebar__inner {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+        padding: 14px 10px 12px;
+      }
+
+      .sidebar__brand {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 4px 18px 8px;
+      }
+
+      .sidebar__brand-link {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
+        padding: 2px;
+        color: var(--boot-text);
+        font-size: 0.9375rem;
+        font-weight: 600;
+        letter-spacing: -0.018em;
+      }
+
+      .sidebar__brand-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .sidebar__brand-actions {
+        display: flex;
+        flex: none;
+        align-items: center;
+      }
+
+      /* Where the collapse control will be: same box, no control, so the
+         wordmark does not move when the app paints it. */
+      .boot-shell__spacer {
+        display: block;
+        flex: none;
+        width: 36px;
+        height: 36px;
+      }
+
+      .app-main {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .titlebar {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        height: 64px;
+        padding: 0 14px 0 20px;
+        box-shadow: inset 0 -1px 0 var(--boot-border);
+      }
+
+      .titlebar__title {
+        min-width: 0;
+        margin: 0;
+        overflow: hidden;
+        color: var(--boot-text);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        letter-spacing: -0.018em;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .boot-shell__body {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        place-items: center;
+        align-content: center;
+        gap: 14px;
+        padding: 24px;
+      }
+
+      .boot-shell__note {
+        margin: 0;
+        color: var(--boot-text-dim);
+        font-size: 0.8125rem;
+        line-height: 1.45;
       }
     </style>
   </head>
@@ -44,10 +241,15 @@
       <div class="app-shell app-shell--boot" aria-busy="true">
         <div class="app-body">
           <aside class="sidebar sidebar--boot" aria-hidden="true">
-            <div class="sidebar__brand">
-              <span class="sidebar__brand-link">
-                <span class="sidebar__brand-name">ChatDS</span>
-              </span>
+            <div class="sidebar__inner">
+              <div class="sidebar__brand">
+                <span class="sidebar__brand-link">
+                  <span class="sidebar__brand-name">ChatDS</span>
+                </span>
+                <span class="sidebar__brand-actions">
+                  <span class="boot-shell__spacer"></span>
+                </span>
+              </div>
             </div>
           </aside>
           <main id="main" class="app-main">

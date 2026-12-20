@@ -1313,6 +1313,15 @@ h3:focus,
   pointer-events: none;
 }
 
+/* The empty box the collapse control will occupy, so the wordmark sits where it
+   will sit once the app paints. */
+.boot-shell__spacer {
+  display: block;
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+
 .boot-shell__body {
   flex: 1;
   min-height: 0;
