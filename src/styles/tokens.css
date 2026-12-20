@@ -93,33 +93,40 @@
 }
 
 /*
- * One colour scheme in two themes. The interface is a single neutral ramp:
- * four greys that step apart evenly from the canvas, so every raised thing is
- * exactly one step lighter than what it sits on, and nothing is tinted blue or
- * warm. Structure comes from a hairline, not from a shadow. The only colours
- * that are not grey are the accent (focus, selection, switches, checks) and the
- * three status tones.
+ * Three fills and three outlines, in both themes. Nothing else.
  *
- * Dark:  canvas #0a0a0a, one step #141414, two #1e1e1e, three #282828
- * Light: canvas #ffffff, one step #f6f6f6, two #ededed, three #e3e3e3
+ * The canvas is the regular fill: window, sidebar, chat, dialog bodies. One
+ * step away is --surface-1 (cards, composer, menus, panels); the state fill is
+ * --surface-2, which is one step off the canvas in the opposite direction so a
+ * hover reads on both: lighter than the canvas in dark, darker in light.
+ *
+ *   dark   canvas #0f0f0f  card #1b1b1b  state #282828
+ *   light  canvas #faf7f0  card #fffdf7  state #f0ebe1   (cream)
+ *
+ * Outlines come in three weights: --border-light for hairlines between rows,
+ * --border-regular for the outline of a control or panel, --border-darker for
+ * anything that floats over the scrim.
  */
 :root,
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --bg: #0a0a0a;
-  --surface-1: #141414;
-  --surface-2: #1e1e1e;
-  --surface-3: #282828;
+  --bg: #0f0f0f;
+  --surface-1: #1b1b1b;
+  --surface-2: #282828;
+
+  --border-light: #262626;
+  --border-regular: #363636;
+  --border-darker: #4c4c4c;
 
   --text-primary: #ededed;
-  --text-secondary: #a6a6a6;
+  --text-secondary: #a8a8a8;
   --text-tertiary: #909090;
   --text-on-accent: #ffffff;
 
   --accent: #0a84ff;
   --accent-hover: #3d9bff;
-  --accent-soft: #0f2a44;
+  --accent-soft: #12293f;
   --focus-ring: #0a84ff;
 
   --danger: #f0a9a2;
@@ -133,11 +140,8 @@
   --warning-soft: #2b2413;
 
   --overlay: rgb(0 0 0 / 66%);
-  --scrim: rgb(0 0 0 / 76%);
-  --selection: #123a63;
-
-  --border-subtle: #2a2a2a;
-  --border-strong: #3a3a3a;
+  --scrim: rgb(0 0 0 / 72%);
+  --selection: #1d3b5c;
 
   --shadow-pop: 0 16px 40px rgb(0 0 0 / 55%);
   --shadow-modal: 0 24px 64px rgb(0 0 0 / 60%);
@@ -148,42 +152,42 @@
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --bg: #ffffff;
-  --surface-1: #f6f6f6;
-  --surface-2: #ededed;
-  --surface-3: #e3e3e3;
+  --bg: #faf7f0;
+  --surface-1: #fffdf7;
+  --surface-2: #f0ebe1;
 
-  --text-primary: #141414;
-  --text-secondary: #545454;
-  --text-tertiary: #636363;
+  --border-light: #e8e2d5;
+  --border-regular: #d8d1c1;
+  --border-darker: #bfb6a3;
+
+  --text-primary: #1b1917;
+  --text-secondary: #5b564e;
+  --text-tertiary: #6c665c;
   --text-on-accent: #ffffff;
 
-  --accent: #0071e3;
-  --accent-hover: #0062c4;
-  --accent-soft: #e8f0fb;
-  --focus-ring: #0071e3;
+  --accent: #0a6fd8;
+  --accent-hover: #005cb8;
+  --accent-soft: #eaf1fb;
+  --focus-ring: #0a6fd8;
 
   --danger: #a52a1d;
-  --danger-soft: #fdeeec;
+  --danger-soft: #f8e9e5;
   --danger-fill: #b3352a;
   --danger-fill-hover: #9c2c22;
   --danger-on-fill: #ffffff;
   --success: #1b6b46;
-  --success-soft: #eaf6ef;
+  --success-soft: #e8f2ea;
   --warning: #77520a;
-  --warning-soft: #fdf4dd;
+  --warning-soft: #f7efd9;
 
-  --overlay: rgb(0 0 0 / 40%);
-  --scrim: rgb(0 0 0 / 28%);
-  --selection: #d9e8fa;
+  --overlay: rgb(20 18 14 / 40%);
+  --scrim: rgb(20 18 14 / 32%);
+  --selection: #d8e6f8;
 
-  --border-subtle: #e0e0e0;
-  --border-strong: #cfcfcf;
+  --shadow-pop: 0 16px 40px rgb(20 18 14 / 12%);
+  --shadow-modal: 0 24px 64px rgb(20 18 14 / 16%);
 
-  --shadow-pop: 0 16px 40px rgb(0 0 0 / 12%);
-  --shadow-modal: 0 24px 64px rgb(0 0 0 / 16%);
-
-  --scrollbar-thumb: #d2d2d2;
+  --scrollbar-thumb: #d5cebd;
 }
 
 @media (prefers-reduced-motion: reduce) {

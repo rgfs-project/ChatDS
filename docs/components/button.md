@@ -39,9 +39,9 @@ and an icon-only form (`IconButton`).
 
 | Variant | Rest | Hover | Active | Use |
 | --- | --- | --- | --- | --- |
-| `ghost` | Transparent surface, primary text | `--surface-2` | `--surface-3` | Toolbar actions, cancel, secondary navigation. |
+| `ghost` | Transparent surface, primary text | `--surface-2` | `--surface-2` | Toolbar actions, cancel, secondary navigation. |
 | `primary` | `--text-primary` background, `--bg` text | Same background at 90% opacity | 82% opacity | The one confirming action in a dialog or form. |
-| `subtle` | `--surface-2` background | `--surface-3` | `--surface-3` | Filters, chips-style actions, low-emphasis affordances. |
+| `subtle` | `--surface-2` background | `--surface-1` | `--surface-1` | Filters, chips-style actions, low-emphasis affordances. |
 | `danger` | `--danger` background, `--text-on-accent` text | `--danger-hover` | `--danger-hover` | Destructive confirmation. Never use for a safe action. |
 
 ## States

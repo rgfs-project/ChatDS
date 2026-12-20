@@ -101,7 +101,7 @@
   max-width: 520px;
   margin-top: 8vh;
   padding: 22px;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-regular);
   border-radius: var(--radius-lg);
   background: var(--surface-1);
   display: flex;
@@ -197,9 +197,9 @@
   gap: 6px;
   min-height: 32px;
   padding: 0 12px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-regular);
   border-radius: var(--radius-full);
-  background: var(--bg);
+  background: var(--surface-1);
   color: var(--text-secondary);
   font-size: var(--text-sm);
   font-weight: 500;
@@ -208,7 +208,7 @@
 }
 
 .jump-latest:hover {
-  background: var(--surface-1);
+  background: var(--surface-2);
   color: var(--text-primary);
 }
 
@@ -293,7 +293,7 @@
   max-width: 100%;
   padding: 10px 14px;
   border-radius: var(--radius-xl);
-  background: var(--surface-2);
+  background: var(--surface-1);
   color: var(--text-primary);
 }
 
@@ -438,7 +438,7 @@
   max-height: 340px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-left: 2px solid var(--border-strong);
+  border-left: 2px solid var(--border-regular);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   background: transparent;
   color: var(--text-secondary);
@@ -500,7 +500,7 @@
 
 .attachment {
   max-width: 100%;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-regular);
   border-radius: var(--radius-md);
   background: var(--surface-1);
   overflow: hidden;
@@ -659,7 +659,7 @@
 
 .markdown blockquote {
   padding: 2px 0 2px 12px;
-  border-left: 2px solid var(--border-strong);
+  border-left: 2px solid var(--border-regular);
   border-radius: 0;
   background: transparent;
   color: var(--text-secondary);
@@ -669,7 +669,7 @@
   height: 1px;
   margin: 1.5em 0;
   border: 0;
-  background: var(--border-subtle);
+  background: var(--border-light);
 }
 
 .markdown img {
@@ -688,7 +688,7 @@
 
 .markdown kbd {
   padding: 0.1em 0.35em;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-regular);
   border-radius: var(--radius-xs);
   background: var(--surface-2);
   font-family: var(--font-mono);
@@ -722,7 +722,7 @@
 .markdown th,
 .markdown td {
   padding: 7px 10px;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-light);
   text-align: left;
   vertical-align: top;
 }
@@ -746,7 +746,7 @@
   max-width: 100%;
   margin-block: 1em;
   overflow: hidden;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-regular);
   border-radius: var(--radius-md);
   background: var(--surface-1);
 }
@@ -758,7 +758,7 @@
   gap: 8px;
   min-height: 32px;
   padding: 2px 6px 2px 12px;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-light);
   background: transparent;
 }
 
@@ -786,7 +786,7 @@
 }
 
 .code-block__copy:hover {
-  background: var(--surface-3);
+  background: var(--surface-2);
   color: var(--text-primary);
 }
 
@@ -843,7 +843,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 6px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-regular);
   border-radius: var(--radius-xl);
   background: var(--surface-1);
   transition:
@@ -881,7 +881,7 @@
 }
 
 .composer:focus-within {
-  border-color: var(--border-strong);
+  border-color: var(--border-darker);
   outline: none;
   background: var(--surface-1);
 }
@@ -948,29 +948,14 @@
 }
 
 .composer__send.btn--primary:disabled {
-  background: var(--surface-3);
+  background: var(--surface-2);
   color: var(--text-tertiary);
   opacity: 1;
 }
 
 .composer__stop.btn--subtle {
-  background: var(--surface-3);
+  background: var(--surface-2);
   color: var(--text-primary);
-}
-
-.composer__count {
-  color: var(--text-tertiary);
-  font-size: var(--text-2xs);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.composer__count--near {
-  color: var(--warning);
-}
-
-.composer__count--over {
-  color: var(--danger);
 }
 
 .composer__uploading {
@@ -1077,7 +1062,7 @@
   min-width: 0;
   max-width: 100%;
   padding: 6px 6px 6px 8px;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-regular);
   border-radius: var(--radius-md);
   background: var(--surface-2);
 }
@@ -1117,7 +1102,7 @@
   margin-top: 2px;
   overflow: hidden;
   border-radius: var(--radius-full);
-  background: var(--surface-3);
+  background: var(--surface-1);
 }
 
 .attachment-chip__progress > span {
@@ -1147,7 +1132,7 @@
 }
 
 .attachment-chip__remove:hover {
-  background: var(--surface-3);
+  background: var(--surface-2);
   color: var(--text-primary);
 }
 

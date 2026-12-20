@@ -70,10 +70,10 @@ If any item in a group has `checked` defined, items in that group use
   is positioned in a portal, anchors by its bottom edge when it opens above the
   trigger (so a short panel stays next to it), and is clamped to an 8px viewport
   gutter. It scrolls internally with a capped height.
-- **Hover** – menu items step to `--surface-3`; checked items use accent-soft.
+- **Hover** – menu items step to `--surface-2`, one step off the panel's `--surface-1`.
 - **Focus-visible** – the global 2px ring on the trigger; menu items use the
   same ring inset by 2px so it is never clipped by the scrolling panel.
-- **Selected / checked** – `--accent-soft` background, accent check icon, and
+- **Selected / checked** – `--surface-2` background, accent check icon, and
   `aria-checked="true"`.
 - **Disabled** – 45% opacity, native disabled, skipped by arrow navigation.
 - **Danger** – danger text/icon; hover uses `--danger-soft`.

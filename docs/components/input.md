@@ -59,9 +59,9 @@ Render a native checkbox with a clickable label and optional hint.
 
 | State | Visual |
 | --- | --- |
-| Rest | `--surface-2` fill, no border, 10px radius, 40px min height. |
-| Hover | `--surface-3` fill (inputs that are not disabled). |
-| Focus-visible | 2px `--focus-ring` outline with 2px offset; background returns to `--surface-2`. |
+| Rest | `--bg` fill (the field is the canvas colour, cut into the surface), 1px `--border-regular` outline, 8px radius, 40px min height. |
+| Hover | Outline stays `--border-regular`; the fill does not change. |
+| Focus-visible | 2px `--focus-ring` outline with 2px offset; the fill lifts one step to `--surface-1`. |
 | Filled | Same as rest; the value is always `--text-primary`. |
 | Placeholder | `--text-tertiary`, not used as a substitute for a label. |
 | Required | Visible asterisk in the label plus native `required`. |

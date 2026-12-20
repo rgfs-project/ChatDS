@@ -319,30 +319,32 @@ once, in order, by `src/styles/app.css`.
 | Admin | `admin.css` | Administration surfaces |
 | Responsive | `responsive.css` | Narrow-window layout, reduced motion |
 
-**Palette.** One scheme in two themes, and it is a single neutral ramp: four greys
-that step evenly away from the canvas, with no blue cast in the dark theme and no
-warm cast in the light one. A raised object is one step off what it sits on, a hover
-is one step off the surface it fills, and structure comes from a hairline,
-so the conversation stays the loudest thing on screen. The only colours that are not
-grey are the accent and the three status tones. Dark is the primary theme; light runs
-the same ramp downwards from white.
+**Palette.** Three fills and three outlines, in both themes, and nothing else.
+
+The canvas is one colour for the whole window — sidebar, chat, dialog bodies — so no
+seam ever runs down the page. One step away is the card fill (composer, menus,
+panels, bubbles). The third is the state fill: it steps off the canvas in the
+direction that stays visible on both, so it is lighter than the canvas in dark and
+darker in light. Dark is graphite; light is cream. Outlines come in three weights:
+a hairline between rows, the outline of a control or panel, and the outline of
+anything that floats over the scrim.
 
 | Token | Dark | Light | Where it goes |
 |---|---|---|---|
-| `--bg` | `#0a0a0a` | `#ffffff` | The canvas: window, sidebar, chat, settings rail. One colour, so no seam runs down the window |
-| `--surface-1` | `#141414` | `#f6f6f6` | A raised object: composer, menu, popover, modal |
-| `--surface-2` | `#1e1e1e` | `#ededed` | A panel inside a raised object, and a hover or selection on the canvas |
-| `--surface-3` | `#282828` | `#e3e3e3` | A hover inside a raised object, a pressed control, the open pane in the settings rail, the avatar chip |
-| `--border-subtle` | `#2a2a2a` | `#e0e0e0` | Hairline rules, insets, table dividers |
-| `--border-strong` | `#3a3a3a` | `#cfcfcf` | Outlines of the composer, menus and modals |
-| `--text-primary` | `#ededed` | `#141414` | Reading text and every label |
-| `--text-secondary` | `#a6a6a6` | `#545454` | Supporting text and values |
-| `--text-tertiary` | `#909090` | `#636363` | Meta: row details, group headings, counts |
+| `--bg` | `#0f0f0f` | `#faf7f0` | The canvas: window, sidebar, chat, dialog body and rail |
+| `--surface-1` | `#1b1b1b` | `#fffdf7` | One step off the canvas: composer, menu, popover, panel, bubble |
+| `--surface-2` | `#282828` | `#f0ebe1` | The state fill: hover, selection, pressed, chip, switch track |
+| `--border-light` | `#262626` | `#e8e2d5` | Hairlines: row dividers, table rules, dock and rail edges |
+| `--border-regular` | `#363636` | `#d8d1c1` | The outline of a control, panel, card or block |
+| `--border-darker` | `#4c4c4c` | `#bfb6a3` | Menus, modals, palette, toasts, and the focused composer |
+| `--text-primary` | `#ededed` | `#1b1917` | Reading text and every label |
+| `--text-secondary` | `#a8a8a8` | `#5b564e` | Supporting text and values |
+| `--text-tertiary` | `#909090` | `#6c665c` | Meta: row details, group headings, counts |
 
-There are no per-component colours left: `--panel-surface`, `--panel-hover`,
-`--bg-subtle`, `--user-bubble`, `--surface-inverse` and `--text-inverse` all folded
-into the ramp above, so a component can only ask for a step, never for a shade of
-its own.
+There are no per-component colours: `--bg-subtle`, `--panel-surface`, `--panel-hover`,
+`--user-bubble`, `--surface-3`, `--border-subtle` and `--border-strong` are all gone,
+so a component asks for one of the three fills or one of the three outlines and
+cannot introduce a shade of its own.
 
 | Element | Implemented choice |
 |---|---|
