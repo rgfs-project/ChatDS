@@ -46,14 +46,17 @@ All variants keep text at primary/secondary contrast; error body text uses
 
 ## States
 
-- **Entering** – `toast-in` fades and lifts 6px into place over
-  `--duration-base`.
+- **Placement** – the viewport is anchored to the top right of the window
+  (`top: max(16px, var(--safe-top))`), above the scrim and every dialog, and
+  stacks downward as new banners arrive.
+- **Entering** – `toast-in` slides the card down from above the window edge and
+  fades it in over `--duration-slow`, the way a macOS notification arrives.
 - **Visible** – stays until its timer elapses, the close button is activated,
   or the parent dismisses it.
 - **Paused** – hovering or focusing anywhere inside the card clears the
   auto-dismiss timer; leaving/blurring restarts the remaining duration.
-- **Exiting** – `toast--leaving` fades and moves down 4px for 150ms, then the
-  item is removed from state.
+- **Exiting** – `toast--leaving` slides the card back up out of the window and
+  fades it over `--duration-base`, then the item is removed from state.
 - **Reduced motion** – transitions and animations are disabled; content still
   appears and disappears.
 

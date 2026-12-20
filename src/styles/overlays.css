@@ -944,8 +944,10 @@
 
 .toast-viewport {
   position: fixed;
+  /* The first banner's centre lands on the brand row's centre line (32px), so
+     the top of the window reads as one row rather than two. */
+  top: calc(var(--safe-top) + 9px);
   right: 16px;
-  bottom: max(16px, var(--safe-bottom));
   z-index: var(--z-toast);
   display: flex;
   flex-direction: column;
@@ -960,20 +962,19 @@
   display: flex;
   width: fit-content;
   max-width: 100%;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
-  padding: 10px 8px 10px 12px;
+  padding: 4px 8px 4px 12px;
   border: 1px solid var(--border-darker);
   border-radius: var(--radius-lg);
   background: var(--surface-1);
   color: var(--text-primary);
   box-shadow: var(--shadow-pop);
-  animation: toast-in var(--duration-base) var(--ease-standard);
+  animation: toast-in var(--duration-slow) var(--ease-standard);
 }
 
 .toast__icon {
   flex: none;
-  margin-top: 1px;
   color: var(--text-secondary);
 }
 
@@ -1012,13 +1013,19 @@
 }
 
 .toast--leaving {
-  animation: toast-out 150ms var(--ease-standard) forwards;
+  animation: toast-out var(--duration-base) var(--ease-standard) forwards;
 }
 
+/* Banners drop in from the top edge and leave the way they came, the way a
+   macOS notification does: the start and end frames put the card fully above
+   the window, so the motion reads as a slide rather than a fade. */
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(calc(-100% - var(--safe-top) - 9px));
+  }
+  60% {
+    opacity: 1;
   }
   to {
     opacity: 1;
@@ -1027,8 +1034,12 @@
 }
 
 @keyframes toast-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
   to {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(calc(-100% - var(--safe-top) - 9px));
   }
 }
