@@ -5,7 +5,6 @@ import { LIMITS } from '@shared/api';
 import { Plus, Trash2 } from 'lucide-react';
 import { api } from '../../api/endpoints';
 import { useResource } from '../../lib/useResource';
-import { useAuth } from '../../state/auth';
 import { useToast } from '../../state/toast';
 import { errorMessage } from '../../lib/errors';
 import { AdminError, AdminLoading } from './AdminShared';
@@ -22,10 +21,6 @@ import {
   SettingsSelectRow,
   SettingsToggleRow,
 } from '../settings/SettingsList';
-
-function roleLabel(role: Role): string {
-  return role === 'admin' ? 'Administrator' : 'Member';
-}
 
 function NewUserForm({ onCreated }: { onCreated: () => void }) {
   const toast = useToast();
@@ -154,7 +149,7 @@ function UserDetail({
         </SettingsSelectRow>
         <SettingsToggleRow
           label="Allow sign-in"
-          detail="A disabled account keeps its conversations but cannot sign in."
+
           checked={status === 'active'}
           disabled={busy}
           onChange={(checked) => {
@@ -184,7 +179,6 @@ function UserDetail({
 }
 
 export function AdminUsers() {
-  const auth = useAuth();
   const toast = useToast();
   const { push, pop } = useSettingsPages();
   const resource = useResource<AdminUserListDto>('/api/admin/users');
@@ -294,9 +288,7 @@ export function AdminUsers() {
                 <SettingsNavRow
                   key={user.id}
                   label={user.username}
-                  detail={`${roleLabel(user.role)} · ${
-                    user.status === 'active' ? 'Active' : 'Disabled'
-                  }${auth.user?.id === user.id ? ' · You' : ''}`}
+
                   value={`${user.conversationCount} ${
                     user.conversationCount === 1 ? 'chat' : 'chats'
                   }`}

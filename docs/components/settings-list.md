@@ -26,8 +26,9 @@ nothing sits above it.
 
 The panel is the whole group. There is no title above it and no caption under
 it: the page title in the dialog header names the pane, and an explanatory
-sentence under a panel is a second layer of chrome the pane does not need. If a
-row needs to explain itself, that belongs in the row's own `detail`.
+sentence under a panel is a second layer of chrome the pane does not need. A row
+does not explain itself either: its label is the whole sentence, and anything
+that would have been a caption underneath belongs in a tooltip or a sub-page.
 
 The panel is a rounded `--surface-1` block, one step off the dialog canvas, with a
 `--border` outline. It has
@@ -38,11 +39,12 @@ resource renders `SettingsPanelNote tone="error"` with its Retry control.
 
 ## Rows
 
-Every row is 40 px tall (`--row-h`), label on the left, value or control
+Every row is exactly 40 px tall (`--row-h`), label on the left, value or control
 right-aligned, with the divider drawn by a pseudo-element so it starts at the
-label and reaches the right edge. A row that carries a `detail` line under its
-label grows by that line, never by its own padding. Labels are `--text-sm` and
-details `--text-2xs`: a two-line row is taller, never louder.
+label and reaches the right edge. One line and one height is the whole rule: a
+list reads as a stack of equal cells, so a row only grows for a validation
+message (`settings-row--invalid`), which cannot be clipped. Labels are
+`--text-sm`.
 
 | Component | Right side | States |
 | --- | --- | --- |
