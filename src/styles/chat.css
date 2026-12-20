@@ -490,6 +490,19 @@
   overflow: hidden;
 }
 
+.attachment__open {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.attachment__open:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
 .attachment--image img {
   display: block;
   width: auto;

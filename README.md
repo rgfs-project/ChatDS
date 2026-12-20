@@ -201,6 +201,12 @@ docs/            design, provider notes, component docs, build report
 .Phases/         the specification this build follows
 ```
 
+## Images
+
+Image attachments render as thumbnails in the transcript. Click one to open it
+full-window; arrow keys move through the images in that message, Escape closes
+and returns you to the thumbnail.
+
 ## Verification status
 
 All quality gates (format, lint, typecheck, 173 tests, build, `verify`, browser E2E, production audit) pass on this checkout. Live llama.cpp behaviour is **UNVERIFIED** — no endpoint was available; see [docs/provider-notes.md](docs/provider-notes.md) and [docs/BUILD-REPORT.md](docs/BUILD-REPORT.md) for what was and was not proven.

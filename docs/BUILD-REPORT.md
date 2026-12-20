@@ -117,7 +117,9 @@ icons dominate the bundle. It is a known trade-off, not a hidden failure.
 `PLAN.md` lists five **proposed** extension phases (15-19). None had contracts or
 phase prompts in `.Phases/`, and none are part of this build:
 
-- **Media viewer** — images render inline; there is no lightbox/gallery viewer.
+- ~~**Media viewer**~~ — implemented: clicking a thumbnail opens a full-window viewer
+  (`docs/components/media-viewer.md`) with previous/next inside a message, Escape,
+  focus restore, and an "Open original" link.
 - **Tool-use framework** — no model-invoked tools; the provider client does not send
   or parse `tools` / `tool_calls`, and the canonical Markdown format has no tool blocks.
 - **ZIM/Kiwix** — no offline library integration, no Kiwix API client, no `.zim` handling.
@@ -126,8 +128,9 @@ phase prompts in `.Phases/`, and none are part of this build:
 - **Auto compaction** — prompt assembly truncates to the context budget; it does not
   summarise older turns.
 
-The GUI sketch in `PLAN.md` also mentions a regenerate action. It was not repeated in the
-phase prompts and is not implemented; generation errors show the error but offer no retry.
+The GUI sketch in `PLAN.md` also mentions a regenerate action. It is now implemented
+(`POST /api/generations/regenerate`, `POST /api/generations/edit-last`), together with an
+inline edit of the last prompt; see `ARCHITECTURE.md` §5.
 Conversation search **is** implemented (sidebar search filters the chat list client-side).
 
 ## Not verified

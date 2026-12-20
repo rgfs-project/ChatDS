@@ -24,6 +24,7 @@ async function main(): Promise<void> {
     chunkDelayMs: 40,
     includeUsage: true,
     models: ['mock-model', 'mock-vision'],
+    contextLength: 32_768,
   });
 
   await fs.writeFile(
@@ -40,7 +41,7 @@ async function main(): Promise<void> {
             apiKey: null,
             timeoutMs: 20_000,
             contextTokens: 8192,
-            capabilities: { vision: false, reasoning: true },
+            capabilities: { vision: true, reasoning: true },
           },
         ],
       },

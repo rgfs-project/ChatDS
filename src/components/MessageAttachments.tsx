@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { AlertTriangle, FileText } from 'lucide-react';
 import type { AttachmentRefDto } from '@shared/api';
 import { api } from '../api/endpoints';
 import { formatBytes } from '../lib/format';
+import { MediaViewer } from './MediaViewer';
 
 export function MessageAttachments({
   attachments,
@@ -10,6 +12,11 @@ export function MessageAttachments({
   attachments: AttachmentRefDto[];
   className?: string;
 }) {
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
+  const images = attachments.filter(
+    (attachment) => attachment.kind === 'image' && !attachment.missing,
+  );
+
   if (attachments.length === 0) return null;
 
   return (
@@ -26,12 +33,13 @@ export function MessageAttachments({
           );
         }
         if (attachment.kind === 'image') {
+          const imageIndex = images.findIndex((image) => image.id === attachment.id);
           return (
             <li key={attachment.id} className="attachment attachment--image">
-              <a
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                className="attachment__open"
+                onClick={() => setViewerIndex(imageIndex)}
                 aria-label={`Open image ${attachment.filename}`}
               >
                 <img
@@ -41,7 +49,7 @@ export function MessageAttachments({
                   decoding="async"
                   referrerPolicy="no-referrer"
                 />
-              </a>
+              </button>
             </li>
           );
         }
@@ -57,6 +65,12 @@ export function MessageAttachments({
           </li>
         );
       })}
+      <MediaViewer
+        open={viewerIndex !== null}
+        images={images}
+        startIndex={viewerIndex ?? 0}
+        onClose={() => setViewerIndex(null)}
+      />
     </ul>
   );
 }

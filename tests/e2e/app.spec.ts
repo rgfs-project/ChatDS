@@ -72,24 +72,6 @@ test('the rail holds every glyph on the row it occupies when expanded', async ({
   }
 });
 
-async function contrast(node: { foreground: string; background: string }): Promise<number> {
-  const channel = (value: number) => {
-    const c = value / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  };
-  const luminance = (color: string) => {
-    const channels = color
-      .replace(/[^0-9.,]/g, '')
-      .split(/[.,]/)
-      .map(Number);
-    const [r = 0, g = 0, b = 0] = channels;
-    return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
-  };
-  const a = luminance(node.foreground);
-  const b = luminance(node.background);
-  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-}
-
 test('every line in the app draws the same tone', async ({ page }) => {
   await signIn(page);
   const seams = () =>
@@ -228,6 +210,35 @@ test('attaches a text file, sends it, and shows it after a reload', async ({ pag
   await expect(transcript(page).getByText(REPLY)).toBeVisible({ timeout: 30_000 });
   await page.reload();
   await expect(transcript(page).getByText('e2e-notes.txt')).toBeVisible();
+});
+
+test('opens an image from a message in the viewer and closes back onto its thumbnail', async ({
+  page,
+}) => {
+  await signIn(page);
+  await newConversation(page);
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  await page.locator('input[type="file"]').setInputFiles([
+    { name: 'dot-one.png', mimeType: 'image/png', buffer: png },
+    { name: 'dot-two.png', mimeType: 'image/png', buffer: png },
+  ]);
+  await page.getByLabel('Message', { exact: true }).fill('Two dots.');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(transcript(page).getByText(REPLY)).toBeVisible({ timeout: 30_000 });
+
+  const thumbnail = transcript(page).getByRole('button', { name: 'Open image dot-one.png' });
+  await thumbnail.click();
+  await expect(page.getByRole('dialog', { name: 'Image 1 of 2: dot-one.png' })).toBeVisible();
+
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('dialog', { name: 'Image 2 of 2: dot-two.png' })).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(thumbnail).toBeFocused();
 });
 
 test('reaches administration through settings only', async ({ page }) => {
