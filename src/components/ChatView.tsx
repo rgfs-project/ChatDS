@@ -10,9 +10,9 @@ import { cx } from '../lib/cn';
 import { ErrorBoundary } from './ErrorBoundary';
 import { ProblemView } from './ProblemView';
 import { Composer } from './Composer';
+import { DeleteConversationDialog } from './DeleteConversationDialog';
 import { Transcript } from './Transcript';
 import { Button } from './ui/Button';
-import { Modal } from './ui/Modal';
 import { Skeleton, SkeletonLines } from './ui/Skeleton';
 
 function ConversationSkeleton() {
@@ -219,52 +219,5 @@ export function ChatView() {
         onConfirm={() => void confirmDelete()}
       />
     </div>
-  );
-}
-
-function DeleteConversationDialog({
-  open,
-  title,
-  deleting,
-  error,
-  onClose,
-  onConfirm,
-}: {
-  open: boolean;
-  title: string;
-  deleting: boolean;
-  error: string | null;
-  onClose: () => void;
-  onConfirm: () => void;
-}) {
-  return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title="Delete conversation?"
-      description={
-        <>
-          “{title}” and all of its messages and attachments will be permanently deleted. This cannot
-          be undone.
-        </>
-      }
-      size="sm"
-      footer={
-        <div className="modal__actions">
-          <Button onClick={onClose} disabled={deleting} data-autofocus>
-            Cancel
-          </Button>
-          <Button variant="danger" loading={deleting} onClick={onConfirm}>
-            Delete conversation
-          </Button>
-        </div>
-      }
-    >
-      {error ? (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      ) : null}
-    </Modal>
   );
 }

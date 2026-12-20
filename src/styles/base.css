@@ -549,6 +549,60 @@ h3:focus,
   outline: none;
 }
 
+/* ------------------------------- title bar -------------------------------- */
+
+/* The bar and the sidebar's brand row share one horizontal axis: 14px of frame
+   plus half of the 36px row is 32px, so this row is twice that and centres its
+   content on the same line as the wordmark and the collapse toggle beside it. */
+
+.titlebar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 64px;
+  padding: 0 14px 0 20px;
+}
+
+.titlebar__title {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: var(--tracking-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.titlebar__more {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.titlebar__more:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--text-primary);
+}
+
+.titlebar__rename {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 /* --------------------------------- sidebar -------------------------------- */
 
 .sidebar {

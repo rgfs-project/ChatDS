@@ -431,3 +431,25 @@ test('pressing New chat does not create empty conversations', async ({ page }) =
 
   expect(await count()).toBe(before);
 });
+
+test('names the open chat in the title bar and renames it from there', async ({ page }) => {
+  await signIn(page);
+  await newConversation(page);
+  await page.getByLabel('Message', { exact: true }).fill('Title bar chat');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText(REPLY).first()).toBeVisible();
+
+  const title = page.locator('.titlebar__title');
+  await expect(title).toHaveText('Title bar chat');
+
+  await page.getByRole('button', { name: 'Conversation menu' }).click();
+  await page.getByRole('menuitem', { name: 'Rename' }).click();
+  await page.getByRole('dialog').getByLabel('Title').fill('Renamed from the title bar');
+  await page.getByRole('button', { name: 'Save' }).click();
+
+  await expect(title).toHaveText('Renamed from the title bar');
+  await expect(page).toHaveTitle('Renamed from the title bar · ChatDS');
+  await expect(page.getByRole('list', { name: 'Conversations' })).toContainText(
+    'Renamed from the title bar',
+  );
+});

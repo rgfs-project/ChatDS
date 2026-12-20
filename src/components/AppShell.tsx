@@ -10,6 +10,7 @@ import { ChatView } from './ChatView';
 import { LiveRegion } from './LiveRegion';
 import { NotFoundView } from './NotFoundView';
 import { Sidebar } from './Sidebar';
+import { TitleBar } from './TitleBar';
 
 const SIDEBAR_STORAGE_KEY = 'chatds.sidebar';
 const OPEN_CONVERSATION_KEY = 'chatds.openConversation';
@@ -128,7 +129,14 @@ export function AppShell() {
       <div className="app-body">
         <Sidebar collapsed={collapsed} onToggleSidebar={toggleSidebar} />
         <main id="main" className="app-main" tabIndex={-1}>
-          {route.name === 'not-found' ? <NotFoundView path={route.path} /> : <ChatView />}
+          {route.name === 'not-found' ? (
+            <NotFoundView path={route.path} />
+          ) : (
+            <>
+              <TitleBar />
+              <ChatView />
+            </>
+          )}
         </main>
       </div>
 

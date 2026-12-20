@@ -23,10 +23,10 @@ import { cx } from '../lib/cn';
 import { errorMessage } from '../lib/errors';
 
 import { accountSectionHref, navigateToChat } from '../lib/hashRoute';
+import { DeleteConversationDialog } from './DeleteConversationDialog';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Button, IconButton } from './ui/Button';
 import { Menu } from './ui/Menu';
-import { Modal } from './ui/Modal';
 import { Skeleton } from './ui/Skeleton';
 import { SearchPalette } from './SearchPalette';
 
@@ -239,33 +239,14 @@ function ConversationList() {
         })}
       </ul>
 
-      <Modal
+      <DeleteConversationDialog
         open={deleteTarget !== null}
+        title={deleteTarget?.title ?? ''}
+        deleting={deleting}
+        error={deleteError}
         onClose={() => setDeleteTarget(null)}
-        title="Delete conversation?"
-        description={
-          deleteTarget
-            ? `“${deleteTarget.title || 'New conversation'}” and all of its messages and attachments will be permanently deleted. This cannot be undone.`
-            : undefined
-        }
-        size="sm"
-        footer={
-          <div className="modal__actions">
-            <Button onClick={() => setDeleteTarget(null)} disabled={deleting} data-autofocus>
-              Cancel
-            </Button>
-            <Button variant="danger" loading={deleting} onClick={() => void confirmDelete()}>
-              Delete conversation
-            </Button>
-          </div>
-        }
-      >
-        {deleteError ? (
-          <p className="form-error" role="alert">
-            {deleteError}
-          </p>
-        ) : null}
-      </Modal>
+        onConfirm={() => void confirmDelete()}
+      />
     </>
   );
 }
