@@ -3,7 +3,7 @@ import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { ArrowDown, MessagesSquare } from 'lucide-react';
 import { useChat } from '../state/chat';
 import type { ChatMessage } from '../state/chat';
-import { computeSpacerHeight, isNearBottom } from '../lib/scroll';
+import { computeSpacerHeight, cutScrollTo, isNearBottom } from '../lib/scroll';
 import { usePrefersReducedMotion } from '../lib/useMediaQuery';
 import { MessageBubble } from './MessageBubble';
 import { EmptyState } from './ui/EmptyState';
@@ -122,13 +122,10 @@ export function Transcript() {
         element.scrollTop -
         12;
       origin.current = 'programmatic';
-      element.scrollTo({
-        top: Math.max(0, top),
-        behavior: reduceMotion ? 'auto' : 'smooth',
-      });
+      cutScrollTo(element, top);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [turn, turnActive, reduceMotion]);
+  }, [turn, turnActive]);
 
   /* Keep the spacer maths current as the reply (and an open reasoning block)
      changes height. Recomputing the spacer never moves the scroll position. */

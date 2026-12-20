@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import type { ApiError } from '../../api/client';
 import { errorMessage } from '../../lib/errors';
-import { useDelayedFlag } from '../../lib/useDelayedFlag';
 import { Button } from '../ui/Button';
 import { Skeleton, SkeletonLines } from '../ui/Skeleton';
 
@@ -11,24 +10,21 @@ export function AdminToolbar({ children }: { children: ReactNode }) {
 }
 
 export function AdminLoading({ label = 'Loading…', rows = 3 }: { label?: string; rows?: number }) {
-  // A section switch on a local server answers inside two frames. The skeleton
-  // waits the same 200 ms the transcript does, so hopping between admin
-  // sections never paints rows that are gone before they read.
-  const visible = useDelayedFlag(true, 200);
-
+  // useResource keeps the last answer for a section, so this only paints when
+  // there is nothing to show: a section opened for the first time. It paints
+  // the rows at once — an empty panel under the heading is a worse flicker than
+  // the rows themselves, and a revisit never reaches here.
   return (
     <div className="admin-loading" aria-busy="true">
       <p className="sr-only" role="status" aria-live="polite">
         {label}
       </p>
-      {visible
-        ? Array.from({ length: rows }, (_, index) => (
-            <div className="admin-loading__row" key={index}>
-              <Skeleton className="skeleton--meta" />
-              <SkeletonLines count={2} />
-            </div>
-          ))
-        : null}
+      {Array.from({ length: rows }, (_, index) => (
+        <div className="admin-loading__row" key={index}>
+          <Skeleton className="skeleton--meta" />
+          <SkeletonLines count={2} />
+        </div>
+      ))}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeSpacerHeight, isNearBottom } from '../../src/lib/scroll';
+import { computeSpacerHeight, cutScrollTo, isNearBottom } from '../../src/lib/scroll';
 import { thinkingDuration, thoughtLabel } from '../../src/lib/thought';
 
 describe('computeSpacerHeight', () => {
@@ -54,5 +54,35 @@ describe('reasoning labels', () => {
   it('is defensive about malformed timestamps', () => {
     expect(thinkingDuration('not-a-date', '2024-05-01T10:00:00.000Z')).toBe(0);
     expect(thinkingDuration('2024-05-01T10:00:00.000Z', 'nope')).toBe(0);
+  });
+});
+
+describe('cutScrollTo', () => {
+  it('lands on the turn instead of sliding the transcript to it', () => {
+    const calls: Array<{ top: number; behavior: string }> = [];
+    const element = {
+      scrollTo: (options: ScrollToOptions) =>
+        calls.push({
+          top: Number(options.top),
+          behavior: String(options.behavior),
+        }),
+    };
+
+    cutScrollTo(element as unknown as HTMLElement, 640.4);
+
+    // A smooth scroll moves every message for half a second and reads as a
+    // flicker, so this must never ask for one.
+    expect(calls).toEqual([{ top: 640, behavior: 'auto' }]);
+  });
+
+  it('never asks to scroll above the top', () => {
+    const calls: Array<{ top: number }> = [];
+    const element = {
+      scrollTo: (options: ScrollToOptions) => calls.push({ top: Number(options.top) }),
+    };
+
+    cutScrollTo(element as unknown as HTMLElement, -40);
+
+    expect(calls).toEqual([{ top: 0 }]);
   });
 });

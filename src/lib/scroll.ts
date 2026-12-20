@@ -25,6 +25,16 @@ export function scrollToBottom(element: HTMLElement, behavior: ScrollBehavior = 
   element.scrollTo({ top: element.scrollHeight, behavior });
 }
 
+/**
+ * A scroll that lands on purpose — a new turn pushed into place, a restored
+ * conversation — cuts. Sliding it animates every message under the reader's
+ * eyes for half a second, which reads as the transcript jumping, so this is
+ * deliberately never a smooth scroll.
+ */
+export function cutScrollTo(element: Pick<HTMLElement, 'scrollTo'>, top: number): void {
+  element.scrollTo({ top: Math.max(0, Math.round(top)), behavior: 'auto' });
+}
+
 /** True when the element (or one of its ancestors) can be scrolled. */
 export function isScrollable(element: HTMLElement): boolean {
   return element.scrollHeight > element.clientHeight + 1;
