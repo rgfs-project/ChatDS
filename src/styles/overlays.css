@@ -645,6 +645,33 @@
   width: min(240px, 55%);
   min-height: var(--control-h);
   text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The browser's stepper is a second control inside a row that already has one.
+   The field keeps arrow-key stepping but loses the chrome. */
+.settings-row__input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.settings-row__input[type='number']::-webkit-outer-spin-button,
+.settings-row__input[type='number']::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+/* A panel of figures: one fixed column for the number, one for the reading of
+   that number, so every row ends on the same two edges instead of wherever its
+   own value happens to stop. */
+.settings-group--figures .settings-row__input {
+  width: 132px;
+}
+
+.settings-group--figures .settings-row__value {
+  width: 96px;
+  justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
 }
 
 .settings-form {

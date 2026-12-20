@@ -11,9 +11,15 @@ import { Switch } from '../ui/Switch';
  * its value, control, or chevron on the right. Nothing sits under a label except
  * a validation error, so a row never reads as a heading with a sub-heading.
  */
-export function SettingsGroup({ children }: { children: ReactNode }) {
+export function SettingsGroup({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <div className="settings-group">
+    <div className={cx('settings-group', className)}>
       <div className="settings-group__panel">{children}</div>
     </div>
   );

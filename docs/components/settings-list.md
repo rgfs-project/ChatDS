@@ -59,6 +59,19 @@ Row controls are chromeless: no border, no fill, and no hover fill, so a row
 reads as one line of text and not as a box inside a box. The hairline appears
 only on `:focus-visible`.
 
+Number fields drop the browser's stepper (`appearance: textfield`): a row
+already has one control, and two tiny arrows next to a right-aligned value read
+as damage. Arrow keys still step the value.
+
+A panel of figures (`<SettingsGroup className="settings-group--figures">`) fixes
+two columns — `132px` for the number and `96px` for the reading of it — so every
+row in the panel ends on the same two edges instead of wherever its own value
+happens to stop. Use it for byte counts and other annotated numbers.
+
+A provider's own row (Models pane) is a `SettingsValueRow` carrying the
+connection status, not a muted `<div>`: a row that looks disabled but does
+nothing is worse than a row that says something.
+
 `SettingsActionRow` is the row-shaped button. Give it a leading lucide icon so
 it reads as an action rather than as a value, and keep it left-aligned. Danger
 rows (`Sign out`, `Delete user…`, `Remove provider…`) keep the same geometry,

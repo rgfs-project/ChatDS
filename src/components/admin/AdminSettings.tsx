@@ -185,7 +185,7 @@ export function AdminSettings() {
         </SettingsPanelNote>
       ) : null}
 
-      <SettingsGroup>
+      <SettingsGroup className="settings-group--figures">
         <SettingsInputRow
           label="Maximum file size"
           type="number"

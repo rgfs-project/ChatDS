@@ -13,7 +13,9 @@ import {
   SettingsActionRow,
   SettingsGroup,
   SettingsPanelNote,
+  SettingsStatus,
   SettingsToggleRow,
+  SettingsValueRow,
 } from '../settings/SettingsList';
 
 export function AdminModels() {
@@ -90,12 +92,10 @@ export function AdminModels() {
       ) : (
         providers.map((provider) => (
           <SettingsGroup key={provider.id}>
-            <div className="settings-row settings-row--muted">
-              {provider.name}
-              {provider.status === 'stale' || provider.stale
-                ? ' · this list is stale, refresh it to see the current models'
-                : null}
-            </div>
+            <SettingsValueRow
+              label={provider.name}
+              value={<SettingsStatus status={provider.status} />}
+            />
             {provider.models.length === 0 ? (
               <div className="settings-row settings-row--muted">No models in this provider.</div>
             ) : (
