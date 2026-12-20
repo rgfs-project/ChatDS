@@ -53,6 +53,7 @@
   --sidebar-w-collapsed: 60px;
   --control-h: 36px;
   --row-h: 40px;
+  --titlebar-h: 64px;
   --composer-max: 760px;
   --content-max: 760px;
   --safe-top: env(safe-area-inset-top, 0px);
