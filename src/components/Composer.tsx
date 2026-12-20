@@ -16,7 +16,6 @@ import { ATTACHMENT_MAX_PER_MESSAGE, validateAttachmentFile } from '../lib/attac
 import { cx } from '../lib/cn';
 import { clearDraft, draftKey, getDraft, saveDraft } from '../lib/drafts';
 import { errorMessage, isUnauthenticated } from '../lib/errors';
-import { formatNumber } from '../lib/format';
 import { useDelayedFlag } from '../lib/useDelayedFlag';
 import { useChat } from '../state/chat';
 import { useConversations } from '../state/conversations';
@@ -499,18 +498,6 @@ export function Composer({ variant = 'dock' }: ComposerProps) {
             />
 
             <div className="composer__actions">
-              {text.length > 0 ? (
-                <span
-                  className={cx(
-                    'composer__count',
-                    overLimit && 'composer__count--over',
-                    text.length > LIMITS.messageMax * 0.9 && 'composer__count--near',
-                  )}
-                  aria-label={`${formatNumber(text.length)} of ${formatNumber(LIMITS.messageMax)} characters`}
-                >
-                  {formatNumber(text.length)} / {formatNumber(LIMITS.messageMax)}
-                </span>
-              ) : null}
               {uploadingCount > 0 ? (
                 <span className="composer__uploading">
                   Uploading {uploadingCount} {uploadingCount === 1 ? 'file' : 'files'}…
