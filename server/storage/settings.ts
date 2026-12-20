@@ -12,6 +12,10 @@ export interface StoredSettings {
   defaultProviderId?: string | null;
   defaultModelId?: string | null;
   hiddenModels?: string[];
+  kiwix?: {
+    baseUrl?: string | null;
+    books?: string[];
+  };
   attachments?: {
     maxFileSize?: number;
     maxPerMessage?: number;
@@ -89,6 +93,7 @@ export class SettingsStore {
       ...patch,
       version: 1,
       attachments: { ...current.attachments, ...patch.attachments },
+      kiwix: { ...current.kiwix, ...patch.kiwix },
     };
     await writeJsonAtomic(this.paths.settingsFile(), next);
     return next;
@@ -113,6 +118,14 @@ export class SettingsStore {
     };
   }
 
+  /** The offline library, if an admin configured one. Empty books means "search what is in it". */
+  kiwix(): Promise<{ baseUrl: string | null; books: string[] }> {
+    return this.get().then((settings) => ({
+      baseUrl: settings.kiwix?.baseUrl?.trim() ? settings.kiwix.baseUrl.trim() : null,
+      books: (settings.kiwix?.books ?? []).filter((book) => book.trim().length > 0),
+    }));
+  }
+
   async isModelHidden(providerId: string, modelId: string): Promise<boolean> {
     const settings = await this.get();
     return (settings.hiddenModels ?? []).includes(modelKey(providerId, modelId));
@@ -126,6 +139,7 @@ export class SettingsStore {
       defaultModelId: settings.defaultModelId ?? null,
       hiddenModels: settings.hiddenModels ?? [],
       attachments: await this.attachmentLimits(config),
+      kiwix: await this.kiwix(),
     };
   }
 

@@ -5,6 +5,7 @@ import { loadConfig } from '../server/config.js';
 import { createLogger } from '../server/logger.js';
 import { createRuntime } from '../server/runtime.js';
 import { startMockProvider } from '../server/testing/mockProvider.js';
+import { startMockLibrary } from '../server/testing/mockLibrary.js';
 import { Paths } from '../server/storage/paths.js';
 import { UserStore } from '../server/storage/users.js';
 
@@ -24,6 +25,8 @@ async function main(): Promise<void> {
     chunkDelayMs: 40,
     includeUsage: true,
     models: ['mock-model', 'mock-vision'],
+    toolCalls: [{ name: 'kiwix_search', arguments: '{"query":"aqueduct"}' }],
+    toolCallsTrigger: 'USE_LIBRARY',
     contextLength: 32_768,
   });
 
@@ -71,6 +74,10 @@ async function main(): Promise<void> {
   }
 
   const runtime = await createRuntime(config, logger);
+  /* The offline library is a second local server, so the library tools are
+     exercised end to end rather than stubbed. */
+  const library = await startMockLibrary();
+  await runtime.ctx.settings.update({ kiwix: { baseUrl: library.url, books: [] } });
   const server = http.createServer(runtime.app);
   await new Promise<void>((resolve) => server.listen(PORT, '127.0.0.1', resolve));
   process.stdout.write(`e2e server ready on http://127.0.0.1:${PORT}\n`);
@@ -78,6 +85,7 @@ async function main(): Promise<void> {
   const shutdown = (): void => {
     void runtime.close();
     void mock.close();
+    void library.close();
     server.closeAllConnections?.();
     server.close(() => process.exit(0));
     setTimeout(() => process.exit(0), 1000).unref();

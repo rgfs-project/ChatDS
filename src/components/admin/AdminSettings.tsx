@@ -11,6 +11,7 @@ import { formatBytes } from '../../lib/format';
 import { AdminError, AdminLoading } from './AdminShared';
 import { Button } from '../ui/Button';
 import {
+  SettingsActionRow,
   SettingsActions,
   SettingsGroup,
   SettingsInputRow,
@@ -38,6 +39,10 @@ export function AdminSettings() {
   const [maxPerMessage, setMaxPerMessage] = useState(String(LIMITS.maxAttachmentsPerMessage));
   const [maxTotalBytesPerUser, setMaxTotalBytesPerUser] = useState('1073741824');
   const [maxInlinedTextBytes, setMaxInlinedTextBytes] = useState('262144');
+  const [kiwixBaseUrl, setKiwixBaseUrl] = useState('');
+  const [kiwixBooks, setKiwixBooks] = useState('');
+  const [kiwixNote, setKiwixNote] = useState<string | null>(null);
+  const [kiwixTesting, setKiwixTesting] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -52,7 +57,35 @@ export function AdminSettings() {
     setMaxPerMessage(String(data.attachments.maxPerMessage));
     setMaxTotalBytesPerUser(String(data.attachments.maxTotalBytesPerUser));
     setMaxInlinedTextBytes(String(data.attachments.maxInlinedTextBytes));
+    setKiwixBaseUrl(data.kiwix.baseUrl ?? '');
+    setKiwixBooks(data.kiwix.books.join(', '));
   }, [settings.data]);
+
+  const kiwixBookList = () =>
+    kiwixBooks
+      .split(',')
+      .map((book) => book.trim())
+      .filter((book) => book.length > 0);
+
+  const testKiwix = async () => {
+    setKiwixNote(null);
+    setKiwixTesting(true);
+    try {
+      const status = await api.testKiwix({
+        ...(kiwixBaseUrl.trim() ? { baseUrl: kiwixBaseUrl.trim() } : {}),
+        books: kiwixBookList(),
+      });
+      setKiwixNote(
+        status.ok
+          ? `Reached the library: ${status.books.length} book${status.books.length === 1 ? '' : 's'}${status.language ? `, mostly ${status.language}` : ''}.`
+          : 'The library did not answer. Check the address and that kiwix-serve is running.',
+      );
+    } catch (error) {
+      setKiwixNote(errorMessage(error));
+    } finally {
+      setKiwixTesting(false);
+    }
+  };
 
   const providers = models.data?.providers ?? [];
   const selectedProvider = providers.find((provider) => provider.id === defaultProviderId);
@@ -97,6 +130,10 @@ export function AdminSettings() {
           maxPerMessage: perMessage,
           maxTotalBytesPerUser: totalBytes,
           maxInlinedTextBytes: inlined,
+        },
+        kiwix: {
+          baseUrl: kiwixBaseUrl.trim() || null,
+          books: kiwixBookList(),
         },
       });
       toast.notify({ variant: 'success', message: 'Settings saved.' });
@@ -228,6 +265,36 @@ export function AdminSettings() {
           detail={`≈ ${formatBytes(Number(maxInlinedTextBytes) || 0)}`}
           onChange={setMaxInlinedTextBytes}
         />
+      </SettingsGroup>
+
+      <SettingsGroup>
+        <SettingsInputRow
+          label="Offline library"
+          value={kiwixBaseUrl}
+          placeholder="http://kiwix.local:8080"
+          detail="A kiwix-serve address. Leave empty to offer no library tools."
+          onChange={(value) => {
+            setKiwixBaseUrl(value);
+            setKiwixNote(null);
+          }}
+        />
+        <SettingsInputRow
+          label="Books to search"
+          value={kiwixBooks}
+          placeholder="wikipedia_en_all_maxi"
+          detail="Comma separated book names. Empty searches the books in one language."
+          onChange={(value) => {
+            setKiwixBooks(value);
+            setKiwixNote(null);
+          }}
+        />
+        <SettingsActionRow
+          label="Test library"
+          value={kiwixTesting ? 'Asking…' : 'Reaches the catalog'}
+          onClick={() => void testKiwix()}
+          loading={kiwixTesting}
+        />
+        {kiwixNote ? <SettingsPanelNote>{kiwixNote}</SettingsPanelNote> : null}
       </SettingsGroup>
 
       {formError ? <SettingsPanelNote tone="error">{formError}</SettingsPanelNote> : null}

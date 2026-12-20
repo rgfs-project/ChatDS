@@ -9,10 +9,12 @@ ChatDS is built on one principle: **the workspace belongs to the user**. Convers
 - **Local-first** — one process, one host, no cloud dependencies
 - **Multi-user** — per-user directories, server-side sessions, strict authorization
 - **Provider-agnostic** — llama.cpp and any OpenAI-compatible endpoint
+- **Grounded** — optional offline library: the model searches a `kiwix-serve` instance (Wikipedia and friends) and answers from what it read, with the lookup kept in the transcript
 
-> **Scope:** this build covers the 14 core phases in `.Phases/`. The five
-> proposed extensions in `PLAN.md` (media viewer, tool-use framework,
-> ZIM/Kiwix, web browsing/search, auto compaction) are **not implemented**.
+> **Scope:** this build covers the 14 core phases in `.Phases/`. Of the five
+> proposed extensions in `PLAN.md`, the media viewer, regenerate/edit, the
+> tool-use framework and the offline library (kiwix-serve) are implemented;
+> web browsing/search and auto compaction are **not**.
 
 ## Requirements
 

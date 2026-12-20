@@ -62,6 +62,7 @@ export async function buildConversationDto(
         provider: message.provider,
         model: message.model,
         attachments: refs,
+        tools: message.tools,
       });
     }
   }

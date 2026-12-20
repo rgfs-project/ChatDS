@@ -1,9 +1,8 @@
-import http from 'node:http';
-import https from 'node:https';
 import type { IncomingMessage } from 'node:http';
 import { AppError } from '../errors.js';
 import type { Logger } from '../logger.js';
-import { resolveEndpoint, type ResolvedEndpoint, type UrlPolicy } from './ssrf.js';
+import { openValidated } from '../net/openValidated.js';
+import { resolveEndpoint, type UrlPolicy } from './ssrf.js';
 
 export interface ProviderSettings {
   id: string;
@@ -18,9 +17,25 @@ export interface ProviderSettings {
 export type ContentPart =
   { type: 'text'; text: string } | { type: 'image'; mediaType: string; dataBase64: string };
 
+export interface ProviderToolCall {
+  id: string;
+  name: string;
+  arguments: string;
+}
+
+/** One tool as the provider needs it: a name, what it does, and its JSON schema. */
+export interface ToolSpecWire {
+  name: string;
+  description: string;
+  parameters: Record<string, unknown>;
+}
+
 export interface ChatMessage {
-  role: 'system' | 'user' | 'assistant';
-  content: string | ContentPart[];
+  role: 'system' | 'user' | 'assistant' | 'tool';
+  /** null on an assistant turn that only carries tool calls. */
+  content: string | ContentPart[] | null;
+  toolCalls?: ProviderToolCall[];
+  toolCallId?: string;
 }
 
 export interface ModelInfo {
@@ -32,6 +47,7 @@ export interface ModelInfo {
 export interface ChatRequest {
   model: string;
   messages: ChatMessage[];
+  tools?: ToolSpecWire[];
   maxTokens?: number;
   temperature?: number;
   signal?: AbortSignal;
@@ -43,6 +59,7 @@ export interface ChatResult {
   finishReason: string | null;
   promptTokens: number | null;
   completionTokens: number | null;
+  toolCalls: ProviderToolCall[];
 }
 
 export class ProviderCancelledError extends Error {
@@ -77,6 +94,24 @@ function joinUrl(baseUrl: string, suffix: string): string {
   const base = baseUrl.replace(/\/+$/, '');
   const withVersion = /\/v1$/i.test(base) ? base : `${base}/v1`;
   return `${withVersion}${suffix}`;
+}
+
+function wireMessage(message: ChatMessage): Record<string, unknown> {
+  if (message.role === 'tool') {
+    return { role: 'tool', tool_call_id: message.toolCallId, content: message.content ?? '' };
+  }
+  if (message.role === 'assistant' && message.toolCalls && message.toolCalls.length > 0) {
+    return {
+      role: 'assistant',
+      content: typeof message.content === 'string' ? message.content : '',
+      tool_calls: message.toolCalls.map((call) => ({
+        id: call.id,
+        type: 'function',
+        function: { name: call.name, arguments: call.arguments },
+      })),
+    };
+  }
+  return { role: message.role, content: message.content };
 }
 
 /**
@@ -114,77 +149,23 @@ export class ProviderHttpClient {
       signal?: AbortSignal;
       timeoutMs?: number;
     },
-  ): Promise<{ response: IncomingMessage; endpoint: ResolvedEndpoint; cancel: () => void }> {
-    const endpoint = await resolveEndpoint(rawUrl, this.policy, this.resolver);
-    const module = endpoint.url.protocol === 'https:' ? https : http;
-    const timeoutMs = options.timeoutMs ?? this.settings.timeoutMs;
-
-    return new Promise((resolve, reject) => {
-      let settled = false;
-      let timedOut = false;
-      let callerAborted = false;
-
-      const request = module.request(
-        {
-          protocol: endpoint.url.protocol,
-          hostname: endpoint.url.hostname,
-          port: endpoint.url.port || (endpoint.url.protocol === 'https:' ? 443 : 80),
-          path: `${endpoint.url.pathname}${endpoint.url.search}`,
-          method: options.method,
-          headers: { host: endpoint.url.host, ...options.headers },
-          // Pin the connection to the address that passed SSRF validation.
-          lookup: ((_hostname: string, _opts: unknown, callback: (...args: unknown[]) => void) => {
-            callback(null, endpoint.address, endpoint.family);
-          }) as unknown as import('node:net').LookupFunction,
-          agent: false,
-        },
-        (response) => {
-          if (settled) {
-            response.resume();
-            return;
-          }
-          settled = true;
-          cleanup();
-          resolve({ response, endpoint, cancel: () => request.destroy() });
-        },
-      );
-
-      const timer = setTimeout(() => {
-        timedOut = true;
-        request.destroy();
-      }, timeoutMs);
-
-      const onAbort = (): void => {
-        callerAborted = true;
-        request.destroy();
-      };
-      options.signal?.addEventListener('abort', onAbort, { once: true });
-
-      const cleanup = (): void => {
-        clearTimeout(timer);
-        options.signal?.removeEventListener('abort', onAbort);
-      };
-
-      request.on('error', (error) => {
-        cleanup();
-        if (settled) return;
-        settled = true;
-        if (callerAborted) return reject(new ProviderCancelledError());
-        if (timedOut) return reject(new AppError('PROVIDER_TIMEOUT', 'The provider timed out'));
-        if ((error as NodeJS.ErrnoException).code === 'ENOTFOUND') {
-          return reject(new AppError('PROVIDER_UNAVAILABLE', 'The provider host was not found'));
-        }
-        return reject(new AppError('PROVIDER_UNAVAILABLE', 'The provider is unreachable'));
-      });
-
-      request.on('timeout', () => {
-        timedOut = true;
-        request.destroy();
-      });
-
-      if (options.body !== undefined) request.write(options.body);
-      request.end();
-    });
+  ): Promise<{ response: IncomingMessage; cancel: () => void }> {
+    const { cancel, response } = await openValidated(
+      rawUrl,
+      this.policy,
+      {
+        method: options.method,
+        headers: options.headers,
+        body: options.body,
+        signal: options.signal,
+        timeoutMs: options.timeoutMs ?? this.settings.timeoutMs,
+        unavailableMessage: 'The provider is unreachable',
+        timeoutMessage: 'The provider timed out',
+        cancelledError: () => new ProviderCancelledError(),
+      },
+      this.resolver,
+    );
+    return { response, cancel };
   }
 
   private async readBody(response: IncomingMessage): Promise<string> {
@@ -236,12 +217,21 @@ export class ProviderHttpClient {
 
     const body = JSON.stringify({
       model: request.model,
-      messages: request.messages.map((message) => ({
-        role: message.role,
-        content: message.content,
-      })),
+      messages: request.messages.map(wireMessage),
       stream: true,
       stream_options: { include_usage: true },
+      ...(request.tools && request.tools.length > 0
+        ? {
+            tools: request.tools.map((tool) => ({
+              type: 'function',
+              function: {
+                name: tool.name,
+                description: tool.description,
+                parameters: tool.parameters,
+              },
+            })),
+          }
+        : {}),
       ...(request.maxTokens ? { max_tokens: request.maxTokens } : {}),
       ...(request.temperature !== undefined ? { temperature: request.temperature } : {}),
     });
@@ -282,13 +272,27 @@ export class ProviderHttpClient {
       let completionTokens: number | null = null;
       let done = false;
       let settled = false;
+      const partial = new Map<number, { id: string; name: string; arguments: string }>();
 
       const finish = (error?: Error): void => {
         if (settled) return;
         settled = true;
         cancel();
         if (error) reject(error);
-        else resolve({ finishReason, promptTokens, completionTokens });
+        else
+          resolve({
+            finishReason,
+            promptTokens,
+            completionTokens,
+            toolCalls: [...partial.entries()]
+              .sort((a, b) => a[0] - b[0])
+              .map(([index, call]) => ({
+                id: call.id.length > 0 ? call.id : `call_${index}`,
+                name: call.name,
+                arguments: call.arguments,
+              }))
+              .filter((call) => call.name.length > 0),
+          });
       };
 
       response.setEncoding('utf8');
@@ -321,6 +325,17 @@ export class ProviderHttpClient {
                 }
                 if (typeof delta?.content === 'string' && delta.content.length > 0) {
                   request.onContent?.(delta.content);
+                }
+                for (const call of delta?.tool_calls ?? []) {
+                  const index = typeof call.index === 'number' ? call.index : partial.size;
+                  const existing = partial.get(index) ?? { id: '', name: '', arguments: '' };
+                  if (typeof call.id === 'string' && call.id.length > 0) existing.id = call.id;
+                  const fn = call.function;
+                  if (fn) {
+                    if (typeof fn.name === 'string' && fn.name.length > 0) existing.name = fn.name;
+                    if (typeof fn.arguments === 'string') existing.arguments += fn.arguments;
+                  }
+                  partial.set(index, existing);
                 }
                 if (choice?.finish_reason) finishReason = choice.finish_reason;
                 if (chunkValue.usage) {
@@ -367,6 +382,11 @@ interface ChatCompletionChunk {
       content?: string | null;
       reasoning_content?: string | null;
       reasoning?: string | null;
+      tool_calls?: Array<{
+        index?: number;
+        id?: string | null;
+        function?: { name?: string | null; arguments?: string | null } | null;
+      }> | null;
     };
     finish_reason?: string | null;
   }>;

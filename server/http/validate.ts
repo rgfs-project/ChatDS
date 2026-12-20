@@ -98,6 +98,13 @@ export const adminSettingsSchema = z
     defaultProviderId: z.string().min(1).max(32).nullable().optional(),
     defaultModelId: z.string().min(1).max(200).nullable().optional(),
     hiddenModels: z.array(z.string().min(3).max(240)).max(LIMITS.maxHiddenModels).optional(),
+    kiwix: z
+      .object({
+        baseUrl: z.string().max(2048).nullable().optional(),
+        books: z.array(z.string().min(1).max(120)).max(8).optional(),
+      })
+      .strict()
+      .optional(),
     attachments: z
       .object({
         maxFileSize: z
@@ -122,6 +129,13 @@ export const adminSettingsSchema = z
       })
       .strict()
       .optional(),
+  })
+  .strict();
+
+export const kiwixTestSchema = z
+  .object({
+    baseUrl: z.string().max(2048).optional(),
+    books: z.array(z.string().min(1).max(120)).max(8).optional(),
   })
   .strict();
 

@@ -1,7 +1,10 @@
 import { isCanonicalUuid } from '../config.js';
-import type { MessageRole, MessageStatus } from '../../shared/api.js';
+import type { MessageRole, MessageStatus, ToolActivityDto } from '../../shared/api.js';
 
-export const FORMAT_VERSION = 1;
+export const FORMAT_VERSION = 2;
+
+/** Version 1 files predate tool blocks; they stay readable and are written back as 2. */
+export const READABLE_FORMAT_VERSIONS: readonly number[] = [1, 2];
 
 export const MESSAGE_STATUSES: readonly MessageStatus[] = [
   'complete',
@@ -11,10 +14,10 @@ export const MESSAGE_STATUSES: readonly MessageStatus[] = [
   'interrupted',
 ];
 
-export type BlockType = 'system' | 'user' | 'reasoning' | 'assistant';
+export type BlockType = 'system' | 'user' | 'reasoning' | 'assistant' | 'tool';
 
 export interface ConversationMeta {
-  formatVersion: 1;
+  formatVersion: 1 | 2;
   title: string;
   createdAt: string;
   updatedAt: string;
@@ -25,6 +28,8 @@ export interface ConversationBlock {
   id: string;
   content: string;
   status?: MessageStatus;
+  name?: string;
+  toolStatus?: 'ok' | 'error';
   provider?: string;
   model?: string;
   attachments?: string[];
@@ -47,6 +52,7 @@ export interface ConversationMessage {
   provider: string | null;
   model: string | null;
   attachments: string[];
+  tools: ToolActivityDto[];
 }
 
 const TIMESTAMP_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
@@ -54,7 +60,7 @@ const FRONT_MATTER_KEYS = ['formatVersion', 'title', 'createdAt', 'updatedAt'] a
 const DELIMITER_LIKE_RE = /^[ \t]*<!--[ \t]*cc:/;
 const ESCAPED_DELIMITER_LIKE_RE = /^\\+[ \t]*<!--[ \t]*cc:/;
 const DELIMITER_RE =
-  /^[ \t]*<!--[ \t]*cc:(system|user|reasoning|assistant)((?:[ \t]+[A-Za-z]+=(?:"(?:[^"\\]|\\.)*"|[A-Za-z0-9._-]+))*)[ \t]*-->[ \t]*$/;
+  /^[ \t]*<!--[ \t]*cc:(system|user|reasoning|assistant|tool)((?:[ \t]+[A-Za-z]+=(?:"(?:[^"\\]|\\.)*"|[A-Za-z0-9._-]+))*)[ \t]*-->[ \t]*$/;
 const ATTR_RE = /([A-Za-z]+)=("(?:[^"\\]|\\.)*"|[A-Za-z0-9._-]+)/g;
 const FRONT_MATTER_LINE_RE = /^([A-Za-z0-9_-]+):(?:[ \t]+(.*))?$/;
 const BLANK_RE = /^[ \t]*$/;
@@ -64,7 +70,11 @@ const ALLOWED_ATTRS: Record<BlockType, readonly string[]> = {
   user: ['id', 'attachments'],
   reasoning: ['id'],
   assistant: ['id', 'status', 'provider', 'model'],
+  tool: ['id', 'name', 'status'],
 };
+
+const TOOL_STATUSES: readonly string[] = ['ok', 'error'];
+const TOOL_NAME_RE = /^[a-z][a-z0-9_]{1,40}$/;
 
 function malformed(reason: string, line: number): ParseOutcome {
   return { ok: false, reason, line };
@@ -173,6 +183,16 @@ function validateBlock(
   } else if (block.type === 'reasoning') {
     if (seenIds.has(block.id)) return malformed(`duplicate reasoning block for ${block.id}`, line);
     if (block.attachments) return malformed('reasoning blocks cannot have attachments', line);
+  } else if (block.type === 'tool') {
+    if (!block.name) return malformed('tool block requires a name', line);
+    if (!TOOL_NAME_RE.test(block.name)) return malformed('tool name is not a valid name', line);
+    if (!block.toolStatus) return malformed('tool block requires a status', line);
+    if (!block.toolStatus || !TOOL_STATUSES.includes(block.toolStatus)) {
+      return malformed(`unknown tool status "${block.toolStatus ?? ''}"`, line);
+    }
+    if (block.attachments) return malformed('tool blocks cannot have attachments', line);
+    if (seenIds.has(block.id)) return malformed(`duplicate id ${block.id}`, line);
+    seenIds.add(block.id);
   } else {
     if (seenIds.has(block.id)) return malformed(`duplicate id ${block.id}`, line);
     seenIds.add(block.id);
@@ -195,6 +215,21 @@ function validateStructure(blocks: ConversationBlock[], lines: number[]): ParseO
   const reasoningByAssistant = new Set<string>();
   for (let index = 0; index < blocks.length; index += 1) {
     const block = blocks[index] as ConversationBlock;
+    if (block.type === 'tool') {
+      /* Tool blocks, and the reasoning they produced, belong to the assistant
+         turn below them: the run has to end on that turn's block. */
+      let cursor = index + 1;
+      while (blocks[cursor]?.type === 'tool' || blocks[cursor]?.type === 'reasoning') {
+        cursor += 1;
+      }
+      if (blocks[cursor]?.type !== 'assistant') {
+        return malformed(
+          'a run of tool blocks must be followed by the assistant block it fed',
+          lines[index] ?? 0,
+        );
+      }
+      continue;
+    }
     if (block.type !== 'reasoning') continue;
     const next = blocks[index + 1];
     if (!next || next.type !== 'assistant' || next.id !== block.id) {
@@ -250,7 +285,9 @@ export function parseConversation(source: string): ParseOutcome {
   }
 
   const [formatVersion, title, createdAt, updatedAt] = values;
-  if (formatVersion !== FORMAT_VERSION) return malformed('unsupported formatVersion', 2);
+  if (typeof formatVersion !== 'number' || !READABLE_FORMAT_VERSIONS.includes(formatVersion)) {
+    return malformed('unsupported formatVersion', 2);
+  }
   if (typeof title !== 'string' || title.length < 1 || title.length > 200 || /[\r\n]/.test(title)) {
     return malformed('title must be a string of 1-200 characters without line breaks', 3);
   }
@@ -283,6 +320,10 @@ export function parseConversation(source: string): ParseOutcome {
       block.status = attrs.get('status')?.value as MessageStatus | undefined;
       if (attrs.has('provider')) block.provider = attrs.get('provider')?.value;
       if (attrs.has('model')) block.model = attrs.get('model')?.value;
+    }
+    if (current.type === 'tool') {
+      block.toolStatus = attrs.get('status')?.value as 'ok' | 'error' | undefined;
+      block.name = attrs.get('name')?.value;
     }
     if (current.type === 'user' && attrs.has('attachments')) {
       if (attrs.get('attachments')?.quoted !== true) {
@@ -331,7 +372,7 @@ export function parseConversation(source: string): ParseOutcome {
 
   const document: ConversationDocument = {
     meta: {
-      formatVersion: FORMAT_VERSION,
+      formatVersion: formatVersion as 1 | 2,
       title,
       createdAt,
       updatedAt,
@@ -359,6 +400,9 @@ function serializeDelimiter(block: ConversationBlock): string {
     if (block.provider !== undefined) parts.push(`provider=${quoteValue(block.provider)}`);
     if (block.model !== undefined) parts.push(`model=${quoteValue(block.model)}`);
   }
+  if (block.type === 'tool') {
+    parts.push(`name=${block.name}`, `status=${block.toolStatus}`);
+  }
   if (block.type === 'user' && block.attachments && block.attachments.length > 0) {
     parts.push(`attachments=${quoteValue(block.attachments.join(','))}`);
   }
@@ -370,7 +414,7 @@ export function serializeConversation(document: ConversationDocument): string {
   const { meta } = document;
   let out =
     '---\n' +
-    `formatVersion: ${FORMAT_VERSION}\n` +
+    `formatVersion: ${meta.formatVersion === 1 ? 1 : FORMAT_VERSION}\n` +
     `title: ${quoteValue(meta.title)}\n` +
     `createdAt: ${quoteValue(meta.createdAt)}\n` +
     `updatedAt: ${quoteValue(meta.updatedAt)}\n` +
@@ -419,9 +463,18 @@ export function autoTitle(firstUserMessage: string): string {
 export function documentToMessages(document: ConversationDocument): ConversationMessage[] {
   const messages: ConversationMessage[] = [];
   let pendingReasoning: string | null = null;
+  let pendingTools: ToolActivityDto[] = [];
   for (const block of document.blocks) {
     if (block.type === 'reasoning') {
       pendingReasoning = block.content;
+      continue;
+    }
+    if (block.type === 'tool') {
+      pendingTools.push({
+        name: block.name ?? 'tool',
+        label: block.content,
+        status: block.toolStatus === 'error' ? 'error' : 'ok',
+      });
       continue;
     }
     if (block.type === 'assistant') {
@@ -434,11 +487,14 @@ export function documentToMessages(document: ConversationDocument): Conversation
         provider: block.provider ?? null,
         model: block.model ?? null,
         attachments: [],
+        tools: pendingTools,
       });
       pendingReasoning = null;
+      pendingTools = [];
       continue;
     }
     pendingReasoning = null;
+    pendingTools = [];
     messages.push({
       id: block.id,
       role: block.type,
@@ -448,13 +504,15 @@ export function documentToMessages(document: ConversationDocument): Conversation
       provider: null,
       model: null,
       attachments: block.attachments ?? [],
+      tools: [],
     });
   }
   return messages;
 }
 
 export function messageCount(document: ConversationDocument): number {
-  return document.blocks.filter((block) => block.type !== 'reasoning').length;
+  return document.blocks.filter((block) => block.type !== 'reasoning' && block.type !== 'tool')
+    .length;
 }
 
 export function blocksFromMessages(messages: ConversationMessage[]): ConversationBlock[] {

@@ -9,6 +9,7 @@ import { Badge } from './ui/Badge';
 import { Markdown } from './Markdown';
 import { MessageAttachments } from './MessageAttachments';
 import { Reasoning } from './Reasoning';
+import { ToolActivity } from './ToolActivity';
 
 const STATUS_LABEL: Record<Exclude<MessageStatus, 'complete'>, string> = {
   cancelled: 'Cancelled',
@@ -126,6 +127,8 @@ export const MessageBubble = memo(function MessageBubble({
           thoughtMs={message.thoughtMs ?? null}
         />
       ) : null}
+
+      {message.role === 'assistant' ? <ToolActivity tools={message.tools} /> : null}
 
       {editing ? (
         <form

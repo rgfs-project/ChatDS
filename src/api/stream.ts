@@ -11,7 +11,15 @@ export interface GenerationStream {
   close: () => void;
 }
 
-const EVENT_TYPES = ['snapshot', 'state', 'reasoning', 'content', 'terminal', 'resync'] as const;
+const EVENT_TYPES = [
+  'snapshot',
+  'state',
+  'reasoning',
+  'tool',
+  'content',
+  'terminal',
+  'resync',
+] as const;
 
 function isStreamEvent(value: unknown): value is GenerationStreamEvent {
   if (!value || typeof value !== 'object' || !('type' in value)) return false;

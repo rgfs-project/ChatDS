@@ -13,6 +13,14 @@ export interface MockProviderOptions {
   requireApiKey?: string | null;
   includeUsage?: boolean;
   contextLength?: number;
+  /**
+   * Scripted tool calls: while the request still has no tool result, the mock
+   * answers with these calls instead of text, then answers normally once it is
+   * given the results. That is the whole shape of a tool round trip.
+   */
+  toolCalls?: Array<{ name: string; arguments: string }>;
+  /** When set, the calls only fire for a user message that contains this text. */
+  toolCallsTrigger?: string;
 }
 
 export interface MockRequestLog {
@@ -125,6 +133,56 @@ export async function startMockProvider(initial: MockProviderOptions = {}): Prom
       const write = (payload: unknown): void => {
         if (!response.writableEnded) response.write(sseChunk(payload));
       };
+
+      const alreadyAnswered =
+        Array.isArray((body as { messages?: Array<{ role?: string }> } | null)?.messages) &&
+        ((body as { messages: Array<{ role?: string }> }).messages ?? []).some(
+          (message) => message.role === 'tool',
+        );
+      const lastUserMessage = (
+        (body as { messages?: Array<{ role?: string; content?: unknown }> })?.messages ?? []
+      )
+        .filter((message) => message.role === 'user')
+        .at(-1);
+      const lastUserText =
+        typeof lastUserMessage?.content === 'string' ? lastUserMessage.content : '';
+      const triggered =
+        options.toolCallsTrigger === undefined || lastUserText.includes(options.toolCallsTrigger);
+      const scripted = alreadyAnswered || !triggered ? [] : (options.toolCalls ?? []);
+      if (scripted.length > 0) {
+        scripted.forEach((call, callIndex) => {
+          write({
+            id: 'mock-completion',
+            object: 'chat.completion.chunk',
+            model,
+            choices: [
+              {
+                index: 0,
+                delta: {
+                  tool_calls: [
+                    {
+                      index: callIndex,
+                      id: `call_${callIndex}`,
+                      type: 'function',
+                      function: { name: call.name, arguments: call.arguments },
+                    },
+                  ],
+                },
+                finish_reason: null,
+              },
+            ],
+          });
+        });
+        write({
+          id: 'mock-completion',
+          object: 'chat.completion.chunk',
+          model,
+          choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }],
+        });
+        response.write('data: [DONE]\n\n');
+        response.end();
+        return;
+      }
 
       const parts: Array<{ content?: string; reasoning_content?: string }> = [];
       for (const word of reasoning.split(' ')) {

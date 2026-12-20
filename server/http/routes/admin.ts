@@ -2,7 +2,8 @@ import { Router } from 'express';
 import type { Request } from 'express';
 import type { Role, UserStatus } from '../../../shared/api.js';
 import { LIMITS } from '../../../shared/api.js';
-import { AppError } from '../../errors.js';
+import { AppError, isAppError } from '../../errors.js';
+import { kiwixClientFor } from '../../tools/index.js';
 import { currentUser } from '../auth.js';
 import type { AppContext } from '../context.js';
 import { adminProviderDto, adminUserDto } from '../dto.js';
@@ -16,6 +17,7 @@ import {
   adminUpdateUserSchema,
   auditQuerySchema,
   indexRebuildSchema,
+  kiwixTestSchema,
   validateBody,
   validateQuery,
 } from '../validate.js';
@@ -243,6 +245,14 @@ export function adminRouter(ctx: AppContext): Router {
       defaultModelId,
       hiddenModels: body.hiddenModels,
       attachments: body.attachments,
+      kiwix: body.kiwix
+        ? {
+            ...(body.kiwix.baseUrl !== undefined
+              ? { baseUrl: body.kiwix.baseUrl?.trim() ? body.kiwix.baseUrl.trim() : null }
+              : {}),
+            ...(body.kiwix.books !== undefined ? { books: body.kiwix.books } : {}),
+          }
+        : undefined,
     });
     await audit(actor, 'settings.update', 'settings');
     response.json({
@@ -251,7 +261,39 @@ export function adminRouter(ctx: AppContext): Router {
       defaultModelId: settings.defaultModelId ?? null,
       hiddenModels: settings.hiddenModels ?? [],
       attachments: await ctx.settings.attachmentLimits(ctx.config),
+      kiwix: await ctx.settings.kiwix(),
     });
+  });
+
+  /**
+   * Probing an offline library is the same request the tool would make, so a
+   * green test means a reply can actually reach the books - and the book list it
+   * returns is what an admin copies into the field above.
+   */
+  router.post('/kiwix/test', async (request, response) => {
+    const actor = currentUser(request);
+    limit(actor, 'kiwix.test');
+    const body = validateBody(kiwixTestSchema, request.body);
+    const saved = await ctx.settings.kiwix();
+    const baseUrl = body.baseUrl?.trim() || saved.baseUrl;
+    if (!baseUrl) {
+      throw new AppError('VALIDATION', 'Enter the address of the kiwix-serve instance first');
+    }
+    const client = kiwixClientFor(
+      { config: ctx.config, logger: ctx.logger, settings: ctx.settings },
+      baseUrl,
+      body.books ?? saved.books,
+    );
+    try {
+      const status = await client.status();
+      await audit(actor, 'kiwix.test', baseUrl);
+      response.json({ ok: true, books: status.books, language: status.language, error: null });
+    } catch (error) {
+      const code = isAppError(error) ? error.code : 'PROVIDER_UNAVAILABLE';
+      await audit(actor, 'kiwix.test', baseUrl, 'error');
+      ctx.logger.info('kiwix connection test failed', { code });
+      response.json({ ok: false, books: [], language: null, error: code });
+    }
   });
 
   /* ------------------------------- audit ------------------------------- */

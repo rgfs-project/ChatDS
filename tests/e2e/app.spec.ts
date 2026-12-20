@@ -453,3 +453,17 @@ test('names the open chat in the title bar and renames it from there', async ({ 
     'Renamed from the title bar',
   );
 });
+
+test('answers from the offline library and keeps the lookup on reload', async ({ page }) => {
+  await signIn(page);
+  await newConversation(page);
+  await page.getByLabel('Message', { exact: true }).fill('USE_LIBRARY What is the Pont du Gard?');
+  await page.keyboard.press('Enter');
+
+  const transcript = page.getByRole('region', { name: 'Conversation transcript' });
+  await expect(transcript.getByText('Searched the library for “aqueduct”')).toBeVisible();
+  await expect(transcript.getByText(REPLY)).toBeVisible();
+
+  await page.reload();
+  await expect(transcript.getByText('Searched the library for “aqueduct”')).toBeVisible();
+});

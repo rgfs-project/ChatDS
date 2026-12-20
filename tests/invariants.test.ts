@@ -282,13 +282,13 @@ describe('invariant audits', () => {
     const file = harness.runtime.ctx.paths.conversationFile(userId, conversation.id);
     expect(file.startsWith(path.resolve(harness.dataDir))).toBe(true);
     const raw = await fs.readFile(file, 'utf8');
-    expect(raw.startsWith('---\nformatVersion: 1\n')).toBe(true);
+    expect(raw.startsWith('---\nformatVersion: 2\n')).toBe(true);
     expect(
       serializeConversation(
         JSON.parse(
           JSON.stringify({
             meta: {
-              formatVersion: 1,
+              formatVersion: 2,
               title: 'x',
               createdAt: '2026-01-01T00:00:00.000Z',
               updatedAt: '2026-01-01T00:00:00.000Z',
@@ -297,7 +297,7 @@ describe('invariant audits', () => {
           }),
         ),
       ),
-    ).toContain('formatVersion: 1');
+    ).toContain('formatVersion: 2');
     const indexPath = harness.runtime.ctx.paths.indexFile(userId);
     await expect(fs.access(indexPath)).resolves.toBeUndefined();
   });

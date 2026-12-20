@@ -353,6 +353,7 @@ describe('prompt assembly', () => {
           provider: null,
           model: null,
           attachments: [],
+          tools: [],
         },
         ...Array.from({ length: 6 }, (_, index) => ({
           id: `10000000-0000-4000-8000-${String(index).padStart(12, '0')}`,
@@ -363,6 +364,7 @@ describe('prompt assembly', () => {
           provider: null,
           model: null,
           attachments: [],
+          tools: [],
         })),
         {
           id: '10000000-0000-4000-8000-000000000999',
@@ -373,6 +375,7 @@ describe('prompt assembly', () => {
           provider: null,
           model: null,
           attachments: [],
+          tools: [],
         },
       ];
       const assembled = await assemblePrompt({
@@ -412,6 +415,7 @@ describe('prompt assembly', () => {
               provider: null,
               model: null,
               attachments: [],
+              tools: [],
             },
           ],
           contextTokens: 100,

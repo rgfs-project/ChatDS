@@ -16,6 +16,7 @@ import type {
   Role,
   SessionDto,
   StartGenerationDto,
+  KiwixStatusDto,
   TestConnectionDto,
   UserStatus,
 } from '@shared/api';
@@ -56,6 +57,10 @@ export interface AdminSettingsUpdate {
   defaultModelId?: string | null;
   hiddenModels?: string[];
   attachments?: AdminSettingsDto['attachments'];
+  kiwix?: {
+    baseUrl?: string | null;
+    books?: string[];
+  };
 }
 
 export interface AdminUserUpdate {
@@ -174,6 +179,9 @@ export const api = {
 
   updateAdminSettings: (body: AdminSettingsUpdate): Promise<AdminSettingsDto> =>
     apiSend<AdminSettingsDto>('/api/admin/settings', 'PATCH', body),
+
+  testKiwix: (body: { baseUrl?: string; books?: string[] }): Promise<KiwixStatusDto> =>
+    apiSend<KiwixStatusDto>('/api/admin/kiwix/test', 'POST', body),
 
   listAdminAudit: (): Promise<AdminAuditListDto> => apiGet<AdminAuditListDto>('/api/admin/audit'),
 

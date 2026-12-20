@@ -32,7 +32,9 @@ No request-controlled string ever becomes a filesystem path component. The user 
 | `server/storage/paths.ts`         | The only path constructor; UUID validation and `DATA_DIR` containment   |
 | `server/storage/fsAtomic.ts`      | Temp → fsync → rename → parent fsync; temp cleanup; JSON helpers        |
 | `server/storage/locks.ts`         | In-process keyed mutex                                                  |
-| `server/storage/markdown.ts`      | Pure `formatVersion: 1` parser/serializer                               |
+| `server/storage/markdown.ts`      | Pure `formatVersion: 2` parser/serializer (reads 1)                     |
+| `server/tools/*`                  | The tools a reply may call, and the kiwix-serve client                  |
+| `server/net/openValidated.ts`     | One pinned, SSRF-checked outbound request                               |
 | `server/storage/chatIndex.ts`     | Derived index with dirty marker, rebuild, atomic replacement            |
 | `server/storage/conversations.ts` | Conversation CRUD under lock, timestamps, index upkeep                  |
 | `server/storage/users.ts`         | `user.json`, derived username index, Argon2id                           |
@@ -58,7 +60,7 @@ No request-controlled string ever becomes a filesystem path component. The user 
 
 ## 4. Conversation format and storage
 
-`formatVersion: 1` is frozen. The parser is strict: exactly four ordered front-matter keys, a delimiter grammar with typed attributes, UUID ids, reasoning blocks immediately followed by their assistant, and an escaping rule for content lines that look like delimiters. `serialize(parse(serialize(x))) === serialize(x)`; property-style random round-trip tests back that up.
+`formatVersion: 2` is current and `1` is still read: version 1 files have no tool blocks, and a conversation is written back as the version it was read as. The parser is strict: exactly four ordered front-matter keys, a delimiter grammar with typed attributes, UUID ids, reasoning blocks immediately followed by their assistant, tool blocks in a run that ends on the assistant turn they fed, and an escaping rule for content lines that look like delimiters. `serialize(parse(serialize(x))) === serialize(x)`; property-style random round-trip tests back that up.
 
 Reading a malformed file returns `CONVERSATION_MALFORMED` with a reason and line; the file is never rewritten, truncated, or deleted. Deleting a malformed conversation is allowed. The index records `malformed: true` and salvages the title when possible.
 
@@ -88,6 +90,15 @@ pending ──► streaming ──► completed
 - **Restart policy:** before the server accepts requests, every non-terminal checkpoint is turned into one `interrupted` assistant write (idempotent: an existing block id is skipped), then the checkpoint is marked terminal.
 - **Replay:** a ring buffer of the last `SSE_REPLAY_EVENTS` events per generation. `Last-Event-ID` inside the window replays the gap; an older or unknown id produces one `resync` event with the full snapshot. Terminal generations resync and close.
 - **Cleanup:** terminal generations are evicted after `GENERATION_RETENTION_MS`; at most 500 records are retained in memory.
+
+## 5a. Tools
+
+A reply may look something up before it answers. The tools are built per generation from stored settings, so an admin turning the library off stops the next reply without a restart; with no library configured, no `tools` are sent and the provider call is the plain one it always was.
+
+- **The model asks, the server decides.** The specs went out with the request; the provider's `tool_calls` come back as a name and a JSON argument string. Only a name in the registry runs (INV-32); anything else returns an error result the model can read, so a confused model cannot fail the reply.
+- **The loop is bounded.** At most `LIMITS.toolRounds` (4) rounds and `LIMITS.toolCallsPerRound` (6) calls per round. Text the model already wrote stays; at the budget the reply ends with what it has.
+- **The first tool is the offline library.** `kiwix_search` reads kiwix-serve's public `/search?...&format=xml` feed and `kiwix_read` fetches `/raw/<book>/content/<path>`, then strips the article to its paragraphs. Both go through the same pinned, SSRF-checked request as provider calls, under the provider host policy: a LAN `kiwix-serve` needs `ALLOW_PRIVATE_PROVIDER_HOSTS`, exactly like a LAN model server. Book selection is `books.name` when an admin named them, else the busiest language in the library's OPDS catalog.
+- **What happened is durable.** Each call becomes a `tool` block before the assistant block it fed, so the transcript shows "Searched the library for “x”" after a reload, and the client renders it from the same DTO it renders reasoning from (INV-33). The result body is not stored: the article text exists once, in the reason the model wrote.
 
 ## 6. Prompt assembly
 
@@ -186,6 +197,9 @@ The client is a thin observer of server state.
 | INV-29 | Auth endpoints rate-limited                                                   | `RateLimiter`                                         | `tests/api.test.ts`                                 |
 | INV-30 | Focus managed on route changes and overlays                                   | `src/lib/focus.ts`, components                        | `tests/client/focus.test.tsx`                       |
 | INV-31 | Reduced motion stops non-essential animation                                  | `src/styles/*.css`                                    | `tests/client/motion.test.tsx`                      |
+| INV-32 | Only a registered tool runs, at most 4 rounds and 6 calls a round             | `server/tools/types.ts`, `manager.streamWithTools()`  | `tests/tools.test.ts`                               |
+| INV-33 | Tool lookups are `tool` blocks in the canonical file, before their assistant  | `markdown.ts`, `manager.persistAssistant()`           | `tests/markdown.test.ts`, `tests/tools.test.ts`     |
+| INV-34 | A library request is validated and pinned like a provider request             | `server/net/openValidated.ts`, `server/tools/*`       | `tests/ssrf.test.ts`, `tests/tools.test.ts`         |
 
 ## 14. Testing and CI
 

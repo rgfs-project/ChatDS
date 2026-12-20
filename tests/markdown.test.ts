@@ -264,7 +264,7 @@ updatedAt: "2026-01-01T00:00:00.000Z"
 `,
       'out of order',
     ],
-    ['unknown version', valid.replace('formatVersion: 1', 'formatVersion: 2'), 'formatVersion'],
+    ['unknown version', valid.replace('formatVersion: 1', 'formatVersion: 3'), 'formatVersion'],
     ['missing version', valid.replace('formatVersion: 1\n', ''), 'out of order'],
     ['empty title', valid.replace('title: "Title"', 'title: ""'), 'title must be'],
     [
@@ -310,7 +310,7 @@ updatedAt: "2026-01-01T00:00:00.000Z"
 `;
 
   const malformed: Array<[string, string]> = [
-    ['unknown type', '<!-- cc:tool id=00000000-0000-4000-8000-000000000001 -->\n'],
+    ['unknown type', '<!-- cc:audio id=00000000-0000-4000-8000-000000000001 -->\n'],
     ['missing id', '<!-- cc:user -->\n'],
     ['non-uuid id', '<!-- cc:user id=abc -->\n'],
     ['uppercase uuid', '<!-- cc:user id=00000000-0000-4000-8000-00000000000A -->\n'],
@@ -333,6 +333,22 @@ updatedAt: "2026-01-01T00:00:00.000Z"
     [
       'two reasoning blocks for one assistant',
       `<!-- cc:reasoning id=${id('1')} -->\nr1\n<!-- cc:reasoning id=${id('1')} -->\nr2\n<!-- cc:assistant id=${id('1')} status=complete -->\na\n`,
+    ],
+    [
+      'tool without a name',
+      `<!-- cc:tool id=${id('1')} status=ok -->\nlabel\n<!-- cc:assistant id=${id('2')} status=complete -->\na\n`,
+    ],
+    [
+      'tool with an unknown status',
+      `<!-- cc:tool id=${id('1')} name=kiwix_search status=maybe -->\nlabel\n<!-- cc:assistant id=${id('2')} status=complete -->\na\n`,
+    ],
+    [
+      'tool with an invalid name',
+      `<!-- cc:tool id=${id('1')} name="Ki Wix!" status=ok -->\nlabel\n<!-- cc:assistant id=${id('2')} status=complete -->\na\n`,
+    ],
+    [
+      'tool run with no assistant to feed',
+      `<!-- cc:user id=${id('1')} -->\nq\n<!-- cc:tool id=${id('2')} name=kiwix_search status=ok -->\nlabel\n`,
     ],
     ['text before the first delimiter', 'stray text\n'],
     ['malformed delimiter-like line', `<!-- cc:user id=${id('1')}\n`],
@@ -379,5 +395,79 @@ updatedAt: "2026-01-01T00:00:00.000Z"
       expect(outcome.line).toBe(7);
       expect(outcome.reason.length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('tool blocks', () => {
+  function withTool(): ConversationDocument {
+    const document = newConversationDocument('Aqueducts', new Date('2026-09-11T17:03:12.000Z'));
+    document.blocks = [
+      { type: 'user', id: id('1'), content: 'What is the Pont du Gard?' },
+      {
+        type: 'tool',
+        id: id('2'),
+        content: 'Searched the library for “aqueduct”',
+        name: 'kiwix_search',
+        toolStatus: 'ok',
+      },
+      {
+        type: 'tool',
+        id: id('3'),
+        content: 'Read “Pont du Gard”',
+        name: 'kiwix_read',
+        toolStatus: 'error',
+      },
+      { type: 'reasoning', id: id('4'), content: 'The article says it is Roman.' },
+      {
+        type: 'assistant',
+        id: id('4'),
+        content: 'It is a Roman aqueduct bridge.',
+        status: 'complete',
+      },
+    ];
+    return document;
+  }
+
+  it('round-trips tool blocks and keeps their order', () => {
+    const document = withTool();
+    const parsed = parseConversation(serializeConversation(document));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.document.meta.formatVersion).toBe(2);
+    expect(parsed.document.blocks.filter((block) => block.type === 'tool')).toEqual([
+      {
+        type: 'tool',
+        id: id('2'),
+        content: 'Searched the library for “aqueduct”',
+        name: 'kiwix_search',
+        toolStatus: 'ok',
+      },
+      {
+        type: 'tool',
+        id: id('3'),
+        content: 'Read “Pont du Gard”',
+        name: 'kiwix_read',
+        toolStatus: 'error',
+      },
+    ]);
+  });
+
+  it('hangs the lookups on the assistant turn they fed', () => {
+    const messages = documentToMessages(withTool());
+    expect(messages).toHaveLength(2);
+    expect(messages[1]?.tools).toEqual([
+      { name: 'kiwix_search', label: 'Searched the library for “aqueduct”', status: 'ok' },
+      { name: 'kiwix_read', label: 'Read “Pont du Gard”', status: 'error' },
+    ]);
+  });
+
+  it('still reads a version 1 file, which has no tool blocks', () => {
+    const legacy = serializeConversation(
+      newConversationDocument('Old', new Date('2026-01-01T00:00:00.000Z')),
+    ).replace('formatVersion: 2', 'formatVersion: 1');
+    const parsed = parseConversation(legacy);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.document.meta.formatVersion).toBe(1);
   });
 });

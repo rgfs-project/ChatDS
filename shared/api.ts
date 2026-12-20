@@ -67,6 +67,12 @@ export type MessageStatus = 'complete' | 'cancelled' | 'failed' | 'timed_out' | 
 
 export type MessageRole = 'system' | 'user' | 'assistant';
 
+export interface ToolActivityDto {
+  name: string;
+  label: string;
+  status: 'ok' | 'error';
+}
+
 export interface AttachmentRefDto {
   id: string;
   filename: string;
@@ -85,6 +91,7 @@ export interface MessageDto {
   provider: string | null;
   model: string | null;
   attachments: AttachmentRefDto[];
+  tools: ToolActivityDto[];
 }
 
 export interface ConversationSummaryDto {
@@ -116,6 +123,7 @@ export interface GenerationSnapshotDto {
   state: GenerationState;
   content: string;
   reasoning: string;
+  tools: ToolActivityDto[];
   status: MessageStatus | null;
   error: { code: ErrorCode; message: string } | null;
   startedAt: string;
@@ -133,6 +141,13 @@ export type GenerationStreamEvent =
   | { type: 'state'; generationId: string; state: GenerationState; at: string }
   | { type: 'reasoning'; generationId: string; delta: string }
   | { type: 'content'; generationId: string; delta: string }
+  | {
+      type: 'tool';
+      generationId: string;
+      tool: string;
+      label: string;
+      status: 'ok' | 'error';
+    }
   | { type: 'terminal'; generation: GenerationSnapshotDto }
   | { type: 'resync'; generation: GenerationSnapshotDto };
 
@@ -224,6 +239,10 @@ export interface AdminSettingsDto {
     maxTotalBytesPerUser: number;
     maxInlinedTextBytes: number;
   };
+  kiwix: {
+    baseUrl: string | null;
+    books: string[];
+  };
 }
 
 export interface AdminAuditEntryDto {
@@ -245,6 +264,13 @@ export interface TestConnectionDto {
   error: ErrorCode | null;
 }
 
+export interface KiwixStatusDto {
+  ok: boolean;
+  books: string[];
+  language: string | null;
+  error: ErrorCode | null;
+}
+
 /* ------------------------------ constants ----------------------------- */
 
 export const LIMITS = {
@@ -257,4 +283,8 @@ export const LIMITS = {
   attachmentFilenameMax: 255,
   maxAttachmentsPerMessage: 10,
   maxHiddenModels: 500,
+  kiwixBooks: 8,
+  toolRounds: 4,
+  toolCallsPerRound: 6,
+  toolResultMax: 4000,
 } as const;

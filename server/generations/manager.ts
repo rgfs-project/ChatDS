@@ -8,13 +8,16 @@ import type {
   GenerationStreamEvent,
   MessageStatus,
   StartGenerationDto,
+  ToolActivityDto,
 } from '../../shared/api.js';
 import { LIMITS } from '../../shared/api.js';
 import { AppError, isAppError } from '../errors.js';
 import type { Logger } from '../logger.js';
 import type { Config } from '../config.js';
 import { ProviderCancelledError } from '../providers/client.js';
-import type { ModelInfo } from '../providers/client.js';
+import type { ChatMessage, ModelInfo } from '../providers/client.js';
+import { buildToolbox } from '../tools/index.js';
+import type { Toolbox } from '../tools/types.js';
 import type { ProviderRecord, ProviderRegistry } from '../providers/registry.js';
 import type { AttachmentStore } from '../storage/attachments.js';
 import type { ConversationStore } from '../storage/conversations.js';
@@ -76,6 +79,7 @@ interface GenerationRecord {
   state: GenerationState;
   content: string;
   reasoning: string;
+  activities: ToolActivityDto[];
   error: { code: ErrorCode; message: string } | null;
   startedAt: string;
   finishedAt: string | null;
@@ -101,6 +105,7 @@ interface CheckpointFile {
   state: GenerationState;
   content: string;
   reasoning: string;
+  activities?: ToolActivityDto[];
   error: { code: ErrorCode; message: string } | null;
   startedAt: string;
   finishedAt: string | null;
@@ -113,6 +118,7 @@ interface AssistantWrite {
   assistantMessageId: string;
   reasoning: string;
   content: string;
+  activities: ToolActivityDto[];
   state: GenerationState;
   providerId: string;
   modelId: string;
@@ -193,6 +199,7 @@ export class GenerationManager {
       state: record.state,
       content: record.content,
       reasoning: record.reasoning,
+      tools: record.activities,
       status: statusFor(record.state),
       error: record.error,
       startedAt: record.startedAt,
@@ -270,6 +277,7 @@ export class GenerationManager {
             provider: null,
             model: null,
             attachments: [...input.attachmentIds],
+            tools: [],
           },
         ],
       });
@@ -369,6 +377,7 @@ export class GenerationManager {
       state: 'pending',
       content: '',
       reasoning: '',
+      activities: [],
       error: null,
       startedAt: this.timestamp(),
       finishedAt: null,
@@ -487,14 +496,12 @@ export class GenerationManager {
       this.setState(record, 'streaming');
       this.startCheckpointTimer(record);
       const client = this.deps.providers.createClient(record.providerId);
-      await client.streamChat({
-        model: record.modelId,
-        messages: assembled.messages,
-        maxTokens: this.deps.config.maxOutputTokens,
-        signal: record.abort.signal,
-        onContent: (delta) => this.appendContent(record, delta),
-        onReasoning: (delta) => this.appendReasoning(record, delta),
+      const toolbox = await buildToolbox({
+        config: this.deps.config,
+        logger: this.deps.logger,
+        settings: this.deps.settings,
       });
+      await this.streamWithTools(record, client, toolbox, assembled.messages);
       await this.finalize(record, record.abort.signal.aborted ? 'cancelled' : 'completed');
     } catch (error) {
       if (record.finalized) return;
@@ -518,6 +525,72 @@ export class GenerationManager {
         message: 'The generation failed',
       });
     }
+  }
+
+  /**
+   * One reply, which may be several provider calls: the model asks for a tool,
+   * the tool runs, and the model is called again with the result until it answers
+   * or the round budget is spent. Rounds are bounded so a model that keeps asking
+   * cannot hold the conversation open (and the text it already wrote stands).
+   */
+  private async streamWithTools(
+    record: GenerationRecord,
+    client: ReturnType<ProviderRegistry['createClient']>,
+    toolbox: Toolbox | null,
+    messages: ChatMessage[],
+  ): Promise<void> {
+    const wire = [...messages];
+    let rounds = 0;
+    for (;;) {
+      let roundText = '';
+      const result = await client.streamChat({
+        model: record.modelId,
+        messages: wire,
+        tools: toolbox?.specs(),
+        maxTokens: this.deps.config.maxOutputTokens,
+        signal: record.abort.signal,
+        onContent: (delta) => {
+          roundText += delta;
+          this.appendContent(record, delta);
+        },
+        onReasoning: (delta) => this.appendReasoning(record, delta),
+      });
+      if (!toolbox || result.toolCalls.length === 0) return;
+      if (rounds >= LIMITS.toolRounds) {
+        this.deps.logger.warn('stopping the tool loop at the round budget', {
+          generationId: record.id,
+          rounds,
+        });
+        return;
+      }
+      rounds += 1;
+      wire.push({
+        role: 'assistant',
+        content: roundText.length > 0 ? roundText : null,
+        toolCalls: result.toolCalls,
+      });
+      for (const call of result.toolCalls.slice(0, LIMITS.toolCallsPerRound)) {
+        if (record.abort.signal.aborted) return;
+        const outcome = await toolbox.run(call.name, call.arguments, {
+          userId: record.ownerId,
+          conversationId: record.conversationId,
+          signal: record.abort.signal,
+        });
+        this.appendActivity(record, call.name, outcome.label, outcome.status);
+        wire.push({ role: 'tool', toolCallId: call.id, content: outcome.result });
+      }
+    }
+  }
+
+  private appendActivity(
+    record: GenerationRecord,
+    name: string,
+    label: string,
+    status: ToolActivityDto['status'],
+  ): void {
+    if (record.finalized) return;
+    record.activities.push({ name, label, status });
+    this.emit(record, { type: 'tool', generationId: record.id, tool: name, label, status });
   }
 
   private appendContent(record: GenerationRecord, delta: string): void {
@@ -591,6 +664,7 @@ export class GenerationManager {
       state: record.state,
       content: record.content,
       reasoning: record.reasoning,
+      activities: record.activities,
       error: record.error,
       startedAt: record.startedAt,
       finishedAt: record.finishedAt,
@@ -627,6 +701,7 @@ export class GenerationManager {
       assistantMessageId: record.assistantMessageId,
       reasoning: record.reasoning,
       content: record.content,
+      activities: record.activities,
       state,
       providerId: record.providerId,
       modelId: record.modelId,
@@ -679,6 +754,15 @@ export class GenerationManager {
     try {
       await this.deps.conversations.update(write.ownerId, write.conversationId, (document) => {
         if (document.blocks.some((block) => block.id === write.assistantMessageId)) return;
+        for (const activity of write.activities) {
+          document.blocks.push({
+            type: 'tool',
+            id: newUuid(),
+            content: activity.label,
+            name: activity.name,
+            toolStatus: activity.status,
+          });
+        }
         if (write.reasoning.trim().length > 0) {
           document.blocks.push({
             type: 'reasoning',
@@ -889,6 +973,7 @@ export class GenerationManager {
         assistantMessageId: checkpoint.assistantMessageId,
         reasoning: checkpoint.reasoning,
         content: checkpoint.content,
+        activities: checkpoint.activities ?? [],
         state: 'interrupted',
         providerId: checkpoint.providerId,
         modelId: checkpoint.modelId,

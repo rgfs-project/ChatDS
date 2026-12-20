@@ -120,9 +120,14 @@ phase prompts in `.Phases/`, and none are part of this build:
 - ~~**Media viewer**~~ — implemented: clicking a thumbnail opens a full-window viewer
   (`docs/components/media-viewer.md`) with previous/next inside a message, Escape,
   focus restore, and an "Open original" link.
-- **Tool-use framework** — no model-invoked tools; the provider client does not send
-  or parse `tools` / `tool_calls`, and the canonical Markdown format has no tool blocks.
-- **ZIM/Kiwix** — no offline library integration, no Kiwix API client, no `.zim` handling.
+- ~~**Tool-use framework**~~ — implemented: the provider call carries `tools`, the stream's
+  `tool_calls` are parsed, and `GenerationManager.streamWithTools()` runs a bounded loop
+  (4 rounds, 6 calls a round). See `ARCHITECTURE.md` §5a and INV-32/INV-34.
+- ~~**ZIM/Kiwix**~~ — implemented as the first tools: `kiwix_search` over kiwix-serve's
+  public `/search?...&format=xml` feed and `kiwix_read` over `/raw/<book>/content/<path>`,
+  configured in Server settings. Lookups are `tool` blocks in the canonical Markdown
+  (formatVersion 2, which still reads version 1); see INV-33. Not a `.zim` reader: the
+  server talks HTTP to kiwix-serve rather than linking libzim.
 - **Web browsing/search** — only `docs/research/unsloth-web-search-findings.md` exists;
   there is no search backend, page fetcher, citation model or search UI.
 - **Auto compaction** — prompt assembly truncates to the context budget; it does not

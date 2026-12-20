@@ -370,6 +370,51 @@
   opacity: 0.35;
 }
 
+/* ------------------------------ tool activity ----------------------------- */
+
+/* A reply that looked something up says so on one muted line per call, on the
+   same axis and at the same weight as the reasoning row above it. */
+
+.tool-activity {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 6px;
+  padding: 0;
+  max-width: var(--measure);
+  list-style: none;
+}
+
+.tool-activity__row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 22px;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 450;
+  line-height: 1.4;
+}
+
+.tool-activity__row.is-error {
+  color: var(--danger);
+}
+
+.tool-activity__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+}
+
+.tool-activity__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* -------------------------------- reasoning ------------------------------- */
 
 .reasoning {

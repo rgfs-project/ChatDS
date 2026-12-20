@@ -220,6 +220,7 @@ function assistantFromSnapshot(snapshot: GenerationSnapshotDto, now = Date.now()
     provider: null,
     model: null,
     attachments: [],
+    tools: snapshot.tools,
     streaming: !isTerminal(snapshot.state),
     optimistic: false,
     localOnly: true,
@@ -242,6 +243,7 @@ function streamingAssistant(assistantMessageId: string): ChatMessage {
     provider: null,
     model: null,
     attachments: [],
+    tools: [],
     streaming: true,
     optimistic: false,
     localOnly: true,
@@ -284,6 +286,13 @@ type ChatAction =
   | { type: 'snapshot'; snapshot: GenerationSnapshotDto; now: number }
   | { type: 'generationState'; generationId: string; state: GenerationState }
   | { type: 'reasoning'; generationId: string; delta: string }
+  | {
+      type: 'tool';
+      generationId: string;
+      tool: string;
+      label: string;
+      status: 'ok' | 'error';
+    }
   | { type: 'content'; generationId: string; delta: string; thoughtMs: number | null }
   | { type: 'terminal'; snapshot: GenerationSnapshotDto; now: number }
   | { type: 'refreshSuccess'; conversation: ConversationDto }
@@ -530,6 +539,25 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
         ),
       };
     }
+    case 'tool': {
+      const generation = state.generation;
+      if (!generation || generation.id !== action.generationId) return state;
+      return {
+        ...state,
+        messages: state.messages.map((message) =>
+          message.id === generation.assistantMessageId
+            ? {
+                ...message,
+                tools: [
+                  ...message.tools,
+                  { name: action.tool, label: action.label, status: action.status },
+                ],
+                streaming: true,
+              }
+            : message,
+        ),
+      };
+    }
     case 'content': {
       const generation = state.generation;
       if (!generation || generation.id !== action.generationId) return state;
@@ -679,6 +707,16 @@ export function ChatProvider({ children }: { children: ReactNode }) {
             type: 'reasoning',
             generationId: event.generationId,
             delta: event.delta,
+          });
+          return;
+        }
+        case 'tool': {
+          dispatch({
+            type: 'tool',
+            generationId: event.generationId,
+            tool: event.tool,
+            label: event.label,
+            status: event.status,
           });
           return;
         }
@@ -867,6 +905,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         provider: null,
         model: null,
         attachments: input.attachments.map(attachmentRefFromDto),
+        tools: [],
         optimistic: true,
         localOnly: true,
         streaming: false,
