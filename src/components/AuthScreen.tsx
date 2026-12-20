@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { ArrowLeft, RefreshCw } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { LIMITS } from '@shared/api';
 import { useAuth } from '../state/auth';
 import { errorMessage } from '../lib/errors';
@@ -111,18 +111,6 @@ export function AuthScreen() {
           <p className="auth__banner" role="status">
             {auth.sessionNotice}
           </p>
-        ) : null}
-        {auth.sessionError ? (
-          <div className="auth__banner auth__banner--error" role="alert">
-            <span>{errorMessage(auth.sessionError)}</span>
-            <Button
-              size="sm"
-              leadingIcon={<RefreshCw size={16} strokeWidth={1.8} aria-hidden="true" />}
-              onClick={auth.retrySession}
-            >
-              Retry
-            </Button>
-          </div>
         ) : null}
 
         <form className="auth__form" onSubmit={(event) => void onSubmit(event)} noValidate>

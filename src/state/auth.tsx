@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { ReactNode } from 'react';
 import type { PublicUserDto, SessionDto } from '@shared/api';
 import { ApiError, setCsrfToken, subscribeUnauthorized } from '../api/client';
@@ -10,10 +18,16 @@ interface AuthState {
   status: AuthStatus;
   user: PublicUserDto | null;
   registrationMode: 'open' | 'closed';
-  sessionError: ApiError | null;
   sessionExpired: boolean;
   sessionNotice: string | null;
   sessionEpoch: number;
+  /**
+   * The session check has not had an answer yet: the server is restarting, the
+   * network blinked, or a proxy is between us. It says nothing about whether
+   * anyone is signed in, so the boot screen keeps its wordmark and reports the
+   * wait instead of handing over to the sign-in form.
+   */
+  sessionUnreachable: boolean;
 }
 
 interface AuthContextValue extends AuthState {
@@ -27,16 +41,24 @@ interface AuthContextValue extends AuthState {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-const SESSION_RETRY_DELAYS_MS = [200, 400];
+/**
+ * A dev server restarting under a reload, a laptop waking, a VPN coming back:
+ * the first attempt fails and the server is up again a second or two later. The
+ * retries below cover half a minute on their own, so the common case never
+ * reaches the reader; past that the boot screen offers the retry as a button.
+ */
+const SESSION_RETRY_DELAYS_MS = [
+  250, 500, 750, 1000, 1500, 2000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000,
+];
 
 const INITIAL_STATE: AuthState = {
   status: 'unknown',
   user: null,
   registrationMode: 'closed',
-  sessionError: null,
   sessionExpired: false,
   sessionNotice: null,
   sessionEpoch: 0,
+  sessionUnreachable: false,
 };
 
 function applySession(
@@ -51,9 +73,9 @@ function applySession(
       status: 'authenticated',
       user: session.user,
       registrationMode: session.registrationMode,
-      sessionError: null,
       sessionExpired: false,
       sessionNotice: options.notice ?? null,
+      sessionUnreachable: false,
       sessionEpoch: sameUser ? previous.sessionEpoch : previous.sessionEpoch + 1,
     };
   }
@@ -62,50 +84,70 @@ function applySession(
     status: 'unauthenticated',
     user: null,
     registrationMode: session.registrationMode,
-    sessionError: null,
     sessionExpired: options.expired ?? previous.sessionExpired,
     sessionNotice: options.notice ?? previous.sessionNotice,
+    sessionUnreachable: false,
   };
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>(INITIAL_STATE);
+  // Every round of attempts takes a number; a later round (a retry the reader
+  // pressed) supersedes the one still sleeping, and an unmount ends it.
+  const generation = useRef(0);
 
   const fetchSession = useCallback(async (): Promise<void> => {
+    const round = ++generation.current;
+
     const attempt = async (retry: number): Promise<void> => {
+      if (generation.current !== round) return;
       try {
         const session = await api.session();
+        if (generation.current !== round) return;
         setCsrfToken(session.csrfToken);
         setState((previous) => applySession(previous, session));
       } catch (error) {
+        if (generation.current !== round) return;
         const apiError =
           error instanceof ApiError ? error : new ApiError('UNKNOWN', 'Unknown error');
-        // A reload can catch the server mid-restart or the network mid-blink.
-        // Retrying keeps the boot screen up instead of flashing the sign-in
-        // form, which would look like a spurious sign-out.
-        const transient = apiError.code === 'NETWORK' || apiError.code === 'UNKNOWN';
-        const delay = SESSION_RETRY_DELAYS_MS[retry];
-        if (transient && delay !== undefined) {
-          await new Promise((resolve) => {
-            window.setTimeout(resolve, delay);
-          });
-          await attempt(retry + 1);
+        // A superseded request says nothing; a 401 is an answer, not an outage.
+        if (apiError.code === 'ABORTED' || apiError.code === 'STALE') return;
+        if (apiError.status === 401 || apiError.code === 'UNAUTHENTICATED') {
+          setCsrfToken(null);
+          setState((previous) => ({
+            ...previous,
+            status: 'unauthenticated',
+            user: null,
+            sessionUnreachable: false,
+          }));
           return;
         }
-        setCsrfToken(null);
-        setState((previous) => ({
-          ...previous,
-          status: 'unauthenticated',
-          user: null,
-          sessionError: apiError,
-        }));
+        // The session route answers 200 signed in or out, so a failure means
+        // the server did not answer. Retrying behind the boot screen keeps a
+        // restart from looking like a sign-out.
+        setState((previous) => {
+          // Never send a signed-in window back to the boot screen over a blip.
+          if (previous.status === 'authenticated') return previous;
+          if (previous.status === 'unknown' && previous.sessionUnreachable) return previous;
+          return { ...previous, status: 'unknown', sessionUnreachable: true };
+        });
+        const delay = SESSION_RETRY_DELAYS_MS[retry];
+        if (delay === undefined) return;
+        await new Promise<void>((resolve) => {
+          window.setTimeout(resolve, delay);
+        });
+        await attempt(retry + 1);
       }
     };
+
     await attempt(0);
   }, []);
 
   useEffect(() => {
     void fetchSession();
+    return () => {
+      generation.current += 1;
+    };
   }, [fetchSession]);
 
   useEffect(
@@ -118,9 +160,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             ...previous,
             status: 'unauthenticated',
             user: null,
-            sessionError: null,
             sessionExpired: true,
             sessionNotice: null,
+            sessionUnreachable: false,
           };
         });
       }),
@@ -150,9 +192,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         ...previous,
         status: 'unauthenticated',
         user: null,
-        sessionError: null,
         sessionExpired: false,
         sessionNotice: null,
+        sessionUnreachable: false,
       }));
     }
   }, []);
@@ -179,11 +221,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const retrySession = useCallback(() => {
-    setState((previous) => ({
-      ...previous,
-      status: 'unknown',
-      sessionError: null,
-    }));
+    setState((previous) => ({ ...previous, status: 'unknown' }));
     void fetchSession();
   }, [fetchSession]);
 
