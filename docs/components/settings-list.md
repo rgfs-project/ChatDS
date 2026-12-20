@@ -30,7 +30,7 @@ sentence under a panel is a second layer of chrome the pane does not need. If a
 row needs to explain itself, that belongs in the row's own `detail`.
 
 The panel is a rounded `--surface-1` block, one step off the dialog canvas, with a
-`--border-regular` outline. It has
+`--border` outline. It has
 no shadow: elevation belongs to true overlays only. Panels are 24 px apart.
 
 The one line that stays under a panel is a failure, not a caption: a failed

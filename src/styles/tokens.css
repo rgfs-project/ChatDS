@@ -93,19 +93,17 @@
 }
 
 /*
- * Three fills and three outlines, in both themes. Nothing else.
- *
- * The canvas is the regular fill: window, sidebar, chat, dialog bodies. One
- * step away is --surface-1 (cards, composer, menus, panels); the state fill is
- * --surface-2, which is one step off the canvas in the opposite direction so a
- * hover reads on both: lighter than the canvas in dark, darker in light.
+ * Three fills, and nothing else. Both themes use the same three values:
  *
  *   dark   canvas #0f0f0f  card #1b1b1b  state #282828
  *   light  canvas #faf7f0  card #fffdf7  state #f0ebe1   (cream)
  *
- * Outlines come in three weights: --border-light for hairlines between rows,
- * --border-regular for the outline of a control or panel, --border-darker for
- * anything that floats over the scrim.
+ * The canvas is the window: sidebar, chat, dialog bodies. The card fill is one
+ * step off it for the composer, menus, panels and bubbles. The state fill is
+ * the third value, used for a hover, a selection, a chip and every outline —
+ * so hairlines and borders are the same colour as the state, never a fourth
+ * shade. Text is primary and one muted ink; the only other colour is the
+ * accent and the three status tones.
  */
 :root,
 :root[data-theme='dark'] {
@@ -115,13 +113,10 @@
   --surface-1: #1b1b1b;
   --surface-2: #282828;
 
-  --border-light: #262626;
-  --border-regular: #363636;
-  --border-darker: #4c4c4c;
+  --border: var(--surface-2);
 
   --text-primary: #ededed;
   --text-secondary: #a8a8a8;
-  --text-tertiary: #909090;
   --text-on-accent: #ffffff;
 
   --accent: #0a84ff;
@@ -146,7 +141,7 @@
   --shadow-pop: 0 16px 40px rgb(0 0 0 / 55%);
   --shadow-modal: 0 24px 64px rgb(0 0 0 / 60%);
 
-  --scrollbar-thumb: #333333;
+  --scrollbar-thumb: var(--surface-2);
 }
 
 :root[data-theme='light'] {
@@ -156,13 +151,10 @@
   --surface-1: #fffdf7;
   --surface-2: #f0ebe1;
 
-  --border-light: #e8e2d5;
-  --border-regular: #d8d1c1;
-  --border-darker: #bfb6a3;
+  --border: var(--surface-2);
 
   --text-primary: #1b1917;
   --text-secondary: #5b564e;
-  --text-tertiary: #6c665c;
   --text-on-accent: #ffffff;
 
   --accent: #0a6fd8;
@@ -187,7 +179,7 @@
   --shadow-pop: 0 16px 40px rgb(20 18 14 / 12%);
   --shadow-modal: 0 24px 64px rgb(20 18 14 / 16%);
 
-  --scrollbar-thumb: #d5cebd;
+  --scrollbar-thumb: var(--surface-2);
 }
 
 @media (prefers-reduced-motion: reduce) {

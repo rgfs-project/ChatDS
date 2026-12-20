@@ -23,7 +23,7 @@ there is no drawer and no phone layout.
 
 ### Expanded
 
-- 288px wide (`--sidebar-w`) on the same `--bg` canvas as the chat, with a 1px `--border-light` trailing edge as the only separation.
+- 288px wide (`--sidebar-w`) on the same `--bg` canvas as the chat, with a 1px `--border` trailing edge as the only separation.
 - Brand row: the `ChatDS` wordmark links to `#/` (`aria-label="ChatDS home"`) and
   the collapse control sits on the trailing edge. There is no brand mark: the
   wordmark is the brand.

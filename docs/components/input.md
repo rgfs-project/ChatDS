@@ -59,11 +59,11 @@ Render a native checkbox with a clickable label and optional hint.
 
 | State | Visual |
 | --- | --- |
-| Rest | `--bg` fill (the field is the canvas colour, cut into the surface), 1px `--border-regular` outline, 8px radius, 40px min height. |
-| Hover | Outline stays `--border-regular`; the fill does not change. |
+| Rest | `--bg` fill (the field is the canvas colour, cut into the surface), 1px `--border` outline, 8px radius, 40px min height. |
+| Hover | Outline stays `--border`; the fill does not change. |
 | Focus-visible | 2px `--focus-ring` outline with 2px offset; the fill lifts one step to `--surface-1`. |
 | Filled | Same as rest; the value is always `--text-primary`. |
-| Placeholder | `--text-tertiary`, not used as a substitute for a label. |
+| Placeholder | `--text-secondary`, not used as a substitute for a label. |
 | Required | Visible asterisk in the label plus native `required`. |
 | Error | `aria-invalid="true"` adds a `--danger-soft` fill; the message is red and has `role="alert"`. |
 | Disabled | 55% opacity; hover and focus have no effect. |

@@ -319,32 +319,29 @@ once, in order, by `src/styles/app.css`.
 | Admin | `admin.css` | Administration surfaces |
 | Responsive | `responsive.css` | Narrow-window layout, reduced motion |
 
-**Palette.** Three fills and three outlines, in both themes, and nothing else.
+**Palette.** Three fills and one outline colour, in both themes.
 
-The canvas is one colour for the whole window — sidebar, chat, dialog bodies — so no
-seam ever runs down the page. One step away is the card fill (composer, menus,
-panels, bubbles). The third is the state fill: it steps off the canvas in the
-direction that stays visible on both, so it is lighter than the canvas in dark and
-darker in light. Dark is graphite; light is cream. Outlines come in three weights:
-a hairline between rows, the outline of a control or panel, and the outline of
-anything that floats over the scrim.
+The canvas is the whole window — sidebar, chat, dialog bodies — so no seam ever
+runs down the page. The card fill is one step off it for the composer, menus,
+panels and bubbles. The third value is the state fill, used for a hover, a
+selection, a chip and every outline and hairline, so no line introduces a fourth
+shade. Dark is graphite; light is cream. Text is one ink plus one muted ink.
 
 | Token | Dark | Light | Where it goes |
 |---|---|---|---|
 | `--bg` | `#0f0f0f` | `#faf7f0` | The canvas: window, sidebar, chat, dialog body and rail |
 | `--surface-1` | `#1b1b1b` | `#fffdf7` | One step off the canvas: composer, menu, popover, panel, bubble |
 | `--surface-2` | `#282828` | `#f0ebe1` | The state fill: hover, selection, pressed, chip, switch track |
-| `--border-light` | `#262626` | `#e8e2d5` | Hairlines: row dividers, table rules, dock and rail edges |
-| `--border-regular` | `#363636` | `#d8d1c1` | The outline of a control, panel, card or block |
-| `--border-darker` | `#4c4c4c` | `#bfb6a3` | Menus, modals, palette, toasts, and the focused composer |
+| `--border` | `= --surface-2` | `= --surface-2` | Every hairline and outline: dividers, panel edges, menus, dialogs, the focused composer |
 | `--text-primary` | `#ededed` | `#1b1917` | Reading text and every label |
-| `--text-secondary` | `#a8a8a8` | `#5b564e` | Supporting text and values |
-| `--text-tertiary` | `#909090` | `#6c665c` | Meta: row details, group headings, counts |
+| `--text-secondary` | `#a8a8a8` | `#5b564e` | Everything quieter: values, row details, group headings, counts |
 
-There are no per-component colours: `--bg-subtle`, `--panel-surface`, `--panel-hover`,
-`--user-bubble`, `--surface-3`, `--border-subtle` and `--border-strong` are all gone,
-so a component asks for one of the three fills or one of the three outlines and
-cannot introduce a shade of its own.
+The accent and the three status tones are the only colours left that are not one
+of those values. There are no per-component colours: `--bg-subtle`,
+`--panel-surface`, `--panel-hover`, `--user-bubble`, `--surface-3`,
+`--border-light`, `--border-regular`, `--border-darker` and `--text-tertiary` are
+all gone, so a component asks for one of three fills or for ink and cannot
+introduce a shade of its own.
 
 | Element | Implemented choice |
 |---|---|

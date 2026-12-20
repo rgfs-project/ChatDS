@@ -101,7 +101,7 @@
   max-width: 520px;
   margin-top: 8vh;
   padding: 22px;
-  border: 1px solid var(--border-regular);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface-1);
   display: flex;
@@ -142,7 +142,7 @@
   gap: 5px;
   margin: 0;
   padding: 4px 12px;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font-size: var(--text-2xs);
 }
 
@@ -197,7 +197,7 @@
   gap: 6px;
   min-height: 32px;
   padding: 0 12px;
-  border: 1px solid var(--border-regular);
+  border: 1px solid var(--border);
   border-radius: var(--radius-full);
   background: var(--surface-1);
   color: var(--text-secondary);
@@ -279,12 +279,12 @@
 }
 
 .message__model {
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font-size: var(--text-2xs);
 }
 
 .message__system-label {
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font-size: var(--text-sm);
   font-weight: 500;
 }
@@ -328,7 +328,7 @@
 
 .message__waiting {
   margin: 0;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font-size: var(--text-sm);
 }
 
@@ -343,7 +343,7 @@
 }
 
 .message__sending {
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font-size: var(--text-2xs);
 }
 
@@ -374,7 +374,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
 }
 
 .message__action:hover {
@@ -420,7 +420,7 @@
 
 .reasoning__chevron {
   flex: none;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   transition: transform var(--duration-fast) var(--ease-standard);
 }
 
@@ -438,7 +438,7 @@
   max-height: 340px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-left: 2px solid var(--border-regular);
+  border-left: 2px solid var(--border);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   background: transparent;
   color: var(--text-secondary);
@@ -460,9 +460,9 @@
   display: inline-block;
   background-image: linear-gradient(
     90deg,
-    var(--text-tertiary) 0%,
+    var(--text-secondary) 0%,
     var(--text-primary) 50%,
-    var(--text-tertiary) 100%
+    var(--text-secondary) 100%
   );
   background-size: 250% 100%;
   background-position: 100% 0;
@@ -500,7 +500,7 @@
 
 .attachment {
   max-width: 100%;
-  border: 1px solid var(--border-regular);
+  border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface-1);
   overflow: hidden;
@@ -547,7 +547,7 @@
 }
 
 .attachment__note {
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font-size: var(--text-2xs);
 }
 
@@ -659,7 +659,7 @@
 
 .markdown blockquote {
   padding: 2px 0 2px 12px;
-  border-left: 2px solid var(--border-regular);
+  border-left: 2px solid var(--border);
   border-radius: 0;
   background: transparent;
   color: var(--text-secondary);
@@ -669,7 +669,7 @@
   height: 1px;
   margin: 1.5em 0;
   border: 0;
-  background: var(--border-light);
+  background: var(--border);
 }
 
 .markdown img {
@@ -688,7 +688,7 @@
 
 .markdown kbd {
   padding: 0.1em 0.35em;
-  border: 1px solid var(--border-regular);
+  border: 1px solid var(--border);
   border-radius: var(--radius-xs);
   background: var(--surface-2);
   font-family: var(--font-mono);
@@ -696,12 +696,12 @@
 }
 
 .markdown-link--blocked {
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   text-decoration: line-through;
 }
 
 .markdown-image--blocked {
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font-style: italic;
 }
 
@@ -722,7 +722,7 @@
 .markdown th,
 .markdown td {
   padding: 7px 10px;
-  border-bottom: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
 }
@@ -735,7 +735,7 @@
 }
 
 .markdown tbody tr:nth-child(even) {
-  background: color-mix(in srgb, var(--surface-1) 55%, transparent);
+  background: var(--surface-1);
 }
 
 .markdown input[type='checkbox'] {
@@ -746,7 +746,7 @@
   max-width: 100%;
   margin-block: 1em;
   overflow: hidden;
-  border: 1px solid var(--border-regular);
+  border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface-1);
 }
@@ -758,13 +758,13 @@
   gap: 8px;
   min-height: 32px;
   padding: 2px 6px 2px 12px;
-  border-bottom: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border);
   background: transparent;
 }
 
 .code-block__language {
   overflow: hidden;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   text-overflow: ellipsis;
@@ -843,7 +843,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 6px;
-  border: 1px solid var(--border-regular);
+  border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   background: var(--surface-1);
   transition:
@@ -881,7 +881,7 @@
 }
 
 .composer:focus-within {
-  border-color: var(--border-darker);
+  border-color: var(--border);
   outline: none;
   background: var(--surface-1);
 }
@@ -909,7 +909,7 @@
 }
 
 .composer__input::placeholder {
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
 }
 
 .composer__input:disabled {
@@ -949,7 +949,7 @@
 
 .composer__send.btn--primary:disabled {
   background: var(--surface-2);
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   opacity: 1;
 }
 
@@ -959,7 +959,7 @@
 }
 
 .composer__uploading {
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font-size: var(--text-2xs);
   white-space: nowrap;
 }
@@ -973,7 +973,7 @@
   min-height: 14px;
   margin: 0;
   padding: 0;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font-size: var(--text-2xs);
   line-height: 1.3;
 }
@@ -1062,7 +1062,7 @@
   min-width: 0;
   max-width: 100%;
   padding: 6px 6px 6px 8px;
-  border: 1px solid var(--border-regular);
+  border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface-2);
 }
@@ -1091,7 +1091,7 @@
 }
 
 .attachment-chip__meta {
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
 }
@@ -1128,7 +1128,7 @@
   border: 0;
   border-radius: var(--radius-xs);
   background: transparent;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
 }
 
 .attachment-chip__remove:hover {
@@ -1181,7 +1181,7 @@
 
 .model-trigger__provider {
   overflow: hidden;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font-size: var(--text-2xs);
   line-height: 1.25;
   text-overflow: ellipsis;
@@ -1198,5 +1198,5 @@
 
 .model-trigger__chevron {
   flex: none;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
 }
