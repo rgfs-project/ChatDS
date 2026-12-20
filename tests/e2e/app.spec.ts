@@ -271,6 +271,12 @@ test('opens settings from the sidebar and survives a reload deep link', async ({
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByRole('dialog').getByLabel('Theme')).toBeVisible();
 
+  // The dialog is restored, not arriving: it must not fade in over the app.
+  const entrance = await page
+    .locator('.modal')
+    .evaluate((element) => getComputedStyle(element).animationName);
+  expect(entrance).toBe('none');
+
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page).toHaveURL(/#\/$/);

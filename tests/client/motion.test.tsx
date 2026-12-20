@@ -77,4 +77,17 @@ describe('reduced motion preference (INV-31)', () => {
     expect(tokens).toContain('@media (prefers-reduced-motion: reduce)');
     expect(tokens).toMatch(/--duration-fast:\s*0ms/);
   });
+
+  it('never fades a dialog in over the app it covers', () => {
+    const overlays = readCss('overlays.css');
+
+    // A settings or admin deep link paints with the dialog already open. An
+    // entrance transition would dim the whole app for a handful of frames
+    // before the reader can see the panel they asked for.
+    expect(overlays).not.toMatch(/\.modal-backdrop\s*\{[^}]*animation:/);
+    expect(overlays).not.toMatch(/\.modal\s*\{[^}]*animation:/);
+    expect(overlays).not.toContain('@keyframes modal-in');
+    // Dismissals still leave rather than vanish.
+    expect(overlays).toMatch(/\.modal\.is-closing\s*\{[^}]*transition:/);
+  });
 });
