@@ -347,7 +347,6 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-right: 1px solid var(--border);
   background: var(--bg);
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) transparent;
