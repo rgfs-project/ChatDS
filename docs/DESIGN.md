@@ -319,17 +319,36 @@ once, in order, by `src/styles/app.css`.
 | Admin | `admin.css` | Administration surfaces |
 | Responsive | `responsive.css` | Narrow-window layout, reduced motion |
 
-**Palette.** A graphite interface: near-neutral greys carry all hierarchy, hairline
-rules replace shadows on layout surfaces, and a single system blue is reserved for
-the brand mark and the focus ring. Nothing else is coloured, so the conversation
-stays the loudest thing on screen. Dark is the primary theme; light mirrors the same
-geometry on a warm off-white.
+**Palette.** One scheme in two themes, and it is a single neutral ramp: four greys
+that step evenly away from the canvas, with no blue cast in the dark theme and no
+warm cast in the light one. A raised object is one step off what it sits on, a hover
+is one step off the surface it fills, and structure comes from a hairline,
+so the conversation stays the loudest thing on screen. The only colours that are not
+grey are the accent and the three status tones. Dark is the primary theme; light runs
+the same ramp downwards from white.
+
+| Token | Dark | Light | Where it goes |
+|---|---|---|---|
+| `--bg` | `#0a0a0a` | `#ffffff` | The canvas: window, sidebar, chat, settings rail. One colour, so no seam runs down the window |
+| `--surface-1` | `#141414` | `#f6f6f6` | A raised object: composer, menu, popover, modal |
+| `--surface-2` | `#1e1e1e` | `#ededed` | A panel inside a raised object, and a hover or selection on the canvas |
+| `--surface-3` | `#282828` | `#e3e3e3` | A hover inside a raised object, a pressed control, the open pane in the settings rail, the avatar chip |
+| `--border-subtle` | `#2a2a2a` | `#e0e0e0` | Hairline rules, insets, table dividers |
+| `--border-strong` | `#3a3a3a` | `#cfcfcf` | Outlines of the composer, menus and modals |
+| `--text-primary` | `#ededed` | `#141414` | Reading text and every label |
+| `--text-secondary` | `#a6a6a6` | `#545454` | Supporting text and values |
+| `--text-tertiary` | `#909090` | `#636363` | Meta: row details, group headings, counts |
+
+There are no per-component colours left: `--panel-surface`, `--panel-hover`,
+`--bg-subtle`, `--user-bubble`, `--surface-inverse` and `--text-inverse` all folded
+into the ramp above, so a component can only ask for a step, never for a shade of
+its own.
 
 | Element | Implemented choice |
 |---|---|
-| Surfaces | Near-black canvas, graphite sidebar behind a 1px hairline; surfaces lift a few percent of lightness |
-| Sidebar | Brand row with the wordmark, New chat and Search rows with bare 18px line icons, a Chats label and the chat list with one overflow row menu per chat, then the docked account chip that opens a popover with Settings and Sign out; collapses to a 60px icon rail |
-| Accent | One system blue, only for selected rows, links and text selection; primary actions are inverted monochrome and nothing paints a focus ring |
+| Surfaces | One canvas for the window, the sidebar and the chat, divided by a single hairline; raised objects lift exactly one step, panels two, hovers three |
+| Sidebar | Brand row with the wordmark, New chat and Search rows with bare 16px line icons, a Chats label and the chat list with one overflow row menu per chat, then the docked account chip that opens a popover with Settings and Sign out; collapses to a 60px icon rail |
+| Accent | One system blue (`#0a84ff`, `#0071e3` in light), only for the focus ring, selection, switches, check marks, links and selected rows; primary actions are inverted monochrome |
 | Composer | Rounded panel on the raised surface, hairline border, plus / model / circular send that fills the text colour when active |
 | Messages | Right-aligned neutral user bubble, assistant text directly on the canvas across a 68ch measure |
 | Welcome | Centered heading, subtitle, composer and two starter chips, with the self-hosted footnote below |
