@@ -8,6 +8,7 @@ import { SettingsDialog } from './settings/SettingsDialog';
 import { settingsTitle } from './settings/sections';
 import { ChatView } from './ChatView';
 import { LiveRegion } from './LiveRegion';
+import { NotFoundView } from './NotFoundView';
 import { Sidebar } from './Sidebar';
 
 const SIDEBAR_STORAGE_KEY = 'chatds.sidebar';
@@ -33,12 +34,18 @@ export function AppShell() {
 
   if (route.name === 'settings') settingsRoute.current = route;
   const settingsOpen = route.name === 'settings';
-  const routeKey = settingsOpen ? `settings:${route.group}:${route.section}` : 'chat';
+  const routeKey = settingsOpen
+    ? `settings:${route.group}:${route.section}`
+    : route.name === 'not-found'
+      ? `not-found:${route.path}`
+      : 'chat';
   const summary = chat.conversationId ? conversations.get(chat.conversationId) : null;
   const title =
     route.name === 'settings'
       ? settingsTitle(route)
-      : (summary?.title ?? chat.conversation?.title ?? 'ChatDS');
+      : route.name === 'not-found'
+        ? 'Page not found'
+        : (summary?.title ?? chat.conversation?.title ?? 'ChatDS');
 
   useEffect(() => {
     try {
@@ -51,7 +58,7 @@ export function AppShell() {
   useEffect(() => {
     const cameFromSettings = previousRoute.current === 'settings';
     previousRoute.current = route.name;
-    if (route.name !== 'chat') return;
+    if (route.name === 'settings') return;
     const frame = window.requestAnimationFrame(() => {
       const heading = document.getElementById('main-heading');
       if (!cameFromSettings) {
@@ -121,7 +128,7 @@ export function AppShell() {
       <div className="app-body">
         <Sidebar collapsed={collapsed} onToggleSidebar={toggleSidebar} />
         <main id="main" className="app-main" tabIndex={-1}>
-          <ChatView />
+          {route.name === 'not-found' ? <NotFoundView path={route.path} /> : <ChatView />}
         </main>
       </div>
 

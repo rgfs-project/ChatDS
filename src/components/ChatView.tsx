@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle, RefreshCw, Trash2 } from 'lucide-react';
+import { RefreshCw, Trash2 } from 'lucide-react';
 import { useChat } from '../state/chat';
 import { useConversations } from '../state/conversations';
 import { useNewConversation } from '../state/useNewConversation';
@@ -8,6 +8,7 @@ import { errorMessage } from '../lib/errors';
 import { useDelayedFlag } from '../lib/useDelayedFlag';
 import { cx } from '../lib/cn';
 import { ErrorBoundary } from './ErrorBoundary';
+import { ProblemView } from './ProblemView';
 import { Composer } from './Composer';
 import { Transcript } from './Transcript';
 import { Button } from './ui/Button';
@@ -94,23 +95,26 @@ export function ChatView() {
         <h1 className="sr-only" id="main-heading" tabIndex={-1}>
           {title}
         </h1>
-        <div className="chat-error-scroll">
-          <div className="chat-error" role="alert">
-            <AlertTriangle size={22} strokeWidth={1.7} aria-hidden="true" />
-            <h2>This conversation can’t be opened</h2>
-            <p>
-              The stored Markdown is malformed. ChatDS never rewrites damaged conversations, so this
-              one can only be deleted.
-            </p>
-            <div className="chat-error__actions">
-              <Button
-                variant="danger"
-                leadingIcon={<Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />}
-                onClick={requestDelete}
-              >
-                Delete conversation
-              </Button>
-            </div>
+        <div className="problem-pane">
+          <div className="problem-pane__scroll" role="alert">
+            <ProblemView
+              label="Error"
+              title="This conversation cannot be opened."
+              actions={
+                <Button
+                  variant="danger"
+                  leadingIcon={<Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />}
+                  onClick={requestDelete}
+                >
+                  Delete conversation
+                </Button>
+              }
+            >
+              <p>
+                The stored Markdown is malformed. ChatDS never rewrites a damaged conversation, so
+                this one can only be deleted.
+              </p>
+            </ProblemView>
           </div>
         </div>
         <DeleteConversationDialog
@@ -143,24 +147,31 @@ export function ChatView() {
         <h1 className="sr-only" id="main-heading" tabIndex={-1}>
           {title}
         </h1>
-        <div className="chat-error-scroll">
-          <div className="chat-error" role="alert">
-            <AlertTriangle size={22} strokeWidth={1.7} aria-hidden="true" />
-            <h2>This conversation could not be loaded</h2>
-            <p>{chat.error ? errorMessage(chat.error) : 'Try again in a moment.'}</p>
-            <div className="chat-error__actions">
-              <Button
-                variant="primary"
-                leadingIcon={<RefreshCw size={16} strokeWidth={1.8} aria-hidden="true" />}
-                onClick={chat.reloadConversation}
-              >
-                Try again
-              </Button>
-              <Button onClick={startNew}>New conversation</Button>
-              <Button variant="ghost" onClick={requestDelete}>
-                Delete conversation
-              </Button>
-            </div>
+        <div className="problem-pane">
+          <div className="problem-pane__scroll" role="alert">
+            <ProblemView
+              label="Error"
+              title="This conversation could not be loaded."
+              actions={
+                <>
+                  <Button
+                    variant="primary"
+                    leadingIcon={<RefreshCw size={16} strokeWidth={1.8} aria-hidden="true" />}
+                    onClick={chat.reloadConversation}
+                  >
+                    Try again
+                  </Button>
+                  <Button onClick={startNew}>New conversation</Button>
+                  <Button variant="ghost" onClick={requestDelete}>
+                    Delete conversation
+                  </Button>
+                </>
+              }
+              details={chat.error ? chat.error.message : null}
+            >
+              <p>{chat.error ? errorMessage(chat.error) : 'Try again in a moment.'}</p>
+              <p>The stored file on the server is unchanged.</p>
+            </ProblemView>
           </div>
         </div>
         <DeleteConversationDialog

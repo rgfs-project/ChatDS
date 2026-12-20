@@ -85,55 +85,6 @@
 
 /* --------------------------------- errors --------------------------------- */
 
-.chat-error-scroll {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: var(--space-6);
-}
-
-.chat-error {
-  width: 100%;
-  max-width: 520px;
-  margin-top: 8vh;
-  padding: 22px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface-1);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.chat-error > svg {
-  color: var(--warning);
-}
-
-.chat-error h2 {
-  margin: 0;
-  font-size: var(--text-lg);
-  font-weight: 600;
-  letter-spacing: var(--tracking-normal);
-}
-
-.chat-error p {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-  line-height: var(--leading-relaxed);
-}
-
-.chat-error__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 6px;
-}
-
 .chat-status-note {
   flex: none;
   display: flex;

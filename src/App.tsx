@@ -46,19 +46,24 @@ function AppRoot() {
 }
 
 export default function App() {
+  // The outermost boundary catches a failure in the providers or in AppRoot,
+  // where the shell boundary does not exist yet: without it those errors leave
+  // a blank window with nothing to press.
   return (
-    <ThemeProvider>
-      <ToastProvider>
-        <AuthProvider>
-          <ModelsProvider>
-            <ConversationsProvider>
-              <ChatProvider>
-                <AppRoot />
-              </ChatProvider>
-            </ConversationsProvider>
-          </ModelsProvider>
-        </AuthProvider>
-      </ToastProvider>
-    </ThemeProvider>
+    <ErrorBoundary level="shell">
+      <ThemeProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <ModelsProvider>
+              <ConversationsProvider>
+                <ChatProvider>
+                  <AppRoot />
+                </ChatProvider>
+              </ConversationsProvider>
+            </ModelsProvider>
+          </AuthProvider>
+        </ToastProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
   );
 }

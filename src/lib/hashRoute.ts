@@ -33,7 +33,12 @@ export interface AdminRoute {
 
 export type SettingsRoute = AccountRoute | AdminRoute;
 
-export type AppRoute = ChatRoute | SettingsRoute;
+export interface NotFoundRoute {
+  name: 'not-found';
+  path: string;
+}
+
+export type AppRoute = ChatRoute | SettingsRoute | NotFoundRoute;
 
 export function isAccountSection(value: string): value is AccountSection {
   return (ACCOUNT_SECTIONS as readonly string[]).includes(value);
@@ -62,7 +67,11 @@ export function parseRoute(hash: string): AppRoute {
       section: candidate && isAccountSection(candidate) ? candidate : 'profile',
     };
   }
-  return { name: 'chat' };
+  if (parts[0] === undefined) return { name: 'chat' };
+  // A section name inside `admin` or `settings` falls back to that section's
+  // first tab, because a stale tab is still a request for that page. A path
+  // that names neither is a request for nothing, so it says so.
+  return { name: 'not-found', path: `#/${parts.join('/')}` };
 }
 
 export function useHashRoute(): AppRoute {

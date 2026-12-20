@@ -1,7 +1,8 @@
 import { Component } from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
-import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { Button } from './ui/Button';
+import { ProblemView } from './ProblemView';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -14,24 +15,30 @@ interface ErrorBoundaryState {
   error: Error | null;
 }
 
-const MESSAGES: Record<ErrorBoundaryProps['level'], { title: string; description: string }> = {
+const COPY: Record<
+  Exclude<ErrorBoundaryProps['level'], 'sidebar'>,
+  { label: string; title: string; body: string }
+> = {
   shell: {
-    title: 'ChatDS ran into a problem',
-    description: 'The interface could not be rendered. Reload the app to recover.',
-  },
-  sidebar: {
-    title: 'The conversation list failed',
-    description: 'Your conversations are still safe. Try loading the list again.',
+    label: 'Error',
+    title: 'ChatDS stopped rendering.',
+    body: 'An error in the interface took the page down. Your conversations are Markdown files on this server and were not touched.',
   },
   transcript: {
-    title: 'This conversation could not be displayed',
-    description: 'The message view ran into a problem. Your stored messages are unchanged.',
+    label: 'Error',
+    title: 'These messages could not be displayed.',
+    body: 'The message view hit an error. Your stored messages are unchanged.',
   },
   admin: {
-    title: 'The admin section failed',
-    description: 'Try loading this section again.',
+    label: 'Error',
+    title: 'This section failed to load.',
+    body: 'The panel hit an error while rendering.',
   },
 };
+
+function technicalDetails(error: Error): string {
+  return error.stack ? `${error.message}\n\n${error.stack}` : error.message;
+}
 
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   override state: ErrorBoundaryState = { error: null };
@@ -55,27 +62,66 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     this.props.onRetry?.();
   };
 
+  private reload = () => window.location.reload();
+
   override render(): ReactNode {
     const { error } = this.state;
     if (!error) return this.props.children;
 
-    const copy = MESSAGES[this.props.level];
-    return (
-      <div className={`error-boundary error-boundary--${this.props.level}`} role="alert">
-        <AlertTriangle size={20} strokeWidth={1.8} aria-hidden="true" />
-        <h2>{copy.title}</h2>
-        <p>{copy.description}</p>
-        <div className="error-boundary__actions">
-          <Button
-            variant="primary"
-            leadingIcon={<RefreshCw size={16} aria-hidden="true" />}
-            onClick={this.retry}
-          >
+    const { level } = this.props;
+    if (level === 'sidebar') {
+      return (
+        <div className="problem-inline" role="alert">
+          <p>The chat list failed to load.</p>
+          <button type="button" className="text-button" onClick={this.retry}>
             Try again
-          </Button>
-          {this.props.level === 'shell' ? (
-            <Button onClick={() => window.location.reload()}>Reload app</Button>
-          ) : null}
+          </button>
+        </div>
+      );
+    }
+
+    const copy = COPY[level];
+    const actions = (
+      <>
+        <Button
+          variant="primary"
+          leadingIcon={<RefreshCw size={16} strokeWidth={1.8} aria-hidden="true" />}
+          onClick={level === 'shell' ? this.reload : this.retry}
+        >
+          {level === 'shell' ? 'Reload the app' : 'Try again'}
+        </Button>
+        {level === 'shell' ? (
+          <Button onClick={this.retry}>Try again without reloading</Button>
+        ) : null}
+      </>
+    );
+
+    const view = (
+      <ProblemView
+        label={copy.label}
+        title={copy.title}
+        actions={actions}
+        details={technicalDetails(error)}
+      >
+        <p>{copy.body}</p>
+      </ProblemView>
+    );
+
+    if (level === 'shell') {
+      return (
+        <div className="problem-page">
+          <h1 className="sr-only">ChatDS</h1>
+          <div className="problem-page__scroll" role="alert">
+            {view}
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className={level === 'admin' ? 'problem-pane problem-pane--inset' : 'problem-pane'}>
+        <div className="problem-pane__scroll" role="alert">
+          {view}
         </div>
       </div>
     );

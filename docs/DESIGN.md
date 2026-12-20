@@ -33,6 +33,25 @@ ChatDS shares this philosophy. Our constraints (self-hosted, privacy-focused, lo
 
 ## 2. Flat Design Principles
 
+### Failure Is Part of the Surface
+
+A failure or a dead end is not a dialog that floats over the app: it is text in
+the reading column, at the same left edge, measure and leading as an assistant
+message. One shape covers all of them (`ProblemView`): a two-word state label,
+a short sentence saying what happened, a second saying what it cost, the actions,
+and the stack folded into “What happened”.
+
+- The column starts where the conversation starts — near the top of the reading
+  column, never dead centre, and never inside a bordered card.
+- The title is a sentence, and it says what stopped: “There is no page at this
+  address.”, not “Oops!”. The body names the consequence, usually that nothing
+  was lost, because the conversations are files this server keeps.
+- Copy is written in the interface's voice: plain verbs, sentence case, no
+  apology and no metaphor.
+- The full-window variant (a crash before the shell exists) is the same column
+  with a page-sized title; the pane variant keeps the panel title size; the
+  sidebar variant collapses to one sentence and a retry.
+
 ### No Depth Cues
 - **Zero gradients** — flat, solid colors only
 - **One hairline** — a single `1px` line in one tone, drawn only where a surface

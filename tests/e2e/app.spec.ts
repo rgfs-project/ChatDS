@@ -335,6 +335,19 @@ test('renames a chat from its row menu', async ({ page }) => {
   await expect(list).toContainText('Renamed from the row menu');
 });
 
+test('an unknown address explains itself and keeps the rail', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/#/no-such-page');
+  await expect(
+    page.getByRole('heading', { name: 'There is no page at this address.' }),
+  ).toBeVisible();
+  await expect(page.locator('.problem__path')).toHaveText('#/no-such-page');
+  await expect(page.getByRole('button', { name: 'New chat' }).first()).toBeVisible();
+
+  await page.getByRole('button', { name: 'Back to chats' }).click();
+  await expect(page.getByText('Where should we begin?')).toBeVisible();
+});
+
 test('signing out of settings leaves the chat URL for the next sign-in', async ({ page }) => {
   await signIn(page);
   await page.evaluate(() => {
