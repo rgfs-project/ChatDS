@@ -1,8 +1,43 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { AuthProvider } from '../../src/state/auth';
 import { BootScreen } from '../../src/components/BootScreen';
+import { BootShell } from '../../src/components/BootShell';
+
+/** Structure, text and attributes of a subtree: what a paint would show. */
+function shape(node: Element | null): string {
+  if (!node) return 'none';
+  const attributes = [...node.attributes]
+    .filter((attribute) => attribute.name !== 'class')
+    .map((attribute) => `${attribute.name}=${attribute.value}`)
+    .sort()
+    .join(';');
+  const own = [...node.childNodes]
+    .filter((child) => child.nodeType === 3)
+    .map((child) => (child.textContent ?? '').trim())
+    .filter(Boolean)
+    .join(' ');
+  const children = [...node.children].map(shape).join(',');
+  return `${node.tagName.toLowerCase()}.${node.getAttribute('class') ?? ''}[${own}]{${attributes}}(${children})`;
+}
+
+function staticShell(): Element | null {
+  const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
+  const document_ = new DOMParser().parseFromString(html, 'text/html');
+  return document_.getElementById('root')?.firstElementChild ?? null;
+}
+
+function renderedShell(): Element {
+  const container = window.document.createElement('div');
+  container.innerHTML = renderToStaticMarkup(<BootShell />);
+  const shell = container.firstElementChild;
+  if (!shell) throw new Error('BootShell rendered nothing');
+  return shell;
+}
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -14,55 +49,22 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('the boot screen', () => {
-  it('holds the wordmark back so a fast boot paints nothing at all', async () => {
-    // A session check that answers late: nothing is known yet at 250 ms.
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(
-        () =>
-          new Promise<Response>((resolve) => {
-            window.setTimeout(
-              () =>
-                resolve({
-                  ok: true,
-                  status: 200,
-                  text: async () =>
-                    JSON.stringify({
-                      authenticated: false,
-                      user: null,
-                      csrfToken: null,
-                      registrationMode: 'closed',
-                    }),
-                } as unknown as Response),
-              4_000,
-            );
-          }),
-      ),
-    );
-
-    render(
-      <AuthProvider>
-        <BootScreen />
-      </AuthProvider>,
-    );
-
-    expect(screen.queryByRole('heading', { name: 'ChatDS' })).toBeNull();
-    expect(screen.getByRole('status')).toHaveTextContent('Loading ChatDS…');
-
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(250);
-    });
-
-    expect(screen.getByRole('heading', { name: 'ChatDS' })).toBeInTheDocument();
-
-    // Let the request settle so the shared GET never outlives this test.
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(4_000);
-    });
+describe('the boot frame', () => {
+  it('paints the frame the document already showed', () => {
+    // index.html carries the same shell so the first paint is the app, not a
+    // blank page. The two copies drift silently; this is what notices.
+    expect(shape(staticShell())).toBe(shape(renderedShell()));
   });
 
-  it('names the wait, then offers Retry, once the server stays silent', async () => {
+  it('tells the browser which canvas to paint before any CSS arrives', () => {
+    const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
+
+    // The attribute needs the stylesheet; color-scheme is what paints the
+    // canvas and the browser's own controls before the stylesheet lands.
+    expect(html).toMatch(/document\.documentElement\.style\.colorScheme\s*=/);
+  });
+
+  it('keeps the wait quiet, then names it, then offers the way out', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))),
@@ -74,7 +76,11 @@ describe('the boot screen', () => {
       </AuthProvider>,
     );
 
-    // Let the first failed attempt land, then let the note's own delay run.
+    // Nothing is claimed while the answer may still be instant.
+    expect(screen.getByRole('status')).toHaveClass('sr-only');
+    expect(screen.getByRole('status')).toHaveTextContent('Loading ChatDS…');
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+
     await act(async () => {
       await vi.advanceTimersByTimeAsync(50);
     });
@@ -82,15 +88,13 @@ describe('the boot screen', () => {
       await vi.advanceTimersByTimeAsync(1_300);
     });
 
-    expect(screen.getByRole('heading', { name: 'ChatDS' })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Waiting for the server…');
+    expect(screen.getByRole('status')).not.toHaveClass('sr-only');
     expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(8_000);
     });
-
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Waiting for the server…');
   });
 });

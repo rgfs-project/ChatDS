@@ -14,6 +14,9 @@
             stored === 'dark' ||
             (stored === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          // color-scheme is what the browser paints the canvas and its own
+          // controls with before any stylesheet arrives.
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
         } catch (_e) {
           document.documentElement.dataset.theme = 'light';
         }
@@ -32,7 +35,34 @@
     </style>
   </head>
   <body>
-    <div id="root"></div>
+    <!--
+      The app's own frame, painted before the bundle runs. It is the same markup
+      BootShell renders, so React replaces it with an identical picture instead
+      of turning a blank page into an app; a test fails if the two drift.
+    -->
+    <div id="root">
+      <div class="app-shell app-shell--boot" aria-busy="true">
+        <div class="app-body">
+          <aside class="sidebar sidebar--boot" aria-hidden="true">
+            <div class="sidebar__brand">
+              <span class="sidebar__brand-link">
+                <span class="sidebar__brand-name">ChatDS</span>
+              </span>
+            </div>
+          </aside>
+          <main id="main" class="app-main">
+            <div class="titlebar">
+              <p class="titlebar__title">ChatDS</p>
+            </div>
+            <div class="boot-shell__body">
+              <p class="boot-shell__note sr-only" role="status" aria-live="polite">
+                Loading ChatDS…
+              </p>
+            </div>
+          </main>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

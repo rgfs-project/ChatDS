@@ -36,14 +36,16 @@ test('a server that does not answer never paints the sign-in form', async ({ pag
   await page.route('**/api/auth/session', (route) => route.abort('failed'));
   await page.reload();
 
-  // The wordmark stays, and names the wait instead of handing over to the form.
-  await expect(page.locator('.boot-screen__note')).toHaveText('Waiting for the server…');
+  // The app's own frame stays, and names the wait instead of handing over to
+  // the form; the rail and title bar never move.
+  await expect(page.locator('.app-shell--boot')).toBeVisible();
+  await expect(page.locator('.boot-shell__note')).toHaveText('Waiting for the server…');
   await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('heading', { name: 'Sign in to ChatDS' })).toHaveCount(0);
 
-  // Nothing on the boot screen animates: a slow boot must not pulse.
+  // Nothing on that frame animates: a slow boot must not pulse.
   const animation = await page
-    .locator('.boot-screen__brand')
+    .locator('.app-shell--boot')
     .evaluate((element) => getComputedStyle(element).animationName);
   expect(animation).toBe('none');
 

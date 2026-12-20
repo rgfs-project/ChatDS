@@ -4,6 +4,7 @@ import { ArrowDown, MessagesSquare } from 'lucide-react';
 import { useChat } from '../state/chat';
 import type { ChatMessage } from '../state/chat';
 import { computeSpacerHeight, cutScrollTo, isNearBottom } from '../lib/scroll';
+import { anchorAt, readScrollAnchor, restoreAnchor, writeScrollAnchor } from '../lib/scrollMemory';
 import { usePrefersReducedMotion } from '../lib/useMediaQuery';
 import { MessageBubble } from './MessageBubble';
 import { EmptyState } from './ui/EmptyState';
@@ -86,6 +87,15 @@ export function Transcript() {
     if (!conversationId || loadStatus !== 'success') return;
     const element = scrollRef.current;
     if (!element) return;
+    // A reload resumes where the reader was; a conversation opened fresh has
+    // nothing saved and starts at the newest turn.
+    const anchor = readScrollAnchor(conversationId);
+    if (anchor && restoreAnchor(element, anchor)) {
+      // Unpin, or the content effect below pulls the transcript straight to the
+      // bottom the moment the newest turn arrives and undoes the restore.
+      pinned.current = false;
+      return;
+    }
     element.scrollTop = element.scrollHeight;
   }, [conversationId, loadStatus]);
 
@@ -94,7 +104,10 @@ export function Transcript() {
   useLayoutEffect(() => {
     if (!turn || !turnActive) {
       setSpacer(0);
-      setShowJump(false);
+      // A restored place can sit mid-transcript with nothing streaming, and the
+      // reader still needs the way back to the newest turn.
+      const current = scrollRef.current;
+      setShowJump(current ? !isNearBottom(current) : false);
       return;
     }
     pinned.current = false;
@@ -113,6 +126,9 @@ export function Transcript() {
     );
 
     origin.current = 'programmatic';
+    // The reader is being shown a turn on purpose; the place they had scrolled
+    // to describes the transcript before it.
+    if (conversationId) writeScrollAnchor(conversationId, null);
     const frame = window.requestAnimationFrame(() => {
       const user = findByClientKey(element, turn.clientKey);
       if (!user) return;
@@ -125,7 +141,7 @@ export function Transcript() {
       cutScrollTo(element, top);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [turn, turnActive]);
+  }, [turn, turnActive, conversationId]);
 
   /* Keep the spacer maths current as the reply (and an open reasoning block)
      changes height. Recomputing the spacer never moves the scroll position. */
@@ -203,9 +219,15 @@ export function Transcript() {
     if (isNearBottom(element)) {
       pinned.current = true;
       setShowJump(false);
-    } else {
-      pinned.current = false;
+      // The bottom is not a place to come back to; it is where the newest turn
+      // already is.
+      if (conversationId) writeScrollAnchor(conversationId, null);
+      return;
     }
+    pinned.current = false;
+    if (!conversationId) return;
+    const anchor = anchorAt(element);
+    if (anchor) writeScrollAnchor(conversationId, anchor);
   };
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLElement>) => {
