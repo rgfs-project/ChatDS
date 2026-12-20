@@ -93,6 +93,39 @@ test('sends a message, streams a reply, and persists it across a reload', async 
   await expect(page.getByRole('button', { name: 'Jump to latest' })).toBeHidden();
 });
 
+test('regenerates the last reply and edits the last prompt in place', async ({ page }) => {
+  await signIn(page);
+  await newConversation(page);
+  await page.getByLabel('Message', { exact: true }).fill('First prompt from the browser.');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(transcript(page).getByText(REPLY)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('button', { name: 'Send message' })).toBeVisible();
+
+  const reply = transcript(page).getByRole('article', { name: 'Assistant message' }).last();
+  await reply.hover();
+  await reply.getByRole('button', { name: 'Regenerate reply' }).click();
+  await expect(page.getByRole('button', { name: 'Send message' })).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(transcript(page).getByText(REPLY)).toHaveCount(1);
+  await expect(transcript(page).getByText('First prompt from the browser.')).toHaveCount(1);
+  await expect(transcript(page).getByRole('article', { name: 'Assistant message' })).toHaveCount(1);
+
+  const prompt = transcript(page).getByRole('article', { name: 'Your message' }).last();
+  await prompt.hover();
+  await prompt.getByRole('button', { name: 'Edit message' }).click();
+  const field = page.getByLabel('Edit your message');
+  await expect(field).toBeFocused();
+  await field.fill('Edited prompt from the browser.');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(transcript(page).getByText('Edited prompt from the browser.')).toBeVisible();
+  await expect(transcript(page).getByText('First prompt from the browser.')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Send message' })).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(transcript(page).getByRole('article', { name: 'Assistant message' })).toHaveCount(1);
+});
+
 test('reloading during a response resumes the stream without duplicating text', async ({
   page,
 }) => {

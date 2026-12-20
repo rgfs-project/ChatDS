@@ -1,5 +1,5 @@
-import { memo, useEffect, useState } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { memo, useEffect, useRef, useState } from 'react';
+import { Check, Copy, Pencil, RotateCcw } from 'lucide-react';
 import type { MessageStatus } from '@shared/api';
 import type { ChatMessage } from '../state/chat';
 import { useToast } from '../state/toast';
@@ -31,9 +31,31 @@ function statusBadge(message: ChatMessage) {
   return null;
 }
 
-export const MessageBubble = memo(function MessageBubble({ message }: { message: ChatMessage }) {
+interface MessageBubbleProps {
+  message: ChatMessage;
+  canRegenerate?: boolean;
+  onRegenerate?: () => void;
+  onEdit?: (content: string) => void;
+}
+
+export const MessageBubble = memo(function MessageBubble({
+  message,
+  canRegenerate = false,
+  onRegenerate,
+  onEdit,
+}: MessageBubbleProps) {
   const toast = useToast();
   const [copied, setCopied] = useState(false);
+  const [draft, setDraft] = useState<string | null>(null);
+  const draftRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (draft === null) return;
+    const field = draftRef.current;
+    if (!field) return;
+    field.focus();
+    field.setSelectionRange(field.value.length, field.value.length);
+  }, [draft]);
 
   useEffect(() => {
     if (!copied) return;
@@ -52,10 +74,14 @@ export const MessageBubble = memo(function MessageBubble({ message }: { message:
   };
 
   const meta = statusBadge(message);
-  const modelLine =
-    message.provider || message.model
-      ? [message.provider, message.model].filter(Boolean).join(' · ')
-      : null;
+  const editing = message.role === 'user' && draft !== null;
+
+  const submitEdit = () => {
+    const text = (draft ?? '').trim();
+    if (!text) return;
+    setDraft(null);
+    onEdit?.(text);
+  };
 
   return (
     <article
@@ -64,6 +90,7 @@ export const MessageBubble = memo(function MessageBubble({ message }: { message:
         `message--${message.role}`,
         message.optimistic && 'message--optimistic',
         message.streaming && 'message--streaming',
+        editing && 'message--editing',
       )}
       id={`message-${message.clientKey}`}
       data-client-key={message.clientKey}
@@ -76,12 +103,7 @@ export const MessageBubble = memo(function MessageBubble({ message }: { message:
             : 'System message'
       }
     >
-      {message.role === 'assistant' ? (
-        <div className="message__meta">
-          {meta}
-          {modelLine ? <span className="message__model">{modelLine}</span> : null}
-        </div>
-      ) : null}
+      {message.role === 'assistant' && meta ? <div className="message__meta">{meta}</div> : null}
 
       {message.role === 'system' ? <div className="message__system-label">System</div> : null}
 
@@ -96,7 +118,40 @@ export const MessageBubble = memo(function MessageBubble({ message }: { message:
         />
       ) : null}
 
-      {message.role === 'user' ? (
+      {editing ? (
+        <form
+          className="message__edit"
+          onSubmit={(event) => {
+            event.preventDefault();
+            submitEdit();
+          }}
+        >
+          <textarea
+            ref={draftRef}
+            className="message__edit-input"
+            value={draft}
+            rows={Math.min(10, Math.max(2, draft.split('\n').length))}
+            aria-label="Edit your message"
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') setDraft(null);
+              if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) submitEdit();
+            }}
+          />
+          <div className="message__edit-actions">
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => setDraft(null)}>
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="btn btn--primary btn--sm"
+              disabled={!draft.trim() || draft === message.content}
+            >
+              Save
+            </button>
+          </div>
+        </form>
+      ) : message.role === 'user' ? (
         message.content ? (
           <div className="message__bubble">
             <Markdown content={message.content} />
@@ -119,22 +174,47 @@ export const MessageBubble = memo(function MessageBubble({ message }: { message:
 
       {message.optimistic ? <span className="message__sending">Sending…</span> : null}
 
-      <div className="message__actions">
-        <button
-          type="button"
-          className="message__action"
-          onClick={() => void onCopy()}
-          disabled={!message.content}
-          aria-label={copied ? 'Message copied' : 'Copy message'}
-          title={copied ? 'Copied' : 'Copy message'}
-        >
-          {copied ? (
-            <Check size={16} strokeWidth={2} aria-hidden="true" />
-          ) : (
-            <Copy size={16} strokeWidth={1.8} aria-hidden="true" />
-          )}
-        </button>
-      </div>
+      {editing ? null : (
+        <div className="message__actions">
+          {onEdit ? (
+            <button
+              type="button"
+              className="message__action"
+              onClick={() => setDraft(message.content)}
+              aria-label="Edit message"
+              title="Edit message"
+            >
+              <Pencil size={16} strokeWidth={1.8} aria-hidden="true" />
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className="message__action"
+            onClick={() => void onCopy()}
+            disabled={!message.content}
+            aria-label={copied ? 'Message copied' : 'Copy message'}
+            title={copied ? 'Copied' : 'Copy message'}
+          >
+            {copied ? (
+              <Check size={16} strokeWidth={2} aria-hidden="true" />
+            ) : (
+              <Copy size={16} strokeWidth={1.8} aria-hidden="true" />
+            )}
+          </button>
+          {onRegenerate ? (
+            <button
+              type="button"
+              className="message__action"
+              onClick={onRegenerate}
+              disabled={!canRegenerate}
+              aria-label="Regenerate reply"
+              title="Regenerate reply"
+            >
+              <RotateCcw size={16} strokeWidth={1.8} aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
+      )}
     </article>
   );
 });

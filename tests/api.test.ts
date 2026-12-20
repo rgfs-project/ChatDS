@@ -365,6 +365,105 @@ describe('conversations and generations', () => {
     expect(dto.body.activeGenerationId).toBe(null);
   });
 
+  it('regenerate answers the last prompt again and replaces the previous reply', async () => {
+    harness.mock.setOptions({ content: 'first answer', chunkDelayMs: 0 });
+    const conversation = await createConversation(client);
+    const start = await client.post('/api/generations', {
+      conversationId: conversation.id,
+      providerId: 'mock',
+      modelId: 'mock-model',
+      content: 'Question one',
+    });
+    await waitForGeneration(client, start.body.generationId);
+
+    harness.mock.setOptions({ content: 'second answer', chunkDelayMs: 0 });
+    const again = await client.post('/api/generations/regenerate', {
+      conversationId: conversation.id,
+      providerId: 'mock',
+      modelId: 'mock-model',
+    });
+    expect(again.status).toBe(202);
+    expect(again.body.userMessageId).toBe(start.body.userMessageId);
+    await waitForGeneration(client, again.body.generationId);
+
+    const dto = await client.get(`/api/conversations/${conversation.id}`);
+    const contents: string[] = dto.body.messages
+      .filter((message: { role: string }) => message.role !== 'system')
+      .map((message: { content: string }) => message.content);
+    expect(contents.filter((content) => content.includes('Question one'))).toHaveLength(1);
+    expect(contents.some((content) => content.includes('second answer'))).toBe(true);
+    expect(contents.some((content) => content.includes('first answer'))).toBe(false);
+    expect(dto.body.messages.at(-1).role).toBe('assistant');
+  });
+
+  it('edit-last rewrites the last prompt and answers the edited version', async () => {
+    const conversation = await createConversation(client);
+    harness.mock.setOptions({ content: 'answer', chunkDelayMs: 0 });
+    const start = await client.post('/api/generations', {
+      conversationId: conversation.id,
+      providerId: 'mock',
+      modelId: 'mock-model',
+      content: 'Original question',
+    });
+    await waitForGeneration(client, start.body.generationId);
+
+    const edited = await client.post('/api/generations/edit-last', {
+      conversationId: conversation.id,
+      providerId: 'mock',
+      modelId: 'mock-model',
+      content: 'Edited question',
+    });
+    expect(edited.status).toBe(202);
+    expect(edited.body.userMessageId).toBe(start.body.userMessageId);
+    await waitForGeneration(client, edited.body.generationId);
+
+    const dto = await client.get(`/api/conversations/${conversation.id}`);
+    const contents: string[] = dto.body.messages
+      .filter((message: { role: string }) => message.role !== 'system')
+      .map((message: { content: string }) => message.content);
+    expect(contents.some((content) => content.includes('Edited question'))).toBe(true);
+    expect(contents.some((content) => content.includes('Original question'))).toBe(false);
+    expect(contents.filter((content) => content.trim() === 'answer')).toHaveLength(1);
+
+    const lastRequest = harness.mock.requests
+      .filter((entry) => entry.path.includes('/chat/completions'))
+      .at(-1);
+    const body = JSON.stringify(lastRequest?.body);
+    expect(body).toContain('Edited question');
+    expect(body).not.toContain('Original question');
+  });
+
+  it('regenerate needs a message to rewind to', async () => {
+    const conversation = await createConversation(client);
+    const response = await client.post('/api/generations/regenerate', {
+      conversationId: conversation.id,
+      providerId: 'mock',
+      modelId: 'mock-model',
+    });
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe('CONFLICT');
+  });
+
+  it('regenerate rejects unknown fields and edit-last rejects empty content', async () => {
+    const conversation = await createConversation(client);
+    const extra = await client.post('/api/generations/regenerate', {
+      conversationId: conversation.id,
+      providerId: 'mock',
+      modelId: 'mock-model',
+      content: 'not allowed',
+    });
+    expect(extra.status).toBe(400);
+    expect(extra.body.error.code).toBe('VALIDATION');
+    const empty = await client.post('/api/generations/edit-last', {
+      conversationId: conversation.id,
+      providerId: 'mock',
+      modelId: 'mock-model',
+      content: '   ',
+    });
+    expect(empty.status).toBe(400);
+    expect(empty.body.error.code).toBe('VALIDATION');
+  });
+
   it('auto-titles from the first user message after the first reply', async () => {
     const conversation = await createConversation(client);
     const start = await client.post('/api/generations', {

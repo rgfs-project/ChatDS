@@ -4,7 +4,12 @@ import { AppError } from '../../errors.js';
 import { currentUser } from '../auth.js';
 import type { AppContext } from '../context.js';
 import { WINDOWS } from '../rateLimit.js';
-import { startGenerationSchema, validateBody } from '../validate.js';
+import {
+  editLastSchema,
+  regenerateSchema,
+  startGenerationSchema,
+  validateBody,
+} from '../validate.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -40,6 +45,35 @@ export function generationRouter(ctx: AppContext): Router {
       modelId: body.modelId,
       content: body.content,
       attachmentIds: body.attachmentIds ?? [],
+      includeHiddenModels: user.role === 'admin',
+    });
+    response.status(202).json(started);
+  });
+
+  router.post('/regenerate', async (request, response) => {
+    const user = currentUser(request);
+    const body = validateBody(regenerateSchema, request.body);
+    ctx.rateLimiter.enforce(`generation:user:${user.id}`, 30, WINDOWS.generation);
+    const started = await ctx.generations.regenerate({
+      userId: user.id,
+      conversationId: body.conversationId,
+      providerId: body.providerId,
+      modelId: body.modelId,
+      includeHiddenModels: user.role === 'admin',
+    });
+    response.status(202).json(started);
+  });
+
+  router.post('/edit-last', async (request, response) => {
+    const user = currentUser(request);
+    const body = validateBody(editLastSchema, request.body);
+    ctx.rateLimiter.enforce(`generation:user:${user.id}`, 30, WINDOWS.generation);
+    const started = await ctx.generations.editLast({
+      userId: user.id,
+      conversationId: body.conversationId,
+      providerId: body.providerId,
+      modelId: body.modelId,
+      content: body.content,
       includeHiddenModels: user.role === 'admin',
     });
     response.status(202).json(started);

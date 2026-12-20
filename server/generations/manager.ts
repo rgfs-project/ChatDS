@@ -139,6 +139,18 @@ export interface StartGenerationInput {
   includeHiddenModels: boolean;
 }
 
+export interface RegenerateInput {
+  userId: string;
+  conversationId: string;
+  providerId: string;
+  modelId: string;
+  includeHiddenModels: boolean;
+}
+
+export interface EditLastInput extends RegenerateInput {
+  content: string;
+}
+
 /**
  * Server-owned generation lifecycle.
  *
@@ -310,14 +322,35 @@ export class GenerationManager {
       throw error;
     }
 
+    return this.begin(
+      {
+        id: generationId,
+        ownerId: userId,
+        conversationId,
+        userMessageId,
+        assistantMessageId,
+        providerId: input.providerId,
+        modelId: input.modelId,
+      },
+      conversation.messages.filter((m) => m.role !== 'system'),
+    );
+  }
+
+  private begin(
+    fields: Pick<
+      GenerationRecord,
+      | 'id'
+      | 'ownerId'
+      | 'conversationId'
+      | 'userMessageId'
+      | 'assistantMessageId'
+      | 'providerId'
+      | 'modelId'
+    >,
+    history: Awaited<ReturnType<ConversationStore['read']>>['messages'],
+  ): StartGenerationDto {
     const record: GenerationRecord = {
-      id: generationId,
-      ownerId: userId,
-      conversationId,
-      userMessageId,
-      assistantMessageId,
-      providerId: input.providerId,
-      modelId: input.modelId,
+      ...fields,
       state: 'pending',
       content: '',
       reasoning: '',
@@ -333,16 +366,100 @@ export class GenerationManager {
       lastCheckpointAt: 0,
       persisted: false,
     };
-    this.records.set(generationId, record);
-    this.activeByConversation.set(conversationId, generationId);
+    this.records.set(record.id, record);
+    this.activeByConversation.set(record.conversationId, record.id);
     this.trimRetained();
 
-    void this.run(
-      record,
-      conversation.messages.filter((m) => m.role !== 'system'),
-    );
+    void this.run(record, history);
 
-    return { generationId, userMessageId, assistantMessageId };
+    return {
+      generationId: record.id,
+      userMessageId: record.userMessageId,
+      assistantMessageId: record.assistantMessageId,
+    };
+  }
+
+  /**
+   * Regenerating and editing both rewind the canonical Markdown to the last user
+   * block before a new reply begins, so a conversation never holds two answers to
+   * one question. The rewind runs under the same per-conversation start lock as a
+   * normal send, which keeps it from interleaving with another start (INV-13).
+   */
+  async regenerate(input: RegenerateInput): Promise<StartGenerationDto> {
+    return this.startLocks.run(input.conversationId, () => this.startRewound(input, null));
+  }
+
+  async editLast(input: EditLastInput): Promise<StartGenerationDto> {
+    return this.startLocks.run(input.conversationId, () => this.startRewound(input, input.content));
+  }
+
+  private async startRewound(
+    input: RegenerateInput,
+    replacement: string | null,
+  ): Promise<StartGenerationDto> {
+    const { userId, conversationId } = input;
+    if (this.activeForConversation(userId, conversationId) !== null) {
+      throw new AppError('GENERATION_IN_PROGRESS', 'A reply is already being generated');
+    }
+    const activeForUser = [...this.records.values()].filter(
+      (record) => record.ownerId === userId && !isTerminalState(record.state),
+    ).length;
+    if (activeForUser >= this.deps.config.maxConcurrentGenerationsPerUser) {
+      throw new AppError('RATE_LIMITED', 'Too many concurrent generations');
+    }
+    const { provider, model } = await this.deps.providers.resolveModel(
+      input.providerId,
+      input.modelId,
+      { includeHidden: input.includeHiddenModels },
+    );
+    const conversation = await this.deps.conversations.read(userId, conversationId);
+    const lastUser = conversation.messages.findLastIndex((message) => message.role === 'user');
+    if (lastUser < 0) {
+      throw new AppError('CONFLICT', 'There is no message to change');
+    }
+    const kept = conversation.messages.slice(0, lastUser + 1);
+    const userMessage = kept[kept.length - 1]!;
+    const promptMessages =
+      replacement === null
+        ? kept
+        : [...kept.slice(0, -1), { ...userMessage, content: replacement }];
+
+    const limits = await this.deps.settings.attachmentLimits(this.deps.config);
+    const contextTokens =
+      model.contextTokens ?? provider.contextTokens ?? this.deps.config.defaultContextTokens;
+    await assemblePrompt({
+      ownerId: userId,
+      messages: promptMessages,
+      contextTokens,
+      maxOutputTokens: this.deps.config.maxOutputTokens,
+      vision: provider.capabilities.vision,
+      attachments: this.deps.attachments,
+      maxInlinedTextBytes: limits.maxInlinedTextBytes,
+      logger: this.deps.logger,
+    });
+
+    await this.deps.conversations.update(userId, conversationId, (document) => {
+      const index = document.blocks.findLastIndex((block) => block.type === 'user');
+      if (index < 0) {
+        throw new AppError('CONFLICT', 'There is no message to change');
+      }
+      document.blocks = document.blocks.slice(0, index + 1);
+      const block = document.blocks[index];
+      if (block && replacement !== null) block.content = replacement;
+    });
+
+    return this.begin(
+      {
+        id: newUuid(),
+        ownerId: userId,
+        conversationId,
+        userMessageId: userMessage.id,
+        assistantMessageId: newUuid(),
+        providerId: input.providerId,
+        modelId: input.modelId,
+      },
+      kept.filter((message) => message.role !== 'system'),
+    );
   }
 
   private async run(

@@ -30,6 +30,16 @@ export interface StartGenerationRequest {
   attachmentIds?: string[];
 }
 
+export interface RegenerateRequest {
+  conversationId: string;
+  providerId: string;
+  modelId: string;
+}
+
+export interface EditLastRequest extends RegenerateRequest {
+  content: string;
+}
+
 export interface AdminProviderWrite {
   name: string;
   baseUrl: string;
@@ -96,6 +106,12 @@ export const api = {
 
   startGeneration: (body: StartGenerationRequest): Promise<StartGenerationDto> =>
     apiSend<StartGenerationDto>('/api/generations', 'POST', body),
+
+  regenerateGeneration: (body: RegenerateRequest): Promise<StartGenerationDto> =>
+    apiSend<StartGenerationDto>('/api/generations/regenerate', 'POST', body),
+
+  editLastGeneration: (body: EditLastRequest): Promise<StartGenerationDto> =>
+    apiSend<StartGenerationDto>('/api/generations/edit-last', 'POST', body),
 
   getGeneration: (id: string, options?: SendOptions): Promise<GenerationSnapshotDto> =>
     apiGet<GenerationSnapshotDto>(`/api/generations/${encodeURIComponent(id)}`, {

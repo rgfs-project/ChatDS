@@ -278,11 +278,6 @@
   min-height: 0;
 }
 
-.message__model {
-  color: var(--text-secondary);
-  font-size: var(--text-2xs);
-}
-
 .message__system-label {
   color: var(--text-secondary);
   font-size: var(--text-sm);
@@ -354,6 +349,44 @@
   min-height: 26px;
   opacity: 0;
   transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+.message--editing {
+  width: min(76%, 560px);
+  max-width: 100%;
+}
+
+.message__edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.message__edit-input {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+  resize: vertical;
+}
+
+.message__edit-input:focus-visible {
+  border-color: var(--text-secondary);
+  outline: none;
+}
+
+.message__edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .message--user .message__actions {

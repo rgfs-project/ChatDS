@@ -36,6 +36,18 @@ export const startGenerationSchema = z
   })
   .strict();
 
+export const regenerateSchema = z
+  .object({
+    conversationId: canonicalUuid,
+    providerId: z.string().min(1).max(32),
+    modelId: z.string().min(1).max(200),
+  })
+  .strict();
+
+export const editLastSchema = regenerateSchema
+  .extend({ content: z.string().trim().min(1).max(LIMITS.messageMax) })
+  .strict();
+
 export const cancelGenerationSchema = z.object({}).strict();
 
 const capabilities = z

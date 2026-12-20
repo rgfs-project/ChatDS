@@ -10,8 +10,17 @@ copying to their own components.
 ## API
 
 ```tsx
-<MessageBubble message={message} />
+<MessageBubble
+  message={message}
+  canRegenerate={idle && !message.streaming}
+  onRegenerate={handleRegenerate}
+  onEdit={handleEdit}
+/>
 ```
+
+`onRegenerate` and `onEdit` are optional: the transcript passes them only to the
+last reply and the last prompt, so older turns stay read-only. `canRegenerate`
+keeps the regenerating control in place but disabled while a reply is running.
 
 `message` is a `ChatMessage` from the client state layer:
 
@@ -25,7 +34,6 @@ copying to their own components.
 | `generationError` | Human-readable failure shown beneath the content. |
 | `optimistic` | Dimmed state with “Sending…” until the server confirms the user message. |
 | `attachments` | Message attachment DTOs plus a missing flag for unavailable files. |
-| `provider`, `model` | Optional model provenance line on assistant messages. |
 | `thoughtMs` | Duration used for “Thought for Ns”. |
 | `clientKey` | Stable DOM id (`message-<clientKey>`) for scroll targeting. |
 
@@ -40,13 +48,21 @@ copying to their own components.
 - Attachments sit above the bubble, right-aligned; image thumbnails use the
   authenticated `/api/attachments/:id/content` URL.
 - Copy action appears on hover/focus and announces “Message copied”.
+- Edit action on the last prompt replaces the bubble with an inline textarea
+  (`Edit your message`) and Cancel/Save buttons. Save is disabled while the text
+  is empty or unchanged; Escape cancels; Command/Ctrl+Enter saves. Saving calls
+  `editLast`, which rewinds the conversation to that prompt. The editor owns no
+  conversation state, so a failed save leaves the transcript to the state layer.
 
 ### Assistant
 
 - Full-width reading column (`.message--content`) with no decorative bubble.
-- Header metadata shows the provider/model (when known) and a status badge:
-  - “Responding” while streaming,
-  - “Cancelled”, “Failed”, “Timed out”, or “Interrupted” for terminal states.
+- No header line and no model provenance: the answer sits directly under the
+  prompt. The only thing above the content is a status badge, and only for a
+  non-complete terminal state — “Cancelled”, “Failed”, “Timed out”, or
+  “Interrupted”.
+- The last reply carries a Regenerate action (Copy, then Rotate) that calls
+  `regenerateLast`; it is disabled while a reply is streaming.
 - While only reasoning exists, the reasoning `<details>` summary reads
   **Thinking** with the CSS-only letter shimmer. It is collapsed by default.
   The first answer token switches it to **Thought for Ns**, collapses it, and
@@ -93,8 +109,10 @@ copying to their own components.
 - Each entry is an `<article>` with an accessible name (“Your message”,
   “Assistant message”, or “System message”).
 - Status is conveyed by text inside the badge, not colour alone.
-- Copy actions are native buttons with `aria-label` and a 44px coarse-pointer
-  target.
+- Copy, Edit, and Regenerate are native buttons with `aria-label`s (“Copy
+  message”, “Edit message”, “Regenerate reply”) and a 44px coarse-pointer target.
+- The inline editor is a labelled `<textarea>` that takes focus on open, and its
+  Save/Cancel pair are buttons in a form, so Enter submits without a mouse.
 - Code-block copy buttons are labelled and keep their focus while copying.
 - The transcript live region announces only “Assistant is responding” and the
   final outcome; the bubble itself does not announce every token.

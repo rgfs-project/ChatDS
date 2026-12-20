@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { ArrowDown, MessagesSquare } from 'lucide-react';
 import { useChat } from '../state/chat';
@@ -33,7 +33,16 @@ function messageSignal(messages: ChatMessage[]): number {
 }
 
 export function Transcript() {
-  const { messages, generation, turn, conversationId, loadStatus, sending } = useChat();
+  const {
+    messages,
+    generation,
+    turn,
+    conversationId,
+    loadStatus,
+    sending,
+    regenerateLast,
+    editLast,
+  } = useChat();
   // The spacer exists only for the live turn: once the response settles, the
   // transcript returns to normal flow instead of keeping a blank viewport.
   const turnActive = Boolean(turn && (generation || sending));
@@ -48,6 +57,11 @@ export function Transcript() {
   const [spacer, setSpacer] = useState(0);
 
   const signal = useMemo(() => messageSignal(messages), [messages]);
+  const lastUserId = messages.findLastIndex((message) => message.role === 'user');
+  const lastReplyId = messages.findLastIndex((message) => message.role === 'assistant');
+  const idle = !generation && !sending;
+  const onEditLast = useCallback((text: string) => void editLast(text), [editLast]);
+  const onRegenerateLast = useCallback(() => void regenerateLast(), [regenerateLast]);
   const turnIndex = turn
     ? messages.findIndex((message) => message.clientKey === turn.clientKey)
     : -1;
@@ -246,7 +260,17 @@ export function Transcript() {
               description="Send a message below. Markdown, tables, and code blocks are supported."
             />
           ) : (
-            messages.map((message) => <MessageBubble key={message.clientKey} message={message} />)
+            messages.map((message, index) => (
+              <MessageBubble
+                key={message.clientKey}
+                message={message}
+                onEdit={idle && index === lastUserId ? onEditLast : undefined}
+                onRegenerate={
+                  index === lastReplyId && index > lastUserId ? onRegenerateLast : undefined
+                }
+                canRegenerate={idle && !message.streaming}
+              />
+            ))
           )}
           {turn ? (
             <div className="turn-spacer" style={{ height: `${spacer}px` }} aria-hidden="true" />

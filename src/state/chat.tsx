@@ -98,6 +98,8 @@ interface ChatContextValue extends ChatState {
   clearConversation: () => void;
   reloadConversation: () => void;
   sendMessage: (input: SendMessageInput) => Promise<void>;
+  regenerateLast: () => Promise<void>;
+  editLast: (content: string) => Promise<void>;
   stopGeneration: () => Promise<void>;
   dismissSendError: () => void;
 }
@@ -229,6 +231,25 @@ function assistantFromSnapshot(snapshot: GenerationSnapshotDto, now = Date.now()
   };
 }
 
+function streamingAssistant(assistantMessageId: string): ChatMessage {
+  return {
+    id: assistantMessageId,
+    clientKey: assistantMessageId,
+    role: 'assistant',
+    content: '',
+    reasoning: null,
+    status: null,
+    provider: null,
+    model: null,
+    attachments: [],
+    streaming: true,
+    optimistic: false,
+    localOnly: true,
+    generationError: null,
+    thoughtMs: null,
+  };
+}
+
 function upsertMessage(messages: ChatMessage[], message: ChatMessage): ChatMessage[] {
   const index = messages.findIndex(
     (item) => item.id === message.id || item.clientKey === message.clientKey,
@@ -250,6 +271,7 @@ type ChatAction =
   | { type: 'sendStart'; message: ChatMessage }
   | { type: 'sendReconcile'; conversationId: string; clientKey: string; userMessageId: string }
   | { type: 'sendFail'; clientKey: string; error: ApiError }
+  | { type: 'rewind'; content: string | null }
   | {
       type: 'generationStart';
       generation: GenerationView;
@@ -395,6 +417,26 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
         sending: false,
         sendError: action.error,
         turn: null,
+      };
+    }
+    case 'rewind': {
+      const lastUser = state.messages.findLastIndex((message) => message.role === 'user');
+      if (lastUser < 0) return state;
+      return {
+        ...state,
+        messages: state.messages
+          .slice(0, lastUser + 1)
+          .map((message, index) =>
+            index === lastUser && action.content !== null
+              ? { ...message, content: action.content }
+              : message,
+          ),
+        generation: null,
+        lastTerminalGenerationId: null,
+        sending: false,
+        sendError: null,
+        streamStatus: 'idle',
+        lastSent: null,
       };
     }
     case 'generationStart': {
@@ -861,23 +903,6 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           userMessageId: started.userMessageId,
         });
 
-        const assistant: ChatMessage = {
-          id: started.assistantMessageId,
-          clientKey: started.assistantMessageId,
-          role: 'assistant',
-          content: '',
-          reasoning: null,
-          status: null,
-          provider: null,
-          model: null,
-          attachments: [],
-          streaming: true,
-          optimistic: false,
-          localOnly: true,
-          generationError: null,
-          thoughtMs: null,
-        };
-
         dispatch({
           type: 'generationStart',
           generation: {
@@ -891,7 +916,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
             error: null,
             status: null,
           },
-          assistant,
+          assistant: streamingAssistant(started.assistantMessageId),
           announce: true,
         });
 
@@ -912,6 +937,94 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       }
     },
     [conversations, models, dispatch, refreshConversations, subscribeToGeneration],
+  );
+
+  const startRewoundGeneration = useCallback(
+    async (content: string | null) => {
+      const current = stateRef.current;
+      const conversationId = current.conversationId;
+      if (!conversationId) return;
+      if (current.sending || current.generation) {
+        toast.notify({
+          variant: 'error',
+          message: 'Wait for the current response to finish.',
+          title: 'A response is already in progress',
+        });
+        return;
+      }
+      const selection = models.selectionFor(conversationId);
+      if (!selection) {
+        toast.notify({
+          variant: 'error',
+          message: 'Pick a model in the composer first.',
+          title: 'No model selected',
+        });
+        return;
+      }
+
+      dispatch({ type: 'rewind', content });
+      const failureTitle =
+        content === null ? 'Could not regenerate the reply' : 'Could not apply the edit';
+      try {
+        const started =
+          content === null
+            ? await api.regenerateGeneration({
+                conversationId,
+                providerId: selection.providerId,
+                modelId: selection.modelId,
+              })
+            : await api.editLastGeneration({
+                conversationId,
+                providerId: selection.providerId,
+                modelId: selection.modelId,
+                content,
+              });
+        if (stateRef.current.conversationId !== conversationId) {
+          void refreshConversations();
+          return;
+        }
+        dispatch({
+          type: 'generationStart',
+          generation: {
+            id: started.generationId,
+            conversationId,
+            userMessageId: started.userMessageId,
+            assistantMessageId: started.assistantMessageId,
+            state: 'pending',
+            startedAt: new Date().toISOString(),
+            finishedAt: null,
+            error: null,
+            status: null,
+          },
+          assistant: streamingAssistant(started.assistantMessageId),
+          announce: true,
+        });
+        subscribeToGeneration(conversationId, started.generationId);
+        void refreshConversations();
+      } catch (error) {
+        if (!isAbortError(error) && !isStaleError(error) && !isUnauthenticated(error)) {
+          toast.notify({ variant: 'error', message: errorMessage(error), title: failureTitle });
+        }
+        await loadConversation(conversationId);
+      }
+    },
+    [dispatch, loadConversation, models, refreshConversations, subscribeToGeneration, toast],
+  );
+
+  const regenerateLast = useCallback(async () => {
+    await startRewoundGeneration(null);
+  }, [startRewoundGeneration]);
+
+  const editLast = useCallback(
+    async (content: string) => {
+      const text = content.trim();
+      if (!text) {
+        toast.notify({ variant: 'error', message: 'The message cannot be empty.' });
+        return;
+      }
+      await startRewoundGeneration(text);
+    },
+    [startRewoundGeneration, toast],
   );
 
   const stopGeneration = useCallback(async () => {
@@ -957,6 +1070,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       clearConversation,
       reloadConversation,
       sendMessage,
+      regenerateLast,
+      editLast,
       stopGeneration,
       dismissSendError,
     }),
@@ -966,6 +1081,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       clearConversation,
       reloadConversation,
       sendMessage,
+      regenerateLast,
+      editLast,
       stopGeneration,
       dismissSendError,
     ],

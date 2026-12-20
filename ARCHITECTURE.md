@@ -81,6 +81,7 @@ pending ──► streaming ──► completed
 - One guarded `finalize()` moves a generation to exactly one terminal state; late provider chunks after a terminal state are dropped.
 - The user message is appended to canonical Markdown (and attachments linked) under the conversation lock **before** `202` is returned.
 - The assistant block (and any reasoning block) is written **exactly once**, at the terminal transition, by a single writer that first checks whether a block with that id already exists.
+- **Regenerate and edit** both rewind the canonical Markdown to the last `user` block under the same per-conversation start lock as a normal send: `POST /api/generations/regenerate` keeps the prompt, `POST /api/generations/edit-last` replaces its text. Every block after that prompt is dropped, prompt assembly and its preflight run against the rewound history, and only then does a new generation begin with the existing user message id and a fresh assistant id. A conversation therefore never holds two answers to one question, and a refused preflight leaves the transcript untouched.
 - Observers are SSE subscribers only. Closing a connection removes the subscriber; it never cancels the generation.
 - `cancel()` aborts the provider request and finalises as `cancelled`; a concurrent provider completion loses the `finalized` race and cannot write twice.
 - **Checkpoints:** `_system/generations/<uuid>.json` is written atomically on every state transition and at `GENERATION_CHECKPOINT_MS` (default 1 s) while streaming — never per token.
