@@ -364,7 +364,8 @@ minimal outline, it is a missing one.
 | `--bg` | `#0f0f0f` | `#faf7f0` | The canvas: window, sidebar, chat, dialog body and rail |
 | `--surface-1` | `#1b1b1b` | `#fffdf7` | One step off the canvas: composer, menu, popover, panel, bubble |
 | `--surface-2` | `#282828` | `#f0ebe1` | The state fill: hover, selection, pressed, chip, switch track |
-| `--border` | `#5f5f5f` | `#9e9278` | Every hairline and outline: dividers, panel edges, menus, dialogs, fields, the focused composer |
+| `--border` | `#5f5f5f` | `#9e9278` | Component boundaries: panel edges, menus, dialogs, fields, the composer |
+| `--divider` | `#363636` | `#dad1c1` | Seams and rules: sidebar edge, dock, settings rail, row separators, table rules |
 | `--text-primary` | `#ededed` | `#1b1917` | Reading text and every label |
 | `--text-secondary` | `#a8a8a8` | `#5b564e` | Everything quieter: values, counts, placeholders, icons |
 

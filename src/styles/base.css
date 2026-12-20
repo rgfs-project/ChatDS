@@ -558,6 +558,7 @@ h3:focus,
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  border-right: 1px solid var(--divider);
   background: var(--bg);
   transition: width var(--duration-slow) var(--ease-standard);
 }
@@ -718,6 +719,7 @@ h3:focus,
   margin-top: auto;
   margin-inline: -10px;
   padding: 10px 10px 0;
+  border-top: 1px solid var(--divider);
 }
 
 .sidebar__dock .sidebar__account {

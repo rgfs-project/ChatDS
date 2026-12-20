@@ -41,8 +41,10 @@ resource renders `SettingsPanelNote tone="error"` with its Retry control.
 ## Rows
 
 Every row is 40 px tall (`--row-h`), label on the left, value or control
-right-aligned, with the divider drawn by a pseudo-element so it starts at the
-label and reaches the right edge. There is no second line: anything a row has to
+right-aligned, with the rule drawn by a pseudo-element so it starts at the label
+and reaches the right edge. The rule is `--divider`, one weight quieter than the
+panel's own `--border` outline: the panel is a boundary, the rows inside it are
+not. There is no second line: anything a row has to
 say travels in its `value` slot, truncated with an ellipsis when it is long.
 Labels and values are both `--text-sm`.
 

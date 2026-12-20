@@ -422,7 +422,7 @@
   max-height: 340px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-left: 2px solid var(--border);
+  border-left: 2px solid var(--divider);
   border-radius: 0 var(--radius) var(--radius) 0;
   background: transparent;
   color: var(--text-secondary);
@@ -643,7 +643,7 @@
 
 .markdown blockquote {
   padding: 2px 0 2px 12px;
-  border-left: 2px solid var(--border);
+  border-left: 2px solid var(--divider);
   border-radius: 0;
   background: transparent;
   color: var(--text-secondary);
@@ -706,7 +706,7 @@
 .markdown th,
 .markdown td {
   padding: 7px 10px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--divider);
   text-align: left;
   vertical-align: top;
 }
@@ -742,7 +742,7 @@
   gap: 8px;
   min-height: 32px;
   padding: 2px 6px 2px 12px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--divider);
   background: transparent;
 }
 
