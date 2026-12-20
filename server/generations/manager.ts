@@ -14,7 +14,8 @@ import { AppError, isAppError } from '../errors.js';
 import type { Logger } from '../logger.js';
 import type { Config } from '../config.js';
 import { ProviderCancelledError } from '../providers/client.js';
-import type { ProviderRegistry } from '../providers/registry.js';
+import type { ModelInfo } from '../providers/client.js';
+import type { ProviderRecord, ProviderRegistry } from '../providers/registry.js';
 import type { AttachmentStore } from '../storage/attachments.js';
 import type { ConversationStore } from '../storage/conversations.js';
 import type { ChatIndex } from '../storage/chatIndex.js';
@@ -223,21 +224,7 @@ export class GenerationManager {
       throw new AppError('VALIDATION', 'Message must be between 1 and 200000 characters');
     }
     const conversation = await this.deps.conversations.read(userId, conversationId);
-    if (this.activeForConversation(userId, conversationId) !== null) {
-      throw new AppError('GENERATION_IN_PROGRESS', 'A reply is already being generated');
-    }
-    const activeForUser = [...this.records.values()].filter(
-      (record) => record.ownerId === userId && !isTerminalState(record.state),
-    ).length;
-    if (activeForUser >= this.deps.config.maxConcurrentGenerationsPerUser) {
-      throw new AppError('RATE_LIMITED', 'Too many concurrent generations');
-    }
-
-    const { provider, model } = await this.deps.providers.resolveModel(
-      input.providerId,
-      input.modelId,
-      { includeHidden: input.includeHiddenModels },
-    );
+    const { provider, model } = await this.admit(input);
     const limits = await this.deps.settings.attachmentLimits(this.deps.config);
     if (input.attachmentIds.length > limits.maxPerMessage) {
       throw new AppError(
@@ -267,10 +254,11 @@ export class GenerationManager {
     // Prompt preflight: the newest message must fit the context budget before we
     // persist anything or call the provider (contracts §4).
     {
-      const contextTokens =
-        model.contextTokens ?? provider.contextTokens ?? this.deps.config.defaultContextTokens;
-      await assemblePrompt({
-        ownerId: userId,
+      await this.preflight({
+        userId,
+        provider,
+        model,
+        maxInlinedTextBytes: limits.maxInlinedTextBytes,
         messages: [
           ...conversation.messages,
           {
@@ -284,56 +272,84 @@ export class GenerationManager {
             attachments: [...input.attachmentIds],
           },
         ],
-        contextTokens,
-        maxOutputTokens: this.deps.config.maxOutputTokens,
-        vision: provider.capabilities.vision,
-        attachments: this.deps.attachments,
-        maxInlinedTextBytes: limits.maxInlinedTextBytes,
-        logger: this.deps.logger,
       });
     }
 
-    try {
-      await this.deps.conversations.update(
-        userId,
-        conversationId,
-        (document) => {
-          const block: ConversationBlock = {
-            type: 'user',
-            id: userMessageId,
-            content: input.content,
-          };
-          if (input.attachmentIds.length > 0) block.attachments = [...input.attachmentIds];
-          document.blocks.push(block);
-        },
-        async () => {
-          if (input.attachmentIds.length > 0) {
-            await this.deps.attachments.link(
-              userId,
-              input.attachmentIds,
-              conversationId,
-              userMessageId,
-            );
-          }
-        },
-      );
-    } catch (error) {
-      if (isAppError(error) && error.code === 'CONVERSATION_MALFORMED') throw error;
-      throw error;
-    }
-
-    return this.begin(
-      {
-        id: generationId,
-        ownerId: userId,
-        conversationId,
-        userMessageId,
-        assistantMessageId,
-        providerId: input.providerId,
-        modelId: input.modelId,
+    await this.deps.conversations.update(
+      userId,
+      conversationId,
+      (document) => {
+        const block: ConversationBlock = {
+          type: 'user',
+          id: userMessageId,
+          content: input.content,
+        };
+        if (input.attachmentIds.length > 0) block.attachments = [...input.attachmentIds];
+        document.blocks.push(block);
       },
-      conversation.messages.filter((m) => m.role !== 'system'),
+      async () => {
+        if (input.attachmentIds.length > 0) {
+          await this.deps.attachments.link(
+            userId,
+            input.attachmentIds,
+            conversationId,
+            userMessageId,
+          );
+        }
+      },
     );
+
+    return this.begin({
+      id: generationId,
+      ownerId: userId,
+      conversationId,
+      userMessageId,
+      assistantMessageId,
+      providerId: input.providerId,
+      modelId: input.modelId,
+    });
+  }
+
+  /** The guards every start shares: one reply per conversation, one budget per user. */
+  private async admit(input: RegenerateInput): Promise<{
+    provider: ProviderRecord;
+    model: ModelInfo;
+  }> {
+    if (this.activeForConversation(input.userId, input.conversationId) !== null) {
+      throw new AppError('GENERATION_IN_PROGRESS', 'A reply is already being generated');
+    }
+    const activeForUser = [...this.records.values()].filter(
+      (record) => record.ownerId === input.userId && !isTerminalState(record.state),
+    ).length;
+    if (activeForUser >= this.deps.config.maxConcurrentGenerationsPerUser) {
+      throw new AppError('RATE_LIMITED', 'Too many concurrent generations');
+    }
+    return this.deps.providers.resolveModel(input.providerId, input.modelId, {
+      includeHidden: input.includeHiddenModels,
+    });
+  }
+
+  /** Prompt assembly, run before anything is written so a refusal changes nothing. */
+  private async preflight(options: {
+    userId: string;
+    provider: ProviderRecord;
+    model: ModelInfo;
+    maxInlinedTextBytes: number;
+    messages: Awaited<ReturnType<ConversationStore['read']>>['messages'];
+  }): Promise<void> {
+    await assemblePrompt({
+      ownerId: options.userId,
+      messages: options.messages,
+      contextTokens:
+        options.model.contextTokens ??
+        options.provider.contextTokens ??
+        this.deps.config.defaultContextTokens,
+      maxOutputTokens: this.deps.config.maxOutputTokens,
+      vision: options.provider.capabilities.vision,
+      attachments: this.deps.attachments,
+      maxInlinedTextBytes: options.maxInlinedTextBytes,
+      logger: this.deps.logger,
+    });
   }
 
   private begin(
@@ -347,7 +363,6 @@ export class GenerationManager {
       | 'providerId'
       | 'modelId'
     >,
-    history: Awaited<ReturnType<ConversationStore['read']>>['messages'],
   ): StartGenerationDto {
     const record: GenerationRecord = {
       ...fields,
@@ -370,7 +385,7 @@ export class GenerationManager {
     this.activeByConversation.set(record.conversationId, record.id);
     this.trimRetained();
 
-    void this.run(record, history);
+    void this.run(record);
 
     return {
       generationId: record.id,
@@ -398,20 +413,7 @@ export class GenerationManager {
     replacement: string | null,
   ): Promise<StartGenerationDto> {
     const { userId, conversationId } = input;
-    if (this.activeForConversation(userId, conversationId) !== null) {
-      throw new AppError('GENERATION_IN_PROGRESS', 'A reply is already being generated');
-    }
-    const activeForUser = [...this.records.values()].filter(
-      (record) => record.ownerId === userId && !isTerminalState(record.state),
-    ).length;
-    if (activeForUser >= this.deps.config.maxConcurrentGenerationsPerUser) {
-      throw new AppError('RATE_LIMITED', 'Too many concurrent generations');
-    }
-    const { provider, model } = await this.deps.providers.resolveModel(
-      input.providerId,
-      input.modelId,
-      { includeHidden: input.includeHiddenModels },
-    );
+    const { provider, model } = await this.admit(input);
     const conversation = await this.deps.conversations.read(userId, conversationId);
     const lastUser = conversation.messages.findLastIndex((message) => message.role === 'user');
     if (lastUser < 0) {
@@ -425,17 +427,12 @@ export class GenerationManager {
         : [...kept.slice(0, -1), { ...userMessage, content: replacement }];
 
     const limits = await this.deps.settings.attachmentLimits(this.deps.config);
-    const contextTokens =
-      model.contextTokens ?? provider.contextTokens ?? this.deps.config.defaultContextTokens;
-    await assemblePrompt({
-      ownerId: userId,
-      messages: promptMessages,
-      contextTokens,
-      maxOutputTokens: this.deps.config.maxOutputTokens,
-      vision: provider.capabilities.vision,
-      attachments: this.deps.attachments,
+    await this.preflight({
+      userId,
+      provider,
+      model,
       maxInlinedTextBytes: limits.maxInlinedTextBytes,
-      logger: this.deps.logger,
+      messages: promptMessages,
     });
 
     await this.deps.conversations.update(userId, conversationId, (document) => {
@@ -448,24 +445,24 @@ export class GenerationManager {
       if (block && replacement !== null) block.content = replacement;
     });
 
-    return this.begin(
-      {
-        id: newUuid(),
-        ownerId: userId,
-        conversationId,
-        userMessageId: userMessage.id,
-        assistantMessageId: newUuid(),
-        providerId: input.providerId,
-        modelId: input.modelId,
-      },
-      kept.filter((message) => message.role !== 'system'),
-    );
+    return this.begin({
+      id: newUuid(),
+      ownerId: userId,
+      conversationId,
+      userMessageId: userMessage.id,
+      assistantMessageId: newUuid(),
+      providerId: input.providerId,
+      modelId: input.modelId,
+    });
   }
 
-  private async run(
-    record: GenerationRecord,
-    _history: Awaited<ReturnType<ConversationStore['read']>>['messages'],
-  ): Promise<void> {
+  /**
+   * The history is read here rather than carried in from the start: by the time
+   * this runs the user block (or the edited prompt) is already durable, so the
+   * prompt and the store cannot disagree. A second start on the conversation is
+   * refused while this record is live (INV-13), so nothing can slip in between.
+   */
+  private async run(record: GenerationRecord): Promise<void> {
     try {
       const limits = await this.deps.settings.attachmentLimits(this.deps.config);
       const fresh = await this.deps.conversations.read(record.ownerId, record.conversationId);

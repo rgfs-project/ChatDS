@@ -36,8 +36,14 @@ const COPY: Record<
   },
 };
 
+/**
+ * The disclosure is for whoever reports the failure, not for a catalogue of the
+ * server's paths and dependency versions: a stack goes to the console and to a
+ * development build, and a shipped build shows the message only.
+ */
 function technicalDetails(error: Error): string {
-  return error.stack ? `${error.message}\n\n${error.stack}` : error.message;
+  if (import.meta.env.DEV && error.stack) return `${error.message}\n\n${error.stack}`;
+  return error.message;
 }
 
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {

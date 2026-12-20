@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import type { AdminSettingsDto, AdminAuditEntryDto } from '../../shared/api.js';
 import type { Config } from '../config.js';
 import type { Logger } from '../logger.js';
+import { AppError } from '../errors.js';
 import { writeJsonAtomic, readFileOrNull } from './fsAtomic.js';
 import type { Paths } from './paths.js';
 
@@ -37,25 +38,52 @@ export class SettingsStore {
     private readonly now: () => Date = () => new Date(),
   ) {}
 
+  /**
+   * Called once at boot: an unreadable settings file fails startup with the path
+   * in the message, rather than serving a server that silently ignores the
+   * operator's configuration.
+   */
   async init(): Promise<void> {
     await fs.mkdir(this.paths.systemDir(), { recursive: true, mode: 0o700 });
+    await this.read();
+  }
+
+  /**
+   * Settings are the one file the app both reads and rewrites at runtime, so a
+   * file this build cannot read is never turned into defaults: that would erase
+   * registration mode, the default model and every attachment limit on the next
+   * save. An unknown or corrupt file stops the store instead. A later schema gets
+   * a branch here that migrates `parsed` forward; today there is one version.
+   */
+  private async read(): Promise<StoredSettings> {
+    const raw = await readFileOrNull(this.paths.settingsFile());
+    if (raw === null) return { version: 1 };
+    let parsed: StoredSettings;
+    try {
+      parsed = JSON.parse(raw) as StoredSettings;
+    } catch {
+      throw new AppError(
+        'CONFLICT',
+        `The settings file is not valid JSON: ${this.paths.settingsFile()}. Repair or remove it, then restart.`,
+      );
+    }
+    if (parsed.version !== 1) {
+      throw new AppError(
+        'CONFLICT',
+        `The settings file was written by a different version (${String(
+          parsed.version,
+        )}): ${this.paths.settingsFile()}. This build reads version 1; migrate or remove the file, then restart.`,
+      );
+    }
+    return parsed;
   }
 
   async get(): Promise<StoredSettings> {
-    const raw = await readFileOrNull(this.paths.settingsFile());
-    if (raw === null) return { version: 1 };
-    try {
-      const parsed = JSON.parse(raw) as StoredSettings;
-      if (parsed.version !== 1) return { version: 1 };
-      return parsed;
-    } catch {
-      this.logger.warn('settings file is unparseable; using defaults');
-      return { version: 1 };
-    }
+    return this.read();
   }
 
   async update(patch: Partial<Omit<StoredSettings, 'version'>>): Promise<StoredSettings> {
-    const current = await this.get();
+    const current = await this.read();
     const next: StoredSettings = {
       ...current,
       ...patch,

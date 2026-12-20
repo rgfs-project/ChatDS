@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createHarness, type Harness } from './support/harness.js';
@@ -10,6 +11,7 @@ import { ChatIndex } from '../server/storage/chatIndex.js';
 import { createLogger } from '../server/logger.js';
 import { parseConversation } from '../server/storage/markdown.js';
 import { hashToken } from '../server/storage/sessions.js';
+import { SettingsStore } from '../server/storage/settings.js';
 import type { Config } from '../server/config.js';
 
 const logger = createLogger({ level: 'error', sink: () => {} });
@@ -218,6 +220,66 @@ describe('conversation storage', () => {
     expect(raw.endsWith('\n\n')).toBe(false);
     expect(raw).not.toContain('\r');
     expect(parseConversation(raw).ok).toBe(true);
+  });
+});
+
+describe('settings storage', () => {
+  let dataDir: string;
+
+  /* A temp directory per case, without booting a runtime: this store is the unit
+     under test, so the harness would only add a server to shut down. */
+  beforeEach(async () => {
+    dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'chatds-settings-'));
+  });
+
+  afterEach(async () => {
+    await fs.rm(dataDir, { recursive: true, force: true });
+  });
+
+  async function writeSettings(body: string): Promise<Paths> {
+    const paths = new Paths(dataDir);
+    await fs.mkdir(paths.systemDir(), { recursive: true });
+    await fs.writeFile(paths.settingsFile(), body);
+    return paths;
+  }
+
+  it('reads an absent settings file as defaults', async () => {
+    const paths = new Paths(dataDir);
+    const store = new SettingsStore(paths, logger);
+    await store.init();
+    expect(await store.get()).toEqual({ version: 1 });
+  });
+
+  it('refuses to start on a version this build does not know', async () => {
+    const paths = await writeSettings(JSON.stringify({ version: 2, registrationMode: 'open' }));
+    const store = new SettingsStore(paths, logger);
+    await expect(store.init()).rejects.toThrow(/different version \(2\)/);
+    await expect(store.get()).rejects.toThrow(/different version \(2\)/);
+  });
+
+  it('never overwrites a file it cannot read', async () => {
+    const body = JSON.stringify({ version: 2, registrationMode: 'open', hiddenModels: ['a/b'] });
+    const paths = await writeSettings(body);
+    const store = new SettingsStore(paths, logger);
+    await expect(store.update({ registrationMode: 'closed' })).rejects.toThrow(/different version/);
+    expect(await fs.readFile(paths.settingsFile(), 'utf8')).toBe(body);
+  });
+
+  it('refuses to start on corrupt JSON and keeps the file', async () => {
+    const body = '{ this is not json';
+    const paths = await writeSettings(body);
+    const store = new SettingsStore(paths, logger);
+    await expect(store.init()).rejects.toThrow(/not valid JSON/);
+    expect(await fs.readFile(paths.settingsFile(), 'utf8')).toBe(body);
+  });
+
+  it('writes a patch on top of a readable file', async () => {
+    const paths = await writeSettings(JSON.stringify({ version: 1, registrationMode: 'open' }));
+    const store = new SettingsStore(paths, logger);
+    await store.init();
+    const saved = await store.update({ registrationMode: 'closed', hiddenModels: ['a/b'] });
+    expect(saved.registrationMode).toBe('closed');
+    expect(saved.hiddenModels).toEqual(['a/b']);
   });
 });
 

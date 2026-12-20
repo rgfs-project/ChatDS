@@ -62,6 +62,20 @@ describe('ErrorBoundary', () => {
     expect(document.querySelector('.problem-page')).toBeTruthy();
   });
 
+  it('ships the message without the stack in a production build', () => {
+    vi.stubEnv('DEV', false);
+    render(
+      <ErrorBoundary level="transcript">
+        <Explode />
+      </ErrorBoundary>,
+    );
+
+    const disclosure = document.querySelector('.problem__details pre');
+    expect(disclosure?.textContent ?? '').toContain('boom in the interface');
+    expect(disclosure?.textContent ?? '').not.toContain('problem.test.tsx');
+    vi.unstubAllEnvs();
+  });
+
   it('keeps the sidebar failure to one line', () => {
     render(
       <ErrorBoundary level="sidebar">
