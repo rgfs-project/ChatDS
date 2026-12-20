@@ -59,7 +59,7 @@ Render a native checkbox with a clickable label and optional hint.
 
 | State | Visual |
 | --- | --- |
-| Rest | `--bg` fill (the field is the canvas colour, cut into the surface), 1px `--border` outline, 8px radius, 40px min height. |
+| Rest | `--bg` fill (the field is the canvas colour, cut into the surface), 1px `--border` outline, `--radius` (10px), 40px min height. |
 | Hover | Outline stays `--border`; the fill does not change. |
 | Focus-visible | 2px `--focus-ring` outline with 2px offset; the fill lifts one step to `--surface-1`. |
 | Filled | Same as rest; the value is always `--text-primary`. |

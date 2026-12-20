@@ -86,7 +86,7 @@ img {
   left: 8px;
   z-index: var(--z-tooltip);
   padding: 10px 14px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
   background: var(--text-primary);
   color: var(--bg);
   font-size: var(--text-sm);
@@ -124,7 +124,7 @@ h3:focus,
   min-height: 24px;
   padding: 2px 4px;
   border: 0;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--accent);
   font-size: inherit;
@@ -163,7 +163,7 @@ h3:focus,
   min-height: var(--control-h);
   padding: 0 12px;
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
   background: transparent;
   color: var(--text-primary);
   font-size: var(--text-sm);
@@ -321,7 +321,7 @@ h3:focus,
   min-height: 40px;
   padding: 9px 12px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
   background: var(--bg);
   color: var(--text-primary);
   font-size: var(--text-sm);
@@ -472,7 +472,7 @@ h3:focus,
 .skeleton {
   display: block;
   height: 12px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
   animation: skeleton-pulse 1.6s var(--ease-standard) infinite;
 }
@@ -494,7 +494,7 @@ h3:focus,
 .skeleton--conversation {
   width: 100%;
   height: 34px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
 }
 
 .skeleton-lines {
@@ -595,7 +595,7 @@ h3:focus,
   max-width: 100%;
   overflow: hidden;
   padding: 2px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
   color: var(--text-primary);
   font-size: var(--text-md);
   font-weight: 600;
@@ -652,7 +652,7 @@ h3:focus,
   gap: 12px;
   min-height: 36px;
   padding: 0 10px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
   color: var(--text-primary);
   font-size: var(--text-sm);
   font-weight: 450;
@@ -744,7 +744,7 @@ h3:focus,
   min-height: 36px;
   padding: 3px 10px;
   text-align: left;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
   color: var(--text-secondary);
   transition:
     background-color var(--duration-fast) var(--ease-standard),
@@ -877,7 +877,7 @@ h3:focus,
   position: relative;
   display: flex;
   min-height: 36px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
 }
 
 .conversation-row:not(.is-active):hover {
@@ -899,7 +899,7 @@ h3:focus,
   gap: 1px;
   padding: 8px 38px 8px 10px;
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
   background: transparent;
   color: var(--text-secondary);
   text-align: left;
@@ -970,7 +970,7 @@ h3:focus,
   min-height: 30px;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
@@ -1077,7 +1077,7 @@ h3:focus,
   margin: 16px;
   padding: 18px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   background: var(--danger-soft);
   color: var(--text-primary);
 }
@@ -1183,7 +1183,7 @@ h3:focus,
   gap: 14px;
   padding: 28px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius);
   background: var(--surface-1);
 }
 
@@ -1207,7 +1207,7 @@ h3:focus,
 .auth__banner {
   margin: 0;
   padding: 10px 12px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
   background: var(--accent-soft);
   color: var(--text-primary);
   font-size: var(--text-sm);

@@ -343,6 +343,12 @@ of those values. There are no per-component colours: `--bg-subtle`,
 all gone, so a component asks for one of three fills or for ink and cannot
 introduce a shade of its own.
 
+**Radii.** One radius for every box — `.composer`, rows, cards, panels, menus,
+dialogs, the palette and code blocks are all `--radius` (10px). Inline chips
+(`code`, `kbd`, badges) take `--radius-sm` (6px) because 10px would round them
+into lozenges at their height, and circles and pills take `--radius-full`. There
+is no size ladder: a big surface and a small one share the same corner.
+
 | Element | Implemented choice |
 |---|---|
 | Surfaces | One canvas for the window, the sidebar and the chat, divided by a single hairline; raised objects lift exactly one step, panels two, hovers three |

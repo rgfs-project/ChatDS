@@ -102,7 +102,7 @@
   margin-top: 8vh;
   padding: 22px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   background: var(--surface-1);
   display: flex;
   flex-direction: column;
@@ -234,7 +234,7 @@
 .transcript-skeleton__message.is-user {
   align-self: flex-end;
   padding: 14px;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius);
   background: var(--surface-1);
 }
 
@@ -265,7 +265,7 @@
 .message--system {
   align-self: stretch;
   padding: 12px 14px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
   background: var(--surface-1);
   color: var(--text-secondary);
 }
@@ -292,7 +292,7 @@
 .message__bubble {
   max-width: 100%;
   padding: 10px 14px;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius);
   background: var(--surface-1);
   color: var(--text-primary);
 }
@@ -372,7 +372,7 @@
   height: var(--control-h);
   padding: 0;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   background: transparent;
   color: var(--text-secondary);
 }
@@ -400,7 +400,7 @@
   min-height: 30px;
   width: fit-content;
   padding: 2px 4px 2px 0;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   color: var(--text-secondary);
   font-size: var(--text-sm);
   font-weight: 450;
@@ -439,7 +439,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   border-left: 2px solid var(--border);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
   background: transparent;
   color: var(--text-secondary);
   font-size: var(--text-sm);
@@ -501,7 +501,7 @@
 .attachment {
   max-width: 100%;
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
   background: var(--surface-1);
   overflow: hidden;
 }
@@ -675,12 +675,12 @@
 .markdown img {
   height: auto;
   max-width: 100%;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
 }
 
 .markdown code {
   padding: 0.14em 0.35em;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
   font-family: var(--font-mono);
   font-size: var(--text-sm);
@@ -689,7 +689,7 @@
 .markdown kbd {
   padding: 0.1em 0.35em;
   border: 1px solid var(--border);
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
@@ -747,7 +747,7 @@
   margin-block: 1em;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
   background: var(--surface-1);
 }
 
@@ -779,7 +779,7 @@
   min-height: 26px;
   padding: 0 7px;
   border: 0;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-secondary);
   font-size: var(--text-2xs);
@@ -844,7 +844,7 @@
   gap: 6px;
   padding: 6px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius);
   background: var(--surface-1);
   transition:
     border-color var(--duration-fast) var(--ease-standard),
@@ -893,7 +893,7 @@
   max-height: 220px;
   padding: calc((var(--control-h) - 1.5em) / 2) 2px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   background: transparent;
   color: var(--text-primary);
   font-size: var(--text-md);
@@ -1032,7 +1032,7 @@
   display: grid;
   place-items: center;
   border: 1px dashed var(--focus-ring);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius);
   background: var(--accent-soft);
   color: var(--accent);
   font-size: var(--text-sm);
@@ -1063,7 +1063,7 @@
   max-width: 100%;
   padding: 6px 6px 6px 8px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
   background: var(--surface-2);
 }
 
@@ -1126,7 +1126,7 @@
   height: 24px;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-secondary);
 }
@@ -1146,7 +1146,7 @@
   min-height: 28px;
   padding: 3px 7px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   background: transparent;
   color: var(--text-secondary);
   text-align: left;

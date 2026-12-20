@@ -43,12 +43,9 @@
   --space-12: 3rem;
   --space-16: 4rem;
 
-  /* Radii */
-  --radius-xs: 4px;
+  /* Radii: one for every box, one for inline chips, one for pills. */
+  --radius: 10px;
   --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 18px;
   --radius-full: 999px;
 
   /* Controls and layout */
