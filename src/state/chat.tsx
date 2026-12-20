@@ -437,6 +437,7 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
         sendError: null,
         streamStatus: 'idle',
         lastSent: null,
+        announcement: null,
       };
     }
     case 'generationStart': {

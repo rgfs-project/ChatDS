@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { AttachmentRefDto } from '@shared/api';
@@ -34,9 +34,13 @@ export function MediaViewer({ open, images, startIndex, onClose }: MediaViewerPr
 
   const count = images.length;
   const current = images[Math.min(index, Math.max(count - 1, 0))];
+  const wrap = useCallback(
+    (value: number) => (count > 0 ? ((value % count) + count) % count : 0),
+    [count],
+  );
   const step = (delta: number) => {
     if (count < 2) return;
-    setIndex((value) => (value + delta + count) % count);
+    setIndex((value) => wrap(value + delta));
   };
 
   /* The arrows listen on the document, like the focus trap's Escape: a viewer
@@ -46,16 +50,16 @@ export function MediaViewer({ open, images, startIndex, onClose }: MediaViewerPr
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === 'ArrowRight') {
         event.preventDefault();
-        setIndex((value) => (value + 1) % Math.max(count, 1));
+        setIndex((value) => wrap(value + 1));
       }
       if (event.key === 'ArrowLeft') {
         event.preventDefault();
-        setIndex((value) => (value - 1 + Math.max(count, 1)) % Math.max(count, 1));
+        setIndex((value) => wrap(value - 1));
       }
     };
     document.addEventListener('keydown', handleKey, true);
     return () => document.removeEventListener('keydown', handleKey, true);
-  }, [open, count]);
+  }, [open, wrap]);
 
   if (!mounted || !current || typeof document === 'undefined') return null;
 
