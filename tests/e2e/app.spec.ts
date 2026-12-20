@@ -72,6 +72,60 @@ test('the rail holds every glyph on the row it occupies when expanded', async ({
   }
 });
 
+async function contrast(node: { foreground: string; background: string }): Promise<number> {
+  const channel = (value: number) => {
+    const c = value / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance = (color: string) => {
+    const channels = color
+      .replace(/[^0-9.,]/g, '')
+      .split(/[.,]/)
+      .map(Number);
+    const [r = 0, g = 0, b = 0] = channels;
+    return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+  };
+  const a = luminance(node.foreground);
+  const b = luminance(node.background);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+test('the composer outline stays visible in both themes', async ({ page }) => {
+  await signIn(page);
+  const read = () =>
+    page.locator('.composer').evaluate((element) => {
+      const style = window.getComputedStyle(element);
+      return { foreground: style.borderTopColor, background: style.backgroundColor };
+    });
+
+  await page.evaluate(() => {
+    document.documentElement.dataset.theme = 'dark';
+  });
+  await page.waitForTimeout(300);
+  expect(await contrast(await read())).toBeGreaterThan(2.6);
+
+  await page.evaluate(() => {
+    document.documentElement.dataset.theme = 'light';
+  });
+  await page.waitForTimeout(300);
+  expect(await contrast(await read())).toBeGreaterThan(2.9);
+});
+
+test('no section labels and no second line under a row label', async ({ page }) => {
+  await signIn(page);
+  await newConversation(page);
+  await page.getByLabel('Message', { exact: true }).fill('A row test.');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(transcript(page).getByText(REPLY)).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('.sidebar__section-heading')).toHaveCount(0);
+
+  await openSettings(page);
+  await page.getByRole('link', { name: 'Users' }).click();
+  await expect(page.locator('.settings-row').first()).toBeVisible();
+  await expect(page.locator('.settings-row__detail')).toHaveCount(0);
+  await expect(page.locator('.settings-rail__heading')).toHaveCount(0);
+});
+
 test('signs in and shows the empty state', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Sign in to ChatDS' })).toBeVisible();

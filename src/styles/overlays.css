@@ -405,15 +405,6 @@
   gap: 2px;
 }
 
-.settings-rail__heading {
-  margin: 0;
-  padding: 0 8px 4px;
-  color: var(--text-secondary);
-  font-size: var(--text-2xs);
-  font-weight: 500;
-  letter-spacing: 0;
-}
-
 .settings-rail__link {
   display: flex;
   align-items: center;
@@ -586,14 +577,6 @@
   white-space: nowrap;
 }
 
-.settings-row__detail {
-  overflow: hidden;
-  color: var(--text-secondary);
-  font-size: var(--text-2xs);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .settings-row__error {
   color: var(--danger);
   font-size: var(--text-sm);
@@ -601,9 +584,14 @@
 
 .settings-row__value {
   display: inline-flex;
-  flex: none;
+  flex: 0 1 auto;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+  max-width: 62%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--text-secondary);
   font-size: var(--text-sm);
 }

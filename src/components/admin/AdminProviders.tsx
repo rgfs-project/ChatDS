@@ -198,7 +198,6 @@ function ProviderDetail({
           type="password"
           placeholder={provider?.hasApiKey ? 'Configured' : 'Optional'}
           value={values.apiKey}
-          detail={provider?.hasApiKey ? 'A key is configured and never displayed.' : undefined}
           onChange={(value) => update('apiKey', value)}
         />
       </SettingsGroup>
@@ -391,7 +390,6 @@ export function AdminProviders() {
                 <SettingsNavRow
                   key={provider.id}
                   label={provider.name}
-                  detail={provider.baseUrl}
                   value={<SettingsStatus status={provider.status} />}
                   onClick={() => openProvider(provider)}
                 />

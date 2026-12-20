@@ -34,14 +34,16 @@ ChatDS shares this philosophy. Our constraints (self-hosted, privacy-focused, lo
 ## 2. Flat Design Principles
 
 ### No Depth Cues
-- **Zero box-shadows** — nothing floats above anything else
 - **Zero gradients** — flat, solid colors only
-- **Zero borders** — no `1px solid` lines separating elements
-- **Zero 3D effects** — no inset, no emboss, no bevel
+- **One hairline** — a single `1px` line in one tone, drawn only where a surface
+  must be found before it is hovered: fields, menus, dialogs, panels, row
+  separators. No drop shadows on cards, no inset, no emboss, no bevel.
+- Feature surfaces (the modal, the palette, the toast) do carry a shadow,
+  because they genuinely sit above the page.
 
-Depth and hierarchy are communicated **exclusively** through:
+Hierarchy is otherwise communicated through:
 - Spacing (margins, padding)
-- Subtle background color differences
+- The three fill steps
 - Typography (size, weight, color)
 
 ### Color Philosophy
@@ -106,9 +108,10 @@ Reading text is the conversation itself, the composer and the wordmark.
 
 **User messages** are *objects* (you placed them there):
 - Right-aligned
-- Soft rounded rectangle, barely lighter than background
+- Soft rounded rectangle, one step off the canvas
 - No avatar — alignment and color say "this is you"
-- No border — background difference is sufficient
+- No border — a bubble is a surface, and the fill difference plus the reading
+  column is enough to place it
 
 **Assistant messages** are *words* (they just appear):
 - Left-aligned
@@ -145,14 +148,16 @@ Reading text is the conversation itself, the composer and the wordmark.
 - 248px open, collapses to a 64px icon rail
 - Brand row: wordmark, collapse control
 - New chat as the primary row, with a single line icon and no icon container
-- Search row under New chat that opens the palette, then a Chats label and large conversation rows with one overflow menu
+- Search row under New chat, then the conversation rows with one overflow menu each — no section label
 - Divider above the account chip: avatar and name, opening one popover with Settings and Sign out
 - Administration is a gated group inside Settings, never a second top-level destination
 
 ### Composer
 - Floating at bottom, centered, max-width constrained
-- Rounded rectangle, same subtle surface lift as user messages
-- No border — background difference is sufficient
+- Rounded rectangle on the card fill, one hairline in the line tone so the field
+  is findable before it has focus
+- The lift alone is not enough: the card fill sits 1.05:1 from the canvas in
+  cream, so without the line the input disappeared
 - Placeholder whispers: "Send a message..."
 - Icons quiet until needed: attach (+), model selector, send
 - **The composer is the #1 priority** — every performance decision serves "can you type yet?"
@@ -319,29 +324,37 @@ once, in order, by `src/styles/app.css`.
 | Admin | `admin.css` | Administration surfaces |
 | Responsive | `responsive.css` | Narrow-window layout, reduced motion |
 
-**Palette.** Three fills and one outline colour, in both themes.
+**Palette.** Three fills and one line colour, in both themes.
 
 The canvas is the whole window — sidebar, chat, dialog bodies — so no seam ever
 runs down the page. The card fill is one step off it for the composer, menus,
 panels and bubbles. The third value is the state fill, used for a hover, a
-selection, a chip and every outline and hairline, so no line introduces a fourth
-shade. Dark is graphite; light is cream. Text is one ink plus one muted ink.
+selection and a chip. Dark is graphite; light is cream. Text is one ink plus one
+muted ink.
+
+The line is deliberately not one of the three fills. A fill cannot be both a
+surface and an outline: as an outline it has to sit at least 3:1 from the canvas
+it bounds (WCAG 2.1 1.4.11), and a fill that close to the canvas no longer reads
+as a card. So `--border` is its own tone — #5f5f5f in dark (3.0:1 on the canvas)
+and #9e9278 in light (2.9:1) — and it is the same tone for every hairline, panel
+edge, menu, dialog and field. An outline that cannot be seen is not a
+minimal outline, it is a missing one.
 
 | Token | Dark | Light | Where it goes |
 |---|---|---|---|
 | `--bg` | `#0f0f0f` | `#faf7f0` | The canvas: window, sidebar, chat, dialog body and rail |
 | `--surface-1` | `#1b1b1b` | `#fffdf7` | One step off the canvas: composer, menu, popover, panel, bubble |
 | `--surface-2` | `#282828` | `#f0ebe1` | The state fill: hover, selection, pressed, chip, switch track |
-| `--border` | `= --surface-2` | `= --surface-2` | Every hairline and outline: dividers, panel edges, menus, dialogs, the focused composer |
+| `--border` | `#5f5f5f` | `#9e9278` | Every hairline and outline: dividers, panel edges, menus, dialogs, fields, the focused composer |
 | `--text-primary` | `#ededed` | `#1b1917` | Reading text and every label |
-| `--text-secondary` | `#a8a8a8` | `#5b564e` | Everything quieter: values, row details, group headings, counts |
+| `--text-secondary` | `#a8a8a8` | `#5b564e` | Everything quieter: values, counts, placeholders, icons |
 
 The accent and the three status tones are the only colours left that are not one
 of those values. There are no per-component colours: `--bg-subtle`,
 `--panel-surface`, `--panel-hover`, `--user-bubble`, `--surface-3`,
 `--border-light`, `--border-regular`, `--border-darker` and `--text-tertiary` are
-all gone, so a component asks for one of three fills or for ink and cannot
-introduce a shade of its own.
+all gone, so a component asks for one of three fills, the line, or ink and
+cannot introduce a shade of its own.
 
 **Radii.** One radius for every box — `.composer`, rows, cards, panels, menus,
 dialogs, the palette and code blocks are all `--radius` (10px). Inline chips
@@ -352,7 +365,7 @@ is no size ladder: a big surface and a small one share the same corner.
 | Element | Implemented choice |
 |---|---|
 | Surfaces | One canvas for the window, the sidebar and the chat, divided by a single hairline; raised objects lift exactly one step, panels two, hovers three |
-| Sidebar | Brand row with the wordmark, New chat and Search rows with bare 16px line icons, a Chats label and the chat list with one overflow row menu per chat, then the docked account chip that opens a popover with Settings and Sign out; collapses to a 60px icon rail |
+| Sidebar | Brand row with the wordmark, New chat and Search rows with bare 16px line icons, the chat list with one overflow row menu per chat, then the docked account chip that opens a popover with Settings and Sign out; collapses to a 60px icon rail |
 | Accent | One system blue (`#0a84ff`, `#0071e3` in light), only for the focus ring, selection, switches, check marks, links and selected rows; primary actions are inverted monochrome |
 | Composer | Rounded panel on the raised surface, hairline border, plus / model / circular send that fills the text colour when active |
 | Messages | Right-aligned neutral user bubble, assistant text directly on the canvas across a 68ch measure |

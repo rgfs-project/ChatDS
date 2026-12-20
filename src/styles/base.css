@@ -702,20 +702,6 @@ h3:focus,
   transition: opacity var(--duration-base) var(--ease-standard);
 }
 
-.sidebar__section-heading {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 18px 10px 6px;
-  color: var(--text-primary);
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
 .sidebar__empty {
   margin: 0;
   padding: 10px 8px;

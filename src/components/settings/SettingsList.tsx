@@ -7,8 +7,9 @@ import { Switch } from '../ui/Switch';
 
 /**
  * macOS System Settings building blocks: a rounded inset panel of 44px rows with
- * hairlines inset from the left. The panel is the whole group - no caption under
- * it and no label above it.
+ * hairlines inset from the left. Every row is one line - a label on the left and
+ * its value, control, or chevron on the right. Nothing sits under a label except
+ * a validation error, so a row never reads as a heading with a sub-heading.
  */
 export function SettingsGroup({ children }: { children: ReactNode }) {
   return (
@@ -20,11 +21,11 @@ export function SettingsGroup({ children }: { children: ReactNode }) {
 
 function RowMain({
   label,
-  detail,
+  error,
   htmlFor,
 }: {
   label: string;
-  detail?: ReactNode;
+  error?: string | null;
   htmlFor?: string;
 }) {
   return (
@@ -36,23 +37,15 @@ function RowMain({
       ) : (
         <span className="settings-row__label">{label}</span>
       )}
-      {detail ? <span className="settings-row__detail">{detail}</span> : null}
+      {error ? <span className="settings-row__error">{error}</span> : null}
     </div>
   );
 }
 
-export function SettingsValueRow({
-  label,
-  value,
-  detail,
-}: {
-  label: string;
-  value: ReactNode;
-  detail?: ReactNode;
-}) {
+export function SettingsValueRow({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="settings-row">
-      <RowMain label={label} detail={detail} />
+      <RowMain label={label} />
       <span className="settings-row__value">{value}</span>
     </div>
   );
@@ -60,18 +53,16 @@ export function SettingsValueRow({
 
 export function SettingsNavRow({
   label,
-  detail,
   value,
   onClick,
 }: {
   label: string;
-  detail?: ReactNode;
   value?: ReactNode;
   onClick: () => void;
 }) {
   return (
     <button type="button" className="settings-row settings-row--button" onClick={onClick}>
-      <RowMain label={label} detail={detail} />
+      <RowMain label={label} />
       {value ? <span className="settings-row__value">{value}</span> : null}
       <ChevronRight
         className="settings-row__chevron"
@@ -86,21 +77,22 @@ export function SettingsNavRow({
 export function SettingsToggleRow({
   label,
   controlLabel,
-  detail,
+  value,
   checked,
   onChange,
   disabled = false,
 }: {
   label: string;
   controlLabel?: string;
-  detail?: ReactNode;
+  value?: ReactNode;
   checked: boolean;
   onChange: (checked: boolean) => void;
   disabled?: boolean;
 }) {
   return (
     <div className="settings-row">
-      <RowMain label={label} detail={detail} />
+      <RowMain label={label} />
+      {value ? <span className="settings-row__value">{value}</span> : null}
       <Switch
         label={controlLabel ?? label}
         checked={checked}
@@ -113,14 +105,12 @@ export function SettingsToggleRow({
 
 export function SettingsSelectRow({
   label,
-  detail,
   value,
   onChange,
   disabled = false,
   children,
 }: {
   label: string;
-  detail?: ReactNode;
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
@@ -129,7 +119,7 @@ export function SettingsSelectRow({
   const id = useId();
   return (
     <div className="settings-row">
-      <RowMain label={label} detail={detail} htmlFor={id} />
+      <RowMain label={label} htmlFor={id} />
       <select
         id={id}
         className="input select settings-row__control settings-row__select"
@@ -145,9 +135,9 @@ export function SettingsSelectRow({
 
 export function SettingsInputRow({
   label,
-  detail,
   value,
   onChange,
+  hint,
   type = 'text',
   min,
   max,
@@ -157,9 +147,9 @@ export function SettingsInputRow({
   disabled = false,
 }: {
   label: string;
-  detail?: ReactNode;
   value: string;
   onChange: (value: string) => void;
+  hint?: ReactNode;
   type?: 'text' | 'number' | 'password';
   min?: number;
   max?: number;
@@ -169,14 +159,9 @@ export function SettingsInputRow({
   disabled?: boolean;
 }) {
   const id = useId();
-  const errorId = `${id}-error`;
   return (
-    <div className={cx('settings-row', 'settings-row--stacked')}>
-      <RowMain
-        label={label}
-        detail={error ? <span className="settings-row__error">{error}</span> : detail}
-        htmlFor={id}
-      />
+    <div className="settings-row">
+      <RowMain label={label} error={error} htmlFor={id} />
       <input
         id={id}
         type={type}
@@ -188,11 +173,12 @@ export function SettingsInputRow({
         placeholder={placeholder}
         disabled={disabled}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
         onChange={(event) => onChange(event.target.value)}
       />
+      {hint ? <span className="settings-row__value">{hint}</span> : null}
       {error ? (
-        <span className="sr-only" id={errorId}>
+        <span className="sr-only" id={`${id}-error`}>
           {error}
         </span>
       ) : null}

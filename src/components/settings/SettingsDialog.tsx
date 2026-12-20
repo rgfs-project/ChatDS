@@ -109,14 +109,12 @@ export function SettingsDialog({
       </p>
       <nav className="settings-rail__nav" aria-label="Settings sections">
         {accountItems.length > 0 ? (
-          <div className="settings-rail__group">
-            <p className="settings-rail__heading">Account</p>
+          <div className="settings-rail__group" role="group" aria-label="Account">
             {accountItems.map((item) => railLink(item, 'account'))}
           </div>
         ) : null}
         {adminItems.length > 0 ? (
-          <div className="settings-rail__group">
-            <p className="settings-rail__heading">Administration</p>
+          <div className="settings-rail__group" role="group" aria-label="Administration">
             {adminItems.map((item) => railLink(item, 'admin'))}
           </div>
         ) : null}

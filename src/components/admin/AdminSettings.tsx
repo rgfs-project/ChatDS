@@ -160,7 +160,6 @@ export function AdminSettings() {
         </SettingsSelectRow>
         <SettingsSelectRow
           label="Model"
-          detail={!defaultProviderId ? 'Choose a provider first.' : undefined}
           value={defaultModelId}
           disabled={!defaultProviderId}
           onChange={setDefaultModelId}
@@ -194,7 +193,7 @@ export function AdminSettings() {
           step={1}
           value={maxFileSize}
           error={errors.maxFileSize}
-          detail={`≈ ${formatBytes(Number(maxFileSize) || 0)}`}
+          hint={`≈ ${formatBytes(Number(maxFileSize) || 0)}`}
           onChange={setMaxFileSize}
         />
         <SettingsInputRow
@@ -205,7 +204,7 @@ export function AdminSettings() {
           step={1}
           value={maxPerMessage}
           error={errors.maxPerMessage}
-          detail={`1–${LIMITS.maxAttachmentsPerMessage}`}
+          hint={`1–${LIMITS.maxAttachmentsPerMessage}`}
           onChange={setMaxPerMessage}
         />
         <SettingsInputRow
@@ -215,7 +214,7 @@ export function AdminSettings() {
           step={1}
           value={maxTotalBytesPerUser}
           error={errors.maxTotalBytesPerUser}
-          detail={`≈ ${formatBytes(Number(maxTotalBytesPerUser) || 0)}`}
+          hint={`≈ ${formatBytes(Number(maxTotalBytesPerUser) || 0)}`}
           onChange={setMaxTotalBytesPerUser}
         />
         <SettingsInputRow
@@ -225,7 +224,7 @@ export function AdminSettings() {
           step={1}
           value={maxInlinedTextBytes}
           error={errors.maxInlinedTextBytes}
-          detail={`≈ ${formatBytes(Number(maxInlinedTextBytes) || 0)}`}
+          hint={`≈ ${formatBytes(Number(maxInlinedTextBytes) || 0)}`}
           onChange={setMaxInlinedTextBytes}
         />
       </SettingsGroup>

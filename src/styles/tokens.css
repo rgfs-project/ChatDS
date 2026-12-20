@@ -97,10 +97,17 @@
  *
  * The canvas is the window: sidebar, chat, dialog bodies. The card fill is one
  * step off it for the composer, menus, panels and bubbles. The state fill is
- * the third value, used for a hover, a selection, a chip and every outline —
- * so hairlines and borders are the same colour as the state, never a fourth
- * shade. Text is primary and one muted ink; the only other colour is the
- * accent and the three status tones.
+ * the third value, used for a hover, a selection and a chip. Text is primary
+ * and one muted ink; the only other colours are the accent and the three
+ * status tones.
+ *
+ * The line is not one of the three fills. A fill cannot be both a surface and
+ * an outline: as an outline it has to sit at least 3:1 from the canvas it
+ * bounds (WCAG 2.1 1.4.11), and no fill that close to the canvas would still
+ * read as a card. So --border is its own tone, one value per theme: #5f5f5f in
+ * dark (3.0:1 on the canvas, 2.7:1 on a card fill) and #9e9278 in light (2.9:1
+ * on the canvas, 3.0:1 on a card fill) - enough to see the composer, a menu and
+ * a panel edge, and the same tone everywhere.
  */
 :root,
 :root[data-theme='dark'] {
@@ -110,7 +117,7 @@
   --surface-1: #1b1b1b;
   --surface-2: #282828;
 
-  --border: var(--surface-2);
+  --border: #5f5f5f;
 
   --text-primary: #ededed;
   --text-secondary: #a8a8a8;
@@ -148,7 +155,7 @@
   --surface-1: #fffdf7;
   --surface-2: #f0ebe1;
 
-  --border: var(--surface-2);
+  --border: #9e9278;
 
   --text-primary: #1b1917;
   --text-secondary: #5b564e;

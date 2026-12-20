@@ -23,18 +23,19 @@ there is no drawer and no phone layout.
 
 ### Expanded
 
-- 288px wide (`--sidebar-w`) on the same `--bg` canvas as the chat, with a 1px `--border` trailing edge as the only separation.
+- 288px wide (`--sidebar-w`) on the same `--bg` canvas as the chat, with no
+  edge: the two panels are the same surface, so a seam would only be decoration.
 - Brand row: the `ChatDS` wordmark links to `#/` (`aria-label="ChatDS home"`) and
   the collapse control sits on the trailing edge. There is no brand mark: the
   wordmark is the brand.
 - `New chat` row: bare 18px pencil at stroke 1.8, no icon container, 48px
   min-height, label at `--text-md`.
 - `Search` row: same geometry as `New chat`, directly under it, because search is
-  a primary action and not a decoration on the `Chats` header. It opens the
-  search palette (see `SearchPalette`); `Cmd`/`Ctrl` + `K` opens it from
-  anywhere in the app, and it stays available with no conversations at all.
-- `Chats` heading, then conversation rows. The heading renders only when the
-  list has at least one conversation.
+  a primary action and not a decoration on the list. It opens the search palette
+  (see `SearchPalette`); `Cmd`/`Ctrl` + `K` opens it from anywhere in the app,
+  and it stays available with no conversations at all.
+- Conversation rows directly under the nav, with no section label: the list is
+  the only list in the rail, so `Chats` was a heading over one thing.
 - Conversation rows are 36px minimum, title in `--text-sm`, relative time in
   `--text-2xs`.
 
@@ -42,8 +43,7 @@ there is no drawer and no phone layout.
 
 One gutter, one column. The inner padding is 10px, row fills span that gutter,
 and every leading glyph starts on the same 21px line: the `New chat` pencil, the
-`Search` magnifier, the `Chats` heading, every conversation title, and the
-account avatar. Glyphs are all 16px, so labels follow their own glyph and the
+`Search` magnifier, every row-action menu, and the account avatar. Glyphs are all 16px, so labels follow their own glyph and the
 `New chat` and `Search` text sit at 50px (16px icon + 13px gap) while the
 account name follows its 30px avatar.
 

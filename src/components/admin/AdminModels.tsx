@@ -115,7 +115,7 @@ export function AdminModels() {
                     key={model.id}
                     label={model.name}
                     controlLabel={`Show ${model.name}`}
-                    detail={facts || undefined}
+                    value={facts || undefined}
                     checked={!isHidden}
                     disabled={busyKey === modelKey}
                     onChange={(checked) => void toggleHidden(modelKey, !checked)}

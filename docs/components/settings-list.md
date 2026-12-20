@@ -2,15 +2,16 @@
 
 The grouping primitives every settings and administration pane is built from.
 They imitate macOS System Settings: a rounded inset panel of 40 px rows and
-hairline dividers inset from the left edge. Nothing sits under the panel and
-nothing sits above it.
+hairline dividers inset from the left edge. Every row is one line — a label on
+the left and its value, control, or chevron on the right. Nothing sits under the
+panel, nothing sits above it, and nothing sits under a label.
 
 `src/components/settings/SettingsList.tsx`
 
 ```tsx
 <SettingsGroup>
   <SettingsToggleRow label="Vision" checked={vision} onChange={setVision} />
-  <SettingsNavRow label="Limits…" onClick={openLimits} />
+  <SettingsNavRow label="Limits…" value="3" onClick={openLimits} />
 </SettingsGroup>
 
 <SettingsGroup>
@@ -26,8 +27,9 @@ nothing sits above it.
 
 The panel is the whole group. There is no title above it and no caption under
 it: the page title in the dialog header names the pane, and an explanatory
-sentence under a panel is a second layer of chrome the pane does not need. If a
-row needs to explain itself, that belongs in the row's own `detail`.
+sentence under a panel is a second layer of chrome the pane does not need, and
+the same goes for a second grey line under a row label: a row is a label and a
+value, not a heading with a sub-heading.
 
 The panel is a rounded `--surface-1` block, one step off the dialog canvas, with a
 `--border` outline. It has
@@ -40,17 +42,17 @@ resource renders `SettingsPanelNote tone="error"` with its Retry control.
 
 Every row is 40 px tall (`--row-h`), label on the left, value or control
 right-aligned, with the divider drawn by a pseudo-element so it starts at the
-label and reaches the right edge. A row that carries a `detail` line under its
-label grows by that line, never by its own padding. Labels are `--text-sm` and
-details `--text-2xs`: a two-line row is taller, never louder.
+label and reaches the right edge. There is no second line: anything a row has to
+say travels in its `value` slot, truncated with an ellipsis when it is long.
+Labels and values are both `--text-sm`.
 
 | Component | Right side | States |
 | --- | --- | --- |
 | `SettingsValueRow` | Secondary text (`value`) | Static |
 | `SettingsNavRow` | Optional value + chevron | Hover, focus, active — it is a `<button>` |
-| `SettingsToggleRow` | `Switch` | On, off, disabled |
+| `SettingsToggleRow` | Optional value, then `Switch` | On, off, disabled |
 | `SettingsSelectRow` | Native `<select>`, right-aligned | Enabled, disabled |
-| `SettingsInputRow` | Native input, right-aligned | Enabled, disabled, invalid |
+| `SettingsInputRow` | Native input, right-aligned, plus an optional `hint` after it (`≈ 10.0 MB`) | Enabled, disabled, invalid |
 | `SettingsActionRow` | Optional value | Hover, loading (`aria-busy`), danger |
 
 Row controls are chromeless: no border, no fill, and no hover fill, so a row
@@ -65,7 +67,11 @@ at the end of the pane.
 
 `SettingsToggleRow` takes an optional `controlLabel` for switches whose row
 label names a thing rather than a setting, such as `Show mock-model` on the
-Models pane.
+Models pane, and an optional `value` for the facts that used to be a `detail`
+line — `4,096 tokens · Reasoning` sits before the switch.
+
+A validation error is the one thing allowed to sit under a label, and only while
+the field is invalid: it is the message, not a caption.
 
 Rows that open more detail use `SettingsNavRow` and a sub-page, never an inline
 expansion.
@@ -97,6 +103,7 @@ editing its own copy, and the list reloads when the page closes.
 
 - Controls carry their row label as the accessible name (`<label for>` for the
   select and input, `aria-label` for the switch, the button's own text for rows).
-- Errors are `role="alert"` and referenced with `aria-describedby`.
+- Errors are referenced with `aria-describedby` and rendered as the row's own
+  error line in the danger colour, with `aria-invalid` on the field.
 - Nothing is conveyed by colour alone: the provider status dot sits next to the
   word (Available / Stale / Unavailable).

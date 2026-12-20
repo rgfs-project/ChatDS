@@ -352,12 +352,6 @@ export function SidebarContent({ collapsed, onToggleSidebar }: SidebarContentPro
       </nav>
 
       <div className="sidebar__section">
-        {conversations.items.length > 0 ? (
-          <div className="sidebar__section-heading">
-            <span>Chats</span>
-          </div>
-        ) : null}
-
         <ErrorBoundary level="sidebar" onRetry={() => void conversations.load()}>
           <ConversationList />
         </ErrorBoundary>
