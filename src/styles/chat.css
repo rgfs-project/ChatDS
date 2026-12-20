@@ -229,11 +229,6 @@
   min-height: 0;
 }
 
-.message__model {
-  color: var(--text-secondary);
-  font-size: var(--text-2xs);
-}
-
 .message__system-label {
   color: var(--text-secondary);
   font-size: var(--text-sm);

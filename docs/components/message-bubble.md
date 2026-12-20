@@ -29,12 +29,13 @@ keeps the regenerating control in place but disabled while a reply is running.
 | `role` | `'user' \| 'assistant' \| 'system'`. |
 | `content` | Markdown answer or user text. |
 | `reasoning` | Raw reasoning text; rendered in a collapsed `<details>`. |
+| `tools` | Lookups the reply made; rendered by `ToolActivity` above the answer. |
 | `streaming` | Shows the status badge and the live/collapsed reasoning behaviour. |
 | `status` | Terminal status: `complete`, `cancelled`, `failed`, `timed_out`, `interrupted`. |
 | `generationError` | Human-readable failure shown beneath the content. |
 | `optimistic` | Dimmed state with “Sending…” until the server confirms the user message. |
 | `attachments` | Message attachment DTOs plus a missing flag for unavailable files. |
-| `provider`, `model` | Optional model provenance line on assistant messages. |
+| `provider`, `model` | Provenance, still stored and in the DTO, no longer printed: the meta line is the status badge alone. |
 | `thoughtMs` | Duration used for “Thought for Ns”. |
 | `clientKey` | Stable DOM id (`message-<clientKey>`) for scroll targeting. |
 

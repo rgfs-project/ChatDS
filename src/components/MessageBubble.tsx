@@ -75,10 +75,6 @@ export const MessageBubble = memo(function MessageBubble({
   };
 
   const meta = statusBadge(message);
-  const modelLine =
-    message.provider || message.model
-      ? [message.provider, message.model].filter(Boolean).join(' · ')
-      : null;
   const editing = message.role === 'user' && draft !== null;
 
   const submitEdit = () => {
@@ -108,12 +104,7 @@ export const MessageBubble = memo(function MessageBubble({
             : 'System message'
       }
     >
-      {message.role === 'assistant' ? (
-        <div className="message__meta">
-          {meta}
-          {modelLine ? <span className="message__model">{modelLine}</span> : null}
-        </div>
-      ) : null}
+      {message.role === 'assistant' && meta ? <div className="message__meta">{meta}</div> : null}
 
       {message.role === 'system' ? <div className="message__system-label">System</div> : null}
 
