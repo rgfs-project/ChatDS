@@ -131,6 +131,12 @@
   min-height: 100%;
 }
 
+.turn-spacer {
+  flex: none;
+  width: 100%;
+  pointer-events: none;
+}
+
 .jump-latest {
   position: absolute;
   left: 50%;

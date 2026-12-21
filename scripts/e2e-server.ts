@@ -22,7 +22,7 @@ async function main(): Promise<void> {
     content:
       'E2E_MARKER The mock provider answers with a deterministic reply that streams in small pieces so a browser can observe it.',
     reasoning: 'Considering the question carefully before answering.',
-    chunkDelayMs: 40,
+    chunkDelayMs: 60,
     includeUsage: true,
     models: ['mock-model', 'mock-vision'],
     toolCalls: [{ name: 'kiwix_search', arguments: '{"query":"aqueduct"}' }],
