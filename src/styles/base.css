@@ -1432,6 +1432,10 @@ h3:focus,
 }
 
 .auth__footnote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   margin: 18px 0 0;
   color: var(--text-secondary);
   font-size: var(--text-2xs);

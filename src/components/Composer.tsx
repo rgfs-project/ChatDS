@@ -1,84 +1,20 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import type {
-  ChangeEvent,
-  ClipboardEvent,
-  DragEvent,
-  FormEvent,
-  KeyboardEvent,
-  ReactNode,
-} from 'react';
-import { ArrowUp, EyeOff, Plus, RefreshCw, Square, WifiOff } from 'lucide-react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import type { ClipboardEvent, FormEvent, KeyboardEvent } from 'react';
+import { ArrowUp, EyeOff, Plus, RefreshCw, Square } from 'lucide-react';
 import type { AttachmentDto } from '@shared/api';
 import { LIMITS } from '@shared/api';
-import { api } from '../api/endpoints';
-import { isAbortError } from '../api/client';
-import { ATTACHMENT_MAX_PER_MESSAGE, validateAttachmentFile } from '../lib/attachments';
-import { cx } from '../lib/cn';
-import { clearDraft, draftKey, getDraft, saveDraft } from '../lib/drafts';
 import { errorMessage, isUnauthenticated } from '../lib/errors';
-import { useDelayedFlag } from '../lib/useDelayedFlag';
+import { clearDraft, draftKey, getDraft, saveDraft } from '../lib/drafts';
+import { cx } from '../lib/cn';
 import { useChat } from '../state/chat';
 import { useConversations } from '../state/conversations';
 import { useModels } from '../state/models';
 import { Button, IconButton } from './ui/Button';
 import { ModelSelector } from './ModelSelector';
 import { ComposerAttachmentList } from './ComposerAttachments';
-import type { ComposerAttachment } from './ComposerAttachments';
-
-const ACCEPT = [
-  'image/png',
-  'image/jpeg',
-  'image/webp',
-  'image/gif',
-  '.txt',
-  '.md',
-  '.markdown',
-  '.csv',
-  '.tsv',
-  '.json',
-  '.jsonl',
-  '.xml',
-  '.yaml',
-  '.yml',
-  '.toml',
-  '.ts',
-  '.tsx',
-  '.js',
-  '.jsx',
-  '.py',
-  '.go',
-  '.rs',
-  '.java',
-  '.c',
-  '.h',
-  '.cpp',
-  '.hpp',
-  '.cs',
-  '.rb',
-  '.php',
-  '.swift',
-  '.sh',
-  '.sql',
-  '.css',
-  '.html',
-  '.log',
-].join(',');
-
-function newLocalId(): string {
-  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
-  return `attachment-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-}
-
-function dtoToItem(dto: AttachmentDto): ComposerAttachment {
-  return {
-    localId: newLocalId(),
-    file: null,
-    dto,
-    status: 'ready',
-    progress: 100,
-    error: null,
-  };
-}
+import { ACCEPT, dtoToItem, useComposerUploads } from './composer/useComposerAttachments';
+import { useFileDrop } from './composer/useFileDrop';
+import { ComposerNote } from './composer/ComposerNote';
 
 export interface ComposerProps {
   variant?: 'dock' | 'welcome';
@@ -92,27 +28,12 @@ export function Composer({ variant = 'dock' }: ComposerProps) {
   const key = draftKey(conversationId);
 
   const [text, setText] = useState(() => getDraft(key).text);
-  const [items, setItems] = useState<ComposerAttachment[]>(() =>
-    getDraft(key).attachments.map(dtoToItem),
-  );
-  const [validationErrors, setValidationErrors] = useState<string[]>([]);
-  // Adopting a newly created conversation (or switching conversations) loads
-  // that conversation's draft instead of discarding what was already typed.
-  useEffect(() => {
-    const draft = getDraft(key);
-    setText(draft.text);
-    setItems(draft.attachments.map(dtoToItem));
-    setValidationErrors([]);
-    setLocalError(null);
-  }, [key]);
+  const [items, setItems] = useState(() => getDraft(key).attachments.map(dtoToItem));
   const [localError, setLocalError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [stopping, setStopping] = useState(false);
-  const [dragging, setDragging] = useState(false);
-  const dragDepth = useRef(0);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const uploadControllers = useRef(new Map<string, AbortController>());
   const noteId = useId();
   const activeLastSentNonce =
     chat.lastSent && chat.lastSent.conversationId === conversationId ? chat.lastSent.nonce : null;
@@ -120,24 +41,27 @@ export function Composer({ variant = 'dock' }: ComposerProps) {
   // draft that was just sent; a nonce is only marked handled once its effect runs.
   const handledSentNonce = useRef<number | null>(null);
 
-  const readyItems = items.filter(
-    (item): item is ComposerAttachment & { dto: AttachmentDto } =>
-      item.status === 'ready' && item.dto !== null,
-  );
-  const uploadingCount = items.filter((item) => item.status === 'uploading').length;
-  const hasImages = readyItems.some((item) => item.dto.kind === 'image');
-
   const selection = models.selectionFor(conversationId);
   const selected = models.findModel(selection);
   const providerUnavailable = selected?.provider.status === 'unavailable';
-  const lacksVision = Boolean(hasImages && selected && !selected.model.capabilities.vision);
   const generationActive = Boolean(chat.generation);
   const creatingConversation = conversations.creating && !conversationId;
   const busy = generationActive || chat.sending || submitting || creatingConversation;
+
+  const attachments = useComposerUploads(items, setItems, busy);
+  const {
+    readyItems,
+    uploadingCount,
+    hasImages,
+    validationErrors,
+    setValidationErrors,
+    addFiles,
+    removeItem,
+  } = attachments;
+  const { dragging, onDragEnter, onDragOver, onDragLeave, onDrop } = useFileDrop(addFiles, busy);
+
+  const lacksVision = Boolean(hasImages && selected && !selected.model.capabilities.vision);
   const loadingConversation = chat.loadStatus === 'loading';
-  const slowLoad = useDelayedFlag(loadingConversation, 200);
-  const slowModelsLoad = useDelayedFlag(models.status === 'loading', 200);
-  const controlsDisabled = busy;
 
   const overLimit = text.length > LIMITS.messageMax;
   const canSubmit =
@@ -155,19 +79,21 @@ export function Composer({ variant = 'dock' }: ComposerProps) {
     // Do not persist that transient empty state; the send either clears the
     // draft on success or restores it on failure.
     if (submitting) return;
-    const ready = items
-      .filter((item) => item.status === 'ready' && item.dto)
-      .map((item) => item.dto as AttachmentDto);
-    saveDraft(key, { text, attachments: ready });
-  }, [key, text, items, submitting]);
+    saveDraft(key, {
+      text,
+      attachments: readyItems.map((item) => item.dto),
+    });
+  }, [key, text, readyItems, submitting]);
 
+  // Adopting a newly created conversation (or switching conversations) loads
+  // that conversation's draft instead of discarding what was already typed.
   useEffect(() => {
-    const controllers = uploadControllers.current;
-    return () => {
-      for (const controller of controllers.values()) controller.abort();
-      controllers.clear();
-    };
-  }, []);
+    const draft = getDraft(key);
+    setText(draft.text);
+    setItems(draft.attachments.map(dtoToItem));
+    setValidationErrors([]);
+    setLocalError(null);
+  }, [key, setValidationErrors]);
 
   useEffect(() => {
     if (activeLastSentNonce === null) return;
@@ -178,7 +104,7 @@ export function Composer({ variant = 'dock' }: ComposerProps) {
     setValidationErrors([]);
     setLocalError(null);
     saveDraft(key, { text: '', attachments: [] });
-  }, [activeLastSentNonce, key]);
+  }, [activeLastSentNonce, key, setValidationErrors]);
 
   useLayoutEffect(() => {
     const element = textareaRef.current;
@@ -187,126 +113,8 @@ export function Composer({ variant = 'dock' }: ComposerProps) {
     element.style.height = `${Math.min(element.scrollHeight, 220)}px`;
   }, [text]);
 
-  const updateItem = useCallback((localId: string, patch: Partial<ComposerAttachment>) => {
-    setItems((current) =>
-      current.map((item) => (item.localId === localId ? { ...item, ...patch } : item)),
-    );
-  }, []);
-
-  const startUpload = useCallback(
-    async (localId: string, file: File) => {
-      const controller = new AbortController();
-      uploadControllers.current.set(localId, controller);
-      try {
-        const dto = await api.uploadAttachment(file, {
-          signal: controller.signal,
-          onProgress: (progress) => updateItem(localId, { progress }),
-        });
-        updateItem(localId, { status: 'ready', dto, progress: 100, error: null });
-      } catch (error) {
-        if (isAbortError(error)) return;
-        updateItem(localId, {
-          status: 'error',
-          error: errorMessage(error),
-          progress: 0,
-        });
-      } finally {
-        uploadControllers.current.delete(localId);
-      }
-    },
-    [updateItem],
-  );
-
-  const addFiles = useCallback(
-    (files: File[]) => {
-      if (controlsDisabled || files.length === 0) return;
-      const activeCount = items.filter((item) => item.status !== 'error').length;
-      const slots = Math.max(0, ATTACHMENT_MAX_PER_MESSAGE - activeCount);
-      const errors: string[] = [];
-      const accepted: Array<{ localId: string; file: File }> = [];
-
-      for (const file of files) {
-        if (accepted.length >= slots) {
-          errors.push(`You can attach up to ${ATTACHMENT_MAX_PER_MESSAGE} files per message.`);
-          break;
-        }
-        const validation = validateAttachmentFile(file);
-        if (!validation.ok) {
-          errors.push(validation.message);
-          continue;
-        }
-        accepted.push({ localId: newLocalId(), file });
-      }
-
-      setValidationErrors(errors);
-      if (accepted.length === 0) return;
-
-      setItems((current) => [
-        ...current,
-        ...accepted.map(({ localId, file }) => ({
-          localId,
-          file,
-          dto: null,
-          status: 'uploading' as const,
-          progress: 0,
-          error: null,
-        })),
-      ]);
-
-      for (const { localId, file } of accepted) {
-        void startUpload(localId, file);
-      }
-    },
-    [controlsDisabled, items, startUpload],
-  );
-
-  const removeItem = (localId: string) => {
-    const item = items.find((entry) => entry.localId === localId);
-    uploadControllers.current.get(localId)?.abort();
-    uploadControllers.current.delete(localId);
-    if (item?.dto) {
-      void api.deleteAttachment(item.dto.id).catch(() => {
-        // The pending attachment will be cleaned up by the server TTL.
-      });
-    }
-    setItems((current) => current.filter((entry) => entry.localId !== localId));
-    setValidationErrors([]);
-  };
-
-  const onFileInput = (event: ChangeEvent<HTMLInputElement>) => {
-    const files = event.target.files ? Array.from(event.target.files) : [];
-    addFiles(files);
-    event.target.value = '';
-  };
-
-  const onDragEnter = (event: DragEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    if (controlsDisabled) return;
-    dragDepth.current += 1;
-    setDragging(true);
-  };
-
-  const onDragOver = (event: DragEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    if (!controlsDisabled) event.dataTransfer.dropEffect = 'copy';
-  };
-
-  const onDragLeave = (event: DragEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    dragDepth.current = Math.max(0, dragDepth.current - 1);
-    if (dragDepth.current === 0) setDragging(false);
-  };
-
-  const onDrop = (event: DragEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    dragDepth.current = 0;
-    setDragging(false);
-    if (controlsDisabled) return;
-    addFiles(Array.from(event.dataTransfer.files));
-  };
-
   const onPaste = (event: ClipboardEvent<HTMLTextAreaElement>) => {
-    if (controlsDisabled) return;
+    if (busy) return;
     const files = Array.from(event.clipboardData.files).filter((file) =>
       file.type.startsWith('image/'),
     );
@@ -327,6 +135,7 @@ export function Composer({ variant = 'dock' }: ComposerProps) {
     if (!canSubmit || !selected) return;
     const pendingText = text;
     const pendingItems = items;
+    const readyDtos = readyItems.map((item) => item.dto);
     setSubmitting(true);
     setLocalError(null);
     // Clear immediately, like a native chat input, so the optimistic message is
@@ -339,8 +148,8 @@ export function Composer({ variant = 'dock' }: ComposerProps) {
     try {
       await chat.sendMessage({
         content: pendingText.trim().length > 0 ? pendingText : '',
-        attachmentIds: readyItems.map((item) => item.dto.id),
-        attachments: readyItems.map((item) => item.dto),
+        attachmentIds: readyDtos.map((dto) => dto.id),
+        attachments: readyDtos,
         providerId: selected.provider.id,
         modelId: selected.model.id,
       });
@@ -377,45 +186,6 @@ export function Composer({ variant = 'dock' }: ComposerProps) {
 
   const sendErrorText = localError ?? (chat.sendError ? errorMessage(chat.sendError) : null);
 
-  let note: ReactNode = null;
-  if (slowLoad) {
-    note = <p className="composer__note">Loading conversation…</p>;
-  } else if (models.status === 'loading' && models.providers.length === 0) {
-    // Held back with the rest: a list that answers in a blink must not flash.
-    note = slowModelsLoad ? <p className="composer__note">Loading models…</p> : null;
-  } else if (models.noModels) {
-    note = (
-      <p className="composer__note">
-        No models are available. An administrator needs to add a provider.
-      </p>
-    );
-  } else if (models.allUnavailable) {
-    note = (
-      <p className="composer__note composer__note--error">
-        <WifiOff size={16} strokeWidth={1.8} aria-hidden="true" />
-        All providers are unavailable.
-        <button type="button" className="text-button" onClick={() => void models.load()}>
-          Retry
-        </button>
-      </p>
-    );
-  } else if (providerUnavailable) {
-    note = (
-      <p className="composer__note composer__note--error">
-        The selected provider is unavailable. Choose another model.
-      </p>
-    );
-  } else if (models.error) {
-    note = (
-      <p className="composer__note composer__note--error">
-        The model list may be out of date.
-        <button type="button" className="text-button" onClick={() => void models.load()}>
-          Refresh
-        </button>
-      </p>
-    );
-  }
-
   return (
     <div
       className={cx(
@@ -443,7 +213,11 @@ export function Composer({ variant = 'dock' }: ComposerProps) {
           </p>
         ) : null}
 
-        {note}
+        <ComposerNote
+          loadingConversation={loadingConversation}
+          models={models}
+          providerUnavailable={providerUnavailable}
+        />
 
         <form
           className="composer"
@@ -469,14 +243,17 @@ export function Composer({ variant = 'dock' }: ComposerProps) {
               accept={ACCEPT}
               multiple
               tabIndex={-1}
-              onChange={onFileInput}
+              onChange={(event) => {
+                addFiles(event.target.files ? Array.from(event.target.files) : []);
+                event.target.value = '';
+              }}
               aria-hidden="true"
             />
             <IconButton
               label="Attach files"
               size="sm"
               className="composer__attach"
-              disabled={controlsDisabled}
+              disabled={busy}
               onClick={() => fileInputRef.current?.click()}
             >
               <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
@@ -493,7 +270,7 @@ export function Composer({ variant = 'dock' }: ComposerProps) {
               }
               aria-label="Message"
               aria-describedby={noteId}
-              disabled={controlsDisabled}
+              disabled={busy}
               onChange={(event) => onTextChange(event.target.value)}
               onKeyDown={onKeyDown}
               onPaste={onPaste}
@@ -507,7 +284,7 @@ export function Composer({ variant = 'dock' }: ComposerProps) {
               ) : null}
               <ModelSelector
                 conversationId={conversationId}
-                disabled={controlsDisabled}
+                disabled={busy}
                 hasImageAttachments={hasImages}
               />
               <Button

@@ -182,6 +182,12 @@ test('reloading during a response resumes the stream without duplicating text', 
   await expect(transcript(page).getByText(REPLY)).toBeVisible({ timeout: 30_000 });
   await expect(transcript(page).getByText(REPLY)).toHaveCount(1);
   await expect(transcript(page).getByText('Reload in the middle please.')).toHaveCount(1);
+  // The generation is server-owned: it outlives the reload, and the next test
+  // must not send while it is still running (one reply per conversation, one
+  // budget per user).
+  await expect(page.getByRole('button', { name: 'Stop response' })).toBeHidden({
+    timeout: 30_000,
+  });
 });
 
 test('cancels a response from the composer', async ({ page }) => {

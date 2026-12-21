@@ -683,6 +683,17 @@ export class GenerationManager {
     }
   }
 
+  private closeSubscribers(record: GenerationRecord): void {
+    for (const subscriber of [...record.subscribers]) {
+      try {
+        subscriber.close();
+      } catch {
+        // The connection is already gone.
+      }
+    }
+    record.subscribers.clear();
+  }
+
   private async finalize(
     record: GenerationRecord,
     state: GenerationState,
@@ -717,14 +728,7 @@ export class GenerationManager {
 
     const snapshot = this.snapshotOf(record);
     this.emit(record, { type: 'terminal', generation: snapshot });
-    for (const subscriber of [...record.subscribers]) {
-      try {
-        subscriber.close();
-      } catch {
-        // Ignore; the connection is already gone.
-      }
-    }
-    record.subscribers.clear();
+    this.closeSubscribers(record);
     this.scheduleEviction(record.id);
     return snapshot;
   }
@@ -820,14 +824,7 @@ export class GenerationManager {
         await this.finalize(record, 'cancelled');
         terminated += 1;
       }
-      for (const subscriber of [...record.subscribers]) {
-        try {
-          subscriber.close();
-        } catch {
-          // Already closed.
-        }
-      }
-      record.subscribers.clear();
+      this.closeSubscribers(record);
       this.records.delete(record.id);
       if (this.activeByConversation.get(record.conversationId) === record.id) {
         this.activeByConversation.delete(record.conversationId);
@@ -996,14 +993,7 @@ export class GenerationManager {
     for (const record of this.records.values()) {
       this.clearCheckpointTimer(record);
       if (!record.abort.signal.aborted) record.abort.abort();
-      for (const subscriber of [...record.subscribers]) {
-        try {
-          subscriber.close();
-        } catch {
-          // Already closed.
-        }
-      }
-      record.subscribers.clear();
+      this.closeSubscribers(record);
     }
     this.records.clear();
     this.activeByConversation.clear();

@@ -252,6 +252,40 @@ function streamingAssistant(assistantMessageId: string): ChatMessage {
   };
 }
 
+/* Rebuild the assistant message from a snapshot while keeping what the client
+   already knows about the message it may be rendering (stable key, measured
+   thinking duration). */
+function mergedAssistant(
+  snapshot: GenerationSnapshotDto,
+  now: number,
+  existing: ChatMessage | undefined,
+): ChatMessage {
+  const base = assistantFromSnapshot(snapshot, now);
+  return {
+    ...base,
+    clientKey: existing?.clientKey ?? base.clientKey,
+    thoughtMs: existing?.thoughtMs ?? base.thoughtMs,
+    generationError: snapshot.error?.message ?? null,
+  };
+}
+
+function pendingGenerationView(
+  started: { generationId: string; userMessageId: string; assistantMessageId: string },
+  conversationId: string,
+): GenerationView {
+  return {
+    id: started.generationId,
+    conversationId,
+    userMessageId: started.userMessageId,
+    assistantMessageId: started.assistantMessageId,
+    state: 'pending',
+    startedAt: new Date().toISOString(),
+    finishedAt: null,
+    error: null,
+    status: null,
+  };
+}
+
 function upsertMessage(messages: ChatMessage[], message: ChatMessage): ChatMessage[] {
   const index = messages.findIndex(
     (item) => item.id === message.id || item.clientKey === message.clientKey,
@@ -308,30 +342,12 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
       // epoch, a retry, a re-open from the sidebar — blanked the messages for
       // as long as the fetch took, mid-answer included.
       if (action.id === state.conversationId) return state;
-      if (action.id === null) {
-        return {
-          ...state,
-          conversationId: null,
-          conversation: null,
-          messages: [],
-          loadStatus: 'idle',
-          error: null,
-          malformed: false,
-          generation: null,
-          lastTerminalGenerationId: null,
-          sending: false,
-          sendError: null,
-          streamStatus: 'idle',
-          turn: null,
-          lastSent: null,
-        };
-      }
       return {
         ...state,
         conversationId: action.id,
         conversation: null,
         messages: [],
-        loadStatus: 'loading',
+        loadStatus: action.id === null ? 'idle' : 'loading',
         error: null,
         malformed: false,
         generation: null,
@@ -504,13 +520,7 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
       if (state.generation && state.generation.id !== snapshot.id) return state;
       const terminal = isTerminal(snapshot.state);
       const existing = state.messages.find((message) => message.id === snapshot.assistantMessageId);
-      const assistant: ChatMessage = {
-        ...assistantFromSnapshot(snapshot, action.now),
-        clientKey: existing?.clientKey ?? snapshot.assistantMessageId,
-        thoughtMs:
-          existing?.thoughtMs ?? assistantFromSnapshot(snapshot, action.now).thoughtMs ?? null,
-        generationError: snapshot.error?.message ?? null,
-      };
+      const assistant = mergedAssistant(snapshot, action.now, existing);
       const next: ChatState = {
         ...state,
         generation: terminal ? null : toGenerationView(snapshot),
@@ -589,12 +599,7 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
       if (state.conversationId !== snapshot.conversationId) return state;
       if (state.lastTerminalGenerationId === snapshot.id) return state;
       const existing = state.messages.find((message) => message.id === snapshot.assistantMessageId);
-      const assistant: ChatMessage = {
-        ...assistantFromSnapshot(snapshot, action.now),
-        clientKey: existing?.clientKey ?? snapshot.assistantMessageId,
-        thoughtMs:
-          existing?.thoughtMs ?? assistantFromSnapshot(snapshot, action.now).thoughtMs ?? null,
-      };
+      const assistant = mergedAssistant(snapshot, action.now, existing);
       const next: ChatState = {
         ...state,
         generation: null,
@@ -950,17 +955,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
         dispatch({
           type: 'generationStart',
-          generation: {
-            id: started.generationId,
-            conversationId: targetConversation,
-            userMessageId: started.userMessageId,
-            assistantMessageId: started.assistantMessageId,
-            state: 'pending',
-            startedAt: new Date().toISOString(),
-            finishedAt: null,
-            error: null,
-            status: null,
-          },
+          generation: pendingGenerationView(started, targetConversation),
           assistant: streamingAssistant(started.assistantMessageId),
           announce: true,
         });

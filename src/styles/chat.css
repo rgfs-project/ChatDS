@@ -131,6 +131,12 @@
   min-height: 100%;
 }
 
+.turn-spacer {
+  flex: none;
+  width: 100%;
+  pointer-events: none;
+}
+
 .jump-latest {
   position: absolute;
   left: 50%;
@@ -1125,6 +1131,18 @@
   color: var(--text-secondary);
   font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
+}
+
+.attachment-chip__meta-part {
+  color: var(--text-secondary);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.attachment-chip__meta-part + .attachment-chip__meta-part {
+  margin-left: 6px;
+  padding-left: 6px;
+  border-left: 1px solid var(--border);
 }
 
 .attachment-chip__progress {

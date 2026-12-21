@@ -182,7 +182,9 @@ test('keeps the reader where they were across a reload', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Jump to latest' })).toBeVisible();
 });
 
-test('sending keeps the conversation on screen and follows the reply', async ({ page }) => {
+test('sending pushes the new prompt to the top and holds the view while the reply streams', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1100, height: 520 });
   await signIn(page);
   await page.getByRole('button', { name: 'New chat' }).first().click();
@@ -203,21 +205,60 @@ test('sending keeps the conversation on screen and follows the reply', async ({ 
   await page.getByRole('button', { name: 'Send message' }).click();
 
   // The transcript used to be emptied for a round trip here, leaving a blank
-  // pane with a lone "Responding…"; and a reserved blank viewport used to snap
-  // the whole transcript up when the answer settled.
-  for (const wait of [50, 120, 250, 500, 900]) {
+  // pane with a lone "Responding…".
+  const prompt = view.getByText('Third prompt, watched closely.');
+  const distanceFromShellTop = async (): Promise<number> => {
+    const box = await prompt.boundingBox();
+    const shell = await view.boundingBox();
+    expect(box).not.toBeNull();
+    expect(shell).not.toBeNull();
+    return box!.y - shell!.y;
+  };
+
+  // The new prompt is scrolled to the top of the transcript (smoothly, so the
+  // landing itself takes a few frames) and stays there while the reply streams:
+  // the spacer below the turn takes the growth, the view never moves.
+  await expect(async () => {
+    expect(await distanceFromShellTop()).toBeLessThan(30);
+  }).toPass({ timeout: 5_000 });
+  const samples: number[] = [];
+  for (const wait of [100, 150, 200]) {
     await page.waitForTimeout(wait);
     expect(await turnCount()).toBeGreaterThanOrEqual(before + 2);
-    await expect(view.getByText('Third prompt, watched closely.')).toBeVisible();
-    const distance = await view.evaluate(
-      (element) => element.scrollHeight - element.scrollTop - element.clientHeight,
-    );
-    expect(distance).toBeLessThan(80);
+    await expect(prompt).toBeVisible();
+    samples.push(await distanceFromShellTop());
   }
+  for (const top of samples) expect(top).toBeLessThan(30);
 
   await expect(view.getByText(REPLY)).toHaveCount(3, { timeout: 30_000 });
-  const distance = await view.evaluate(
-    (element) => element.scrollHeight - element.scrollTop - element.clientHeight,
-  );
-  expect(distance).toBeLessThan(80);
+});
+
+test('under reduced motion the new prompt lands at the top in one frame', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1100, height: 520 });
+  await signIn(page);
+  await page.getByRole('button', { name: 'New chat' }).first().click();
+  await expect(page.getByLabel('Message', { exact: true })).toBeEnabled();
+
+  await page.getByLabel('Message', { exact: true }).fill('First prompt before the checked one.');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(transcript(page).getByText(REPLY)).toHaveCount(1, { timeout: 30_000 });
+  await page.getByLabel('Message', { exact: true }).fill('Second prompt for history.');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(transcript(page).getByText(REPLY)).toHaveCount(2, { timeout: 30_000 });
+
+  // The reader is at the bottom; the next send must put the new prompt at the
+  // top of the transcript without animating there.
+  await page.getByLabel('Message', { exact: true }).fill('Third prompt, checked at once.');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await page.waitForTimeout(120);
+
+  const view = transcript(page);
+  const prompt = view.locator('[data-client-key]', { hasText: 'Third prompt, checked at once.' });
+  await expect(prompt).toBeVisible();
+  const box = await prompt.boundingBox();
+  const shell = await view.boundingBox();
+  expect(box).not.toBeNull();
+  expect(shell).not.toBeNull();
+  expect(box!.y - shell!.y).toBeLessThan(30);
 });

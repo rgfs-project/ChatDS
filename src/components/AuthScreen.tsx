@@ -6,6 +6,7 @@ import { useAuth } from '../state/auth';
 import { errorMessage } from '../lib/errors';
 import { cx } from '../lib/cn';
 import { Button } from './ui/Button';
+import { Badge } from './ui/Badge';
 import { PasswordInput, TextInput } from './ui/Input';
 
 type Mode = 'login' | 'register';
@@ -180,7 +181,10 @@ export function AuthScreen() {
           </p>
         )}
 
-        <p className="auth__footnote">Self-hosted · private by default</p>
+        <p className="auth__footnote">
+          <Badge tone="muted">Self-hosted</Badge>
+          <Badge tone="muted">Private by default</Badge>
+        </p>
       </div>
     </main>
   );

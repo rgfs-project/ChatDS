@@ -90,12 +90,12 @@ export function AdminModels() {
       ) : (
         providers.map((provider) => (
           <SettingsGroup key={provider.id}>
-            <div className="settings-row settings-row--muted">
-              {provider.name}
-              {provider.status === 'stale' || provider.stale
-                ? ' · this list is stale, refresh it to see the current models'
-                : null}
-            </div>
+            <div className="settings-row settings-row--muted">{provider.name}</div>
+            {provider.status === 'stale' || provider.stale ? (
+              <div className="settings-row settings-row--muted">
+                This list is stale. Refresh it to see the current models.
+              </div>
+            ) : null}
             {provider.models.length === 0 ? (
               <div className="settings-row settings-row--muted">No models in this provider.</div>
             ) : (

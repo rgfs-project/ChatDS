@@ -1,6 +1,32 @@
 import { describe, expect, it } from 'vitest';
-import { cutScrollTo, isNearBottom } from '../../src/lib/scroll';
+import { computeSpacerHeight, cutScrollTo, isNearBottom } from '../../src/lib/scroll';
 import { thinkingDuration, thoughtLabel } from '../../src/lib/thought';
+
+describe('computeSpacerHeight', () => {
+  it('reserves the room needed to pin the user message to the top', () => {
+    expect(computeSpacerHeight(800, 120, 80)).toBe(600);
+  });
+
+  it('never returns a negative height', () => {
+    expect(computeSpacerHeight(100, 400, 400)).toBe(0);
+    expect(computeSpacerHeight(0, 0, 0)).toBe(0);
+  });
+
+  it('shrinks as the reply grows, so the spacer collapses at the end', () => {
+    const empty = computeSpacerHeight(720, 96, 0);
+    const partial = computeSpacerHeight(720, 96, 300);
+    const full = computeSpacerHeight(720, 96, 5000);
+
+    expect(empty).toBeGreaterThan(partial);
+    expect(partial).toBeGreaterThan(full);
+    expect(full).toBe(0);
+  });
+
+  it('treats missing measurements as zero', () => {
+    expect(computeSpacerHeight(Number.NaN, Number.NaN, Number.NaN)).toBe(0);
+    expect(computeSpacerHeight(500, -20, -20)).toBe(500);
+  });
+});
 
 describe('isNearBottom', () => {
   it('detects the bottom within the threshold', () => {
