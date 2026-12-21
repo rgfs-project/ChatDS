@@ -2,6 +2,7 @@ import { FileText, Image as ImageIcon, X } from 'lucide-react';
 import type { AttachmentDto } from '@shared/api';
 import { formatBytes } from '../lib/format';
 import { cx } from '../lib/cn';
+import { Badge } from './ui/Badge';
 
 export interface ComposerAttachment {
   localId: string;
@@ -51,9 +52,13 @@ export function ComposerAttachmentList({
               </span>
               <span className="attachment-chip__meta">
                 {formatBytes(size)}
-                {item.status === 'uploading' ? ` · ${item.progress}%` : null}
-                {item.status === 'ready' ? ' · Ready' : null}
-                {item.status === 'error' ? ' · Rejected' : null}
+                {item.status === 'uploading' ? (
+                  <span className="attachment-chip__meta-part">{item.progress}%</span>
+                ) : item.status === 'ready' ? (
+                  <Badge tone="success">Ready</Badge>
+                ) : item.status === 'error' ? (
+                  <Badge tone="danger">Rejected</Badge>
+                ) : null}
               </span>
               {item.status === 'uploading' ? (
                 <span

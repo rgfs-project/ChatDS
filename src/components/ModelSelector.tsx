@@ -5,6 +5,7 @@ import { formatNumber } from '../lib/format';
 import { cx } from '../lib/cn';
 import { useDelayedFlag } from '../lib/useDelayedFlag';
 import { Menu } from './ui/Menu';
+import { Badge } from './ui/Badge';
 import type { MenuItem } from './ui/Menu';
 
 export interface ModelSelectorProps {
@@ -45,7 +46,16 @@ export function ModelSelector({
       items.push({
         id: `${provider.id}:${model.id}`,
         label: model.name,
-        meta: metaParts.length > 0 ? metaParts.join(' · ') : undefined,
+        meta:
+          metaParts.length > 0 ? (
+            <>
+              {metaParts.map((part) => (
+                <span className="menu-item__fact" key={part}>
+                  {part}
+                </span>
+              ))}
+            </>
+          ) : undefined,
         group: provider.name,
         groupHint,
         icon:
@@ -83,15 +93,10 @@ export function ModelSelector({
       : models.noModels
         ? 'No models'
         : 'Choose a model';
-  const providerLabel = selected
-    ? `${selected.provider.name}${
-        selected.provider.status === 'stale' || selected.provider.stale
-          ? ' · stale'
-          : selected.provider.status === 'unavailable'
-            ? ' · unavailable'
-            : ''
-      }`
-    : null;
+  const providerName = selected?.provider.name ?? null;
+  const providerStale =
+    selected !== null && (selected.provider.status === 'stale' || selected.provider.stale === true);
+  const providerDown = selected?.provider.status === 'unavailable';
 
   return (
     <Menu
@@ -107,8 +112,12 @@ export function ModelSelector({
         <>
           <span className="model-trigger__text">
             <span className="model-trigger__name">{triggerLabel}</span>
-            {providerLabel ? (
-              <span className="model-trigger__provider">{providerLabel}</span>
+            {providerName ? (
+              <span className="model-trigger__provider">
+                {providerName}
+                {providerStale ? <Badge tone="warning">Stale</Badge> : null}
+                {providerDown ? <Badge tone="danger">Unavailable</Badge> : null}
+              </span>
             ) : null}
           </span>
           <ChevronDown

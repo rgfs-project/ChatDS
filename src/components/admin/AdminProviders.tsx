@@ -11,6 +11,7 @@ import { errorMessage } from '../../lib/errors';
 import { formatNumber } from '../../lib/format';
 import { AdminError, AdminLoading } from './AdminShared';
 import { Button } from '../ui/Button';
+import { Badge } from '../ui/Badge';
 import { Modal } from '../ui/Modal';
 import { useSettingsPages } from '../settings/SettingsPageContext';
 import {
@@ -167,11 +168,17 @@ function ProviderDetail({
   if (testing) {
     testNote = <SettingsPanelNote>Testing the connection…</SettingsPanelNote>;
   } else if (test) {
-    testNote = (
-      <SettingsPanelNote tone={test.ok ? undefined : 'error'}>
-        {test.ok
-          ? `Connected · ${formatNumber(test.latencyMs)} ms · ${formatNumber(test.modelCount)} models`
-          : `Connection failed${test.error ? ` · ${test.error}` : ''}`}
+    testNote = test.ok ? (
+      <SettingsPanelNote>
+        <span className="settings-note__facts">
+          <Badge tone="success">Connected</Badge>
+          <span className="settings-note__fact">{formatNumber(test.latencyMs)} ms</span>
+          <span className="settings-note__fact">{formatNumber(test.modelCount)} models</span>
+        </span>
+      </SettingsPanelNote>
+    ) : (
+      <SettingsPanelNote tone="error">
+        Connection failed{test.error ? ` — ${test.error}` : ''}
       </SettingsPanelNote>
     );
   } else if (testError) {

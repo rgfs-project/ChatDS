@@ -7,7 +7,7 @@ import { cx } from '../../lib/cn';
 export interface MenuItem {
   id: string;
   label: string;
-  meta?: string;
+  meta?: ReactNode;
   icon?: ReactNode;
   group?: string;
   groupLabel?: string;
